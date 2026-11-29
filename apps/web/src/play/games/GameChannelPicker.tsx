@@ -1,6 +1,6 @@
 /**
  * Bind a Game's channel from its page, with no command run (ADR-068 §6): the
- * servers the bot is in where the viewer holds Manage Channels, and their
+ * servers the bot is in that the viewer is in, and their
  * text channels by category (`channelBindings.places`). The Worker binds only
  * a channel the bot still says is theirs, with its category and server, as
  * `/su bind` would. Mounted only while the channel dialog is open, since each

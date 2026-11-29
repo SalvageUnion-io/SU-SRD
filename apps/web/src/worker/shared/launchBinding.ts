@@ -81,9 +81,8 @@ export async function launchAnswer(
  * Activity: its Mediator, as `/su bind` asks (ADR-068 §6). The channel is
  * the one Discord says the caller's Activity instance runs in, with them in
  * it, never one the client merely names; unconfirmed, nothing is bound, so a
- * failed read never clears a binding's category. The Activity cannot read
- * Discord permissions, so a channel held by another Game is taken only by
- * one who may manage that Game's binding.
+ * failed read never clears a binding's category. A channel held by another
+ * Game is taken only by that Game's Mediator.
  */
 export async function bindHere(
   db: SharedDb,
@@ -109,8 +108,8 @@ export async function bindHere(
 
 /**
  * The servers and text channels the caller may bind a Game to from the site
- * (`BOT_RELAY_PLACES_PATH`): where the bot is installed, the caller is a
- * member and holds Manage Channels. Without the bot, none.
+ * (`BOT_RELAY_PLACES_PATH`): where the bot is installed and the caller is a
+ * member who can see the channel. Without the bot, none.
  */
 export async function bindablePlaces(
   bot: BotRelay | undefined,
@@ -137,8 +136,8 @@ export const NOT_YOURS_TO_BIND = 'You can no longer bind that channel. Pick anot
 
 /**
  * Bind a Game to a channel picked on the site, with no command run: only a
- * channel the bot says, now, the caller holds Manage Channels in, and with
- * the category and server it sits in, as `/su bind` would.
+ * channel the bot says, now, the caller can see, and with the category and
+ * server it sits in, as `/su bind` would.
  */
 export async function bindPicked(
   db: SharedDb,
@@ -157,7 +156,6 @@ export async function bindPicked(
     channelId: args.channelId,
     gameId: args.gameId,
     channelName: picked.channel.name,
-    manageChannels: true,
     categoryId: picked.channel.categoryId,
     guildId: picked.guildId,
   })

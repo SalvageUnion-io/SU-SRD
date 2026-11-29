@@ -2,13 +2,13 @@ import { describe, expect, test } from 'bun:test'
 import { ChannelType } from 'discord-api-types/v10'
 import type { PlacesAnswer } from 'game-domain/botWire'
 import { BOT_RELAY_PLACES_PATH } from 'game-domain/botWire'
-import { bindableChannels, managesChannel } from '../places'
+import { bindableChannels, seesChannel } from '../places'
 import { Relay } from '../relay'
 import { withFetchStub } from './stubFetch'
 
 /**
  * Where someone may bind a Game's channel from the site (`../places.ts`):
- * Manage Channels the way Discord reckons it, and the relay that reads every
+ * View Channel the way Discord reckons it, and the relay that reads every
  * server the bot is in. Discord is `fetch`, stubbed per test.
  */
 
@@ -20,7 +20,7 @@ const GUILD = {
   owner_id: 'owner',
   roles: [
     { id: 'g1', permissions: '0' }, // @everyone
-    { id: 'mods', permissions: '16' }, // Manage Channels
+    { id: 'crew', permissions: '1024' }, // View Channel
     { id: 'admins', permissions: '8' }, // Administrator
   ],
 }
@@ -32,33 +32,35 @@ const overwrite = (id: string, type: 0 | 1, allow: string, deny: string) => ({
   deny,
 })
 
-describe('Manage Channels', () => {
-  test('the owner and an Administrator always hold it', () => {
-    expect(managesChannel(GUILD, { userId: 'owner', roles: [] }, {})).toBe(true)
+describe('the channels someone can see', () => {
+  test('the owner and an Administrator always see one', () => {
+    expect(seesChannel(GUILD, { userId: 'owner', roles: [] }, {})).toBe(true)
     expect(
-      managesChannel(GUILD, rae(['admins']), {
-        permission_overwrites: [overwrite('g1', 0, '0', '16')],
+      seesChannel(GUILD, rae(['admins']), {
+        permission_overwrites: [overwrite('g1', 0, '0', '1024')],
       })
     ).toBe(true)
   })
 
-  test('a role grants it; the channel’s overwrites take it back or give it', () => {
-    expect(managesChannel(GUILD, rae(), {})).toBe(false)
-    expect(managesChannel(GUILD, rae(['mods']), {})).toBe(true)
+  test('a role shows it; the channel’s overwrites hide it or show it', () => {
+    expect(seesChannel(GUILD, rae(), {})).toBe(false)
+    expect(seesChannel(GUILD, rae(['crew']), {})).toBe(true)
     expect(
-      managesChannel(GUILD, rae(['mods']), {
-        permission_overwrites: [overwrite('mods', 0, '0', '16')],
+      seesChannel(GUILD, rae(['crew']), {
+        permission_overwrites: [overwrite('crew', 0, '0', '1024')],
       })
     ).toBe(false)
     expect(
-      managesChannel(GUILD, rae(), { permission_overwrites: [overwrite('rae', 1, '16', '0')] })
+      seesChannel(GUILD, rae(), { permission_overwrites: [overwrite('rae', 1, '1024', '0')] })
     ).toBe(true)
     // A member's own deny outranks a role's allow.
     expect(
-      managesChannel(GUILD, rae(['mods']), {
-        permission_overwrites: [overwrite('rae', 1, '0', '16')],
+      seesChannel(GUILD, rae(['crew']), {
+        permission_overwrites: [overwrite('rae', 1, '0', '1024')],
       })
     ).toBe(false)
+    // Manage Channels is not asked: binding is the Mediator's (ADR-068 §6).
+    expect(seesChannel(GUILD, rae(['crew']), {})).toBe(true)
   })
 
   test('only text channels, by category, named with it', () => {
@@ -70,7 +72,7 @@ describe('Manage Channels', () => {
       { id: 'v1', type: ChannelType.GuildVoice, name: 'table', parent_id: 'c2', position: 1 },
       { id: 't0', type: ChannelType.GuildText, name: 'rules', position: 0 },
     ]
-    expect(bindableChannels(GUILD, rae(['mods']), channels)).toEqual([
+    expect(bindableChannels(GUILD, rae(['crew']), channels)).toEqual([
       { channelId: 't0', name: 'rules', categoryId: null, categoryName: null },
       { channelId: 't1', name: 'general', categoryId: 'c1', categoryName: 'Lobby' },
       { channelId: 't3', name: 'rolls', categoryId: 'c2', categoryName: 'Salvage' },
@@ -95,11 +97,11 @@ describe('the places relay', () => {
     return { status: res.status, body: (await res.json()) as PlacesAnswer }
   }
 
-  test('the servers the bot is in where they are a member and manage a channel', async () => {
+  test('the servers the bot is in where they are a member and see a channel', async () => {
     stubFetch(async (input) => {
       const path = new URL(String(input)).pathname.replace('/api/v10', '')
       if (path === '/users/@me/guilds') return Response.json([{ id: 'g1' }, { id: 'g2' }])
-      if (path === '/guilds/g1/members/111') return Response.json({ roles: ['mods'] })
+      if (path === '/guilds/g1/members/111') return Response.json({ roles: ['crew'] })
       if (path === '/guilds/g2/members/111')
         return Response.json({ message: 'Unknown Member', code: 10007 }, { status: 404 })
       if (path === '/guilds/g1') return Response.json(GUILD)

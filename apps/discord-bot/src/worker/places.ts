@@ -2,7 +2,8 @@
  * The relay's `BOT_RELAY_PLACES_PATH`: where a person may bind a Game's
  * channel from the site, with no command run (ADR-068 §6). The bot reads,
  * with its own token, every server it is in: whether the person is a member,
- * and which text channels they hold Manage Channels in, overwrites applied.
+ * and which text channels they can see, overwrites applied. Whether they may
+ * bind a Game there is the Game's to say (its Mediator), never Discord's.
  * The site binds only a channel this answers, so a pick is Discord's word,
  * never the browser's.
  */
@@ -15,7 +16,7 @@ import { reportError } from '../reportError'
 import { oneShotRest } from './oneShotRest'
 
 const ADMINISTRATOR = 8n
-const MANAGE_CHANNELS = 16n
+const VIEW_CHANNEL = 1024n
 
 type Overwrite = { id: string; type: number; allow: string; deny: string }
 type RawChannel = {
@@ -34,11 +35,11 @@ type RawGuild = {
 }
 
 /**
- * Whether a member holds Manage Channels in a channel: Discord's own order,
+ * Whether a member can see a channel (View Channel): Discord's own order,
  * the server's roles, then the channel's overwrites for @everyone, the
  * member's roles together, and the member.
  */
-export function managesChannel(
+export function seesChannel(
   guild: Pick<RawGuild, 'id' | 'owner_id' | 'roles'>,
   member: { userId: string; roles: readonly string[] },
   channel: Pick<RawChannel, 'permission_overwrites'>
@@ -65,7 +66,7 @@ export function managesChannel(
   }
   base = (base & ~deny) | allow
   apply(overwrites.find((o) => o.type === 1 && o.id === member.userId))
-  return (base & MANAGE_CHANNELS) !== 0n
+  return (base & VIEW_CHANNEL) !== 0n
 }
 
 const TEXT: readonly number[] = [ChannelType.GuildText, ChannelType.GuildAnnouncement]
@@ -80,7 +81,7 @@ export function bindableChannels(
     channels.filter((c) => c.type === ChannelType.GuildCategory).map((c) => [c.id, c])
   )
   return channels
-    .filter((c) => TEXT.includes(c.type) && managesChannel(guild, member, c))
+    .filter((c) => TEXT.includes(c.type) && seesChannel(guild, member, c))
     .sort((a, b) => {
       const ca = category.get(a.parent_id ?? '')?.position ?? -1
       const cb = category.get(b.parent_id ?? '')?.position ?? -1
