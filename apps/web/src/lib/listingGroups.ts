@@ -10,6 +10,7 @@ import {
   techLevelRank,
 } from 'salvageunion-reference'
 import { islandsCopy } from '../messages/components-islands'
+import { libCopy } from '../messages/lib'
 
 /**
  * How a schema listing groups its entities. The island groups its live grid
@@ -17,14 +18,14 @@ import { islandsCopy } from '../messages/components-islands'
  * build-time data, so the grid the island mounts sits where the page's did.
  */
 
-export type TechLevel = number | 'B' | 'N' | 'C'
+export type TechLevel = number | 'B' | 'N'
 
-/** A group key ('1'…'6', 'B', 'N', 'C') as a Tech Level. */
+/** A group key ('1'…'6', 'B', 'N') as a Tech Level. */
 function keyLevel(key: string): TechLevel {
-  return key === 'B' || key === 'N' || key === 'C' ? key : Number(key)
+  return key === 'B' || key === 'N' ? key : Number(key)
 }
 
-/** A schema's tech levels in the book's order (`techLevelRank`): TL1–6, then Bio-tech, Nanite and the class-granted gear's Crawler level. */
+/** A schema's tech levels in the book's order (`techLevelRank`): TL1–6, then Bio-tech and Nanite. */
 export function orderTechLevels(techLevels: readonly TechLevel[]): TechLevel[] {
   return [...new Set(techLevels)].sort((a, b) => techLevelRank(a) - techLevelRank(b))
 }
@@ -35,7 +36,7 @@ export function tlName(level: TechLevel): string {
   if (level === 'N') return 'Nanite'
   // Class-granted gear: its Tech Level is the crawler's (Core Book pp. 30, 48, 55, 68).
   if (level === 'C') return islandsCopy('classGear')
-  return `Tech Level ${level}`
+  return libCopy('techLevel', { level })
 }
 
 /** A listing's groups, in the order the book prints them. */
@@ -141,8 +142,8 @@ export function groupEntities(items: RefEntity[], groupBy: GroupBy): ListingGrou
           : groupBy === 'bay'
             ? `${String(bay)} Bays`
             : hybrid
-              ? 'Hybrid Classes'
-              : 'Core Classes'
+              ? libCopy('hybridClasses')
+              : libCopy('coreClasses')
     const group = byKey.get(key) ?? { key, label, items: [] }
     group.items.push(item)
     byKey.set(key, group)
@@ -155,19 +156,3 @@ export function groupEntities(items: RefEntity[], groupBy: GroupBy): ListingGrou
   if (groupBy === 'bay') groups.sort((a) => (a.key === 'standard' ? -1 : 1))
   return groups
 }
-
-/** A listing's default groups, unfiltered: what the island renders on mount. */
-export function defaultGroups(
-  items: RefEntity[],
-  trees: string[],
-  techLevels: readonly TechLevel[],
-  schemaId?: string
-): ListingGroup[] {
-  return groupEntities(items, resolveGroupBy(items, trees, orderTechLevels(techLevels), schemaId))
-}
-
-/**
- * Listings whose cards carry a long row of value cells take a wider column, so
- * the cells hold one line beside the art (two across at the page's measure).
- */
-export const WIDE_LISTINGS: ReadonlySet<string> = new Set(['chassis'])
