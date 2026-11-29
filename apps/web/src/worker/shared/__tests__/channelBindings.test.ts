@@ -176,17 +176,24 @@ describe('a Game’s category, and where the Activity opens it (ADR-068 §6)', (
     expect(await launchBinding(db, at('c-dm'))).toBeNull()
   })
 
-  it('a category holds one Game: another Game’s is taken only by who may manage it', async () => {
+  it('a category holds one Game: another Game’s is taken only by who may manage its binding', async () => {
     const db = await table()
     await bindChannel(db, 'rosa', inCategory('g-1', 'c-1', 'cat-1'))
     expect(await bindChannel(db, 'tam', inCategory('g-2', 'c-2', 'cat-1'))).toMatchObject({
       ok: false,
       reason: 'forbidden',
     })
+    // Manage Channels in the channel being bound says nothing of the other
+    // Game's channel in the category: it takes nothing.
     expect(
       await bindChannel(db, 'tam', { ...inCategory('g-2', 'c-2', 'cat-1'), manageChannels: true })
-    ).toMatchObject({ ok: true })
-    expect(await bindingForGame(db, 'g-1')).toBeNull()
+    ).toMatchObject({ ok: false, reason: 'forbidden' })
+    expect(await bindingForGame(db, 'g-1')).toMatchObject({ channelId: 'c-1' })
+    // Once its Mediator lets it go, the category is free.
+    await unbindChannel(db, 'rosa', 'c-1')
+    expect(await bindChannel(db, 'tam', inCategory('g-2', 'c-2', 'cat-1'))).toMatchObject({
+      ok: true,
+    })
     expect(await launchBinding(db, at('c-9', 'cat-1'))).toMatchObject({ gameId: 'g-2' })
   })
 
