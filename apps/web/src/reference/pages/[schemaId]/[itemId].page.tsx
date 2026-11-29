@@ -20,6 +20,7 @@ import { classContentsFor } from '../../../components/classContents.model'
 import {
   abilityTreeNeighbours,
   CHAPTER_BAND_COLOR,
+  grantedByNeighbours,
   NeighbourRow,
   resolveEntityPageMeta,
 } from '../../../components/index'
@@ -110,7 +111,12 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
   const { side: sideLinks, rest: fullWidth } = sideLinksOf(relations)
   // An ability's Preceding and Next in its tree, at the Page's foot; a
   // guide's Previous and Next in the book's order (r5 E6).
+  // A granted item's grantor heads them, "Granted by" (R63).
   const neighbours = [
+    ...grantedByNeighbours(schemaId, item as RefMetaEntity).map(({ label, abilities }) => ({
+      label,
+      entities: abilities,
+    })),
     ...abilityTreeNeighbours(item as RefMetaEntity).map(({ label, abilities }) => ({
       label,
       entities: abilities,

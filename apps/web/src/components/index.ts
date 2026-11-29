@@ -279,7 +279,10 @@ export type { EntityFormModel, EntityMode } from './entity/types'
 // MarkdownSection — a repo-root markdown file (one heading, paragraphs and
 // links) as a section; InlineMarkdown — one line of it, links only
 export { Content } from './referenceEntity/Content'
-export { abilityTreeNeighbours } from './referenceEntity/card/abilityTreeRelations'
+export {
+  abilityTreeNeighbours,
+  grantedByNeighbours,
+} from './referenceEntity/card/abilityTreeRelations'
 // EntityCardIdentityFooter — a card's foot band and its cite cut-out (ruleset
 // Source 2); a Ledger, a rule brief and the Buy panel wear it too.
 export { EntityCardIdentityFooter } from './referenceEntity/card/EntityCardIdentityFooter'

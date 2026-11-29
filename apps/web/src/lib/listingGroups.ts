@@ -9,6 +9,7 @@ import {
   getUniqueSources,
   techLevelRank,
 } from 'salvageunion-reference'
+import { islandsCopy } from '../messages/components-islands'
 import { libCopy } from '../messages/lib'
 
 /**
@@ -17,7 +18,7 @@ import { libCopy } from '../messages/lib'
  * build-time data, so the grid the island mounts sits where the page's did.
  */
 
-export type TechLevel = number | 'B' | 'N'
+export type TechLevel = number | 'B' | 'N' | 'C'
 
 /** A group key ('1'…'6', 'B', 'N') as a Tech Level. */
 function keyLevel(key: string): TechLevel {
@@ -31,7 +32,11 @@ export function orderTechLevels(techLevels: readonly TechLevel[]): TechLevel[] {
 
 /** A tech level as a group heading and a filter token say it. */
 export function tlName(level: TechLevel): string {
-  return level === 'B' ? 'Bio-tech' : level === 'N' ? 'Nanite' : libCopy('techLevel', { level })
+  if (level === 'B') return 'Bio-tech'
+  if (level === 'N') return 'Nanite'
+  // Class-granted gear: its Tech Level is the crawler's (Core Book pp. 30, 48, 55, 68).
+  if (level === 'C') return islandsCopy('classGear')
+  return libCopy('techLevel', { level })
 }
 
 /** A listing's groups, in the order the book prints them. */

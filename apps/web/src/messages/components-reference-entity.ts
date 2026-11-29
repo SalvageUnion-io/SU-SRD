@@ -27,6 +27,7 @@ export const referenceEntityCopy = messages({
   whenDamaged: 'When Damaged',
   whenDamaged2: '{subject} When Damaged',
   tree: 'Tree',
+  grantedBy: 'Granted by',
   crawlerAbility: 'Crawler Ability',
   goals: 'Goals',
   assets: 'Assets',

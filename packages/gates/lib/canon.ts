@@ -330,6 +330,7 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
   R60: ['PilotSheet-equipment-choices.test.tsx', 'CatalogChoiceListing.test.tsx'],
   R61: ['SheetHero-fit.test.tsx', 'sheetGrammar.test.ts', 'pageDescription.test.tsx'],
   R62: ['RelatedUnits.test.tsx', 'sheet-rail-links.test.tsx'],
+  R63: ['grantedOnly.test.ts', 'listingEntries.test.ts', 'abilityTreeRelations.test.tsx'],
   R65: ['PlayActionsColumn.test.tsx', 'playActions.model.test.ts'],
   R67: ['WizShell.test.tsx', 'mech-wizard.e2e.ts', 'pilot-wizard.e2e.ts', 'crawler-wizard.e2e.ts'],
   R68: ['_fillGrid.ts', 'fill-grid.e2e.ts', 'chrome-tokens/item-grid', 'Grid.test.tsx'],

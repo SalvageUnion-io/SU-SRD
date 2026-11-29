@@ -10,6 +10,7 @@ import type { Pilot } from 'game-domain/schemas/pilot'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { RefAbility, RefMetaEntity } from 'salvageunion-reference'
 import { nameToSlug, SalvageUnionReference } from 'salvageunion-reference'
+import { isGrantedOnly } from 'salvageunion-reference/rules'
 import { EntitySearcher } from '../../components/index'
 import { isPartnerEquipment } from '../../lib/rules/partnerGrants'
 import { resolveEquipment } from '../../lib/rules/pilotInventory'
@@ -191,6 +192,8 @@ export function PilotSheetPickers({
       >
         <EntitySearcher
           schema="equipment"
+          // Granted-only gear comes from its ability, never added on its own (R63).
+          filter={(item) => !isGrantedOnly('equipment', item)}
           selected={pilot.equipment}
           onToggle={toggleEquipment}
           idOf={(item) => nameToSlug(item.name)}

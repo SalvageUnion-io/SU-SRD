@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { EntityRef, RefAbility, RefMetaEntity } from 'salvageunion-reference'
 import { getEntitySlug, isAbility, nameToSlug, SalvageUnionReference } from 'salvageunion-reference'
+import { grantorsOf } from 'salvageunion-reference/rules'
 import { classDrawingTree } from '../../../lib/rules/classPath'
 import { referenceEntityCopy } from '../../../messages/components-reference-entity'
 import type { Size } from '../../../styles/sizing'
@@ -76,6 +77,20 @@ export function abilityTreeNeighbours(
       { label: 'Next', abilities: atLevel(level + 1) },
     ] as const
   ).filter((group) => group.abilities.length > 0)
+}
+
+/**
+ * A granted-only item's grantors (R63): the abilities it comes with, named on
+ * its Page as "Granted by", a header-only reference to each. None for anything
+ * a grant never names.
+ */
+export function grantedByNeighbours(
+  schemaName: string | undefined,
+  entity: RefMetaEntity
+): { label: string; abilities: RefAbility[] }[] {
+  if (!schemaName || !('name' in entity) || typeof entity.name !== 'string') return []
+  const abilities = grantorsOf(schemaName, { name: entity.name })
+  return abilities.length > 0 ? [{ label: referenceEntityCopy('grantedBy'), abilities }] : []
 }
 
 /**

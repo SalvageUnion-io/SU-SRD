@@ -176,6 +176,7 @@ const ROSTER = {
   compositions: [
     'AbilityTrack',
     'abilityTreeNeighbours',
+    'grantedByNeighbours',
     'BrandCard',
     'OgCard',
     'ogCardForEntity',

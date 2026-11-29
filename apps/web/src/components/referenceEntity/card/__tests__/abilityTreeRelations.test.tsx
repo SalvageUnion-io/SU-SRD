@@ -10,7 +10,11 @@ import { SalvageUnionReference } from 'salvageunion-reference'
 import { srdHrefFor } from '../../../../lib/entityHref'
 import { EntitySurfaceProvider } from '../../../entity/EntitySurface'
 import { PeekCard } from '../../../entity/PeekCard'
-import { abilityTreeNeighbours, abilityTreeRelations } from '../abilityTreeRelations'
+import {
+  abilityTreeNeighbours,
+  abilityTreeRelations,
+  grantedByNeighbours,
+} from '../abilityTreeRelations'
 import { EntityPageStamps } from '../EntityPageStamps'
 import { resolveEntityPageMeta } from '../entityPage'
 import { ReferenceEntityCard } from '../ReferenceEntityCard'
@@ -109,5 +113,24 @@ describe('the tree chips on each form', () => {
     expect(relationLane(container)).toEqual(['Tree | Leadership'])
     const lane = container.querySelector("[data-chip-class='relation']")
     expect(lane?.querySelector('a[href], [data-peek]')).toBeNull()
+  })
+})
+
+describe('Granted by (R63)', () => {
+  test("a granted item's Page names the ability it comes with", () => {
+    const kit = SalvageUnionReference.Equipment.getByName('Hacking Kit')
+    if (!kit) throw new Error('Hacking Kit missing')
+    const [group] = grantedByNeighbours('equipment', kit)
+    expect(group?.label).toBe('Granted by')
+    expect(group?.abilities.length).toBeGreaterThan(0)
+    for (const ability of group?.abilities ?? [])
+      expect(ability.grants?.some((g) => g.name === 'Hacking Kit')).toBe(true)
+  })
+
+  test('shelf gear and an unknown schema name no grantor', () => {
+    const kit = SalvageUnionReference.Equipment.getByName('First Aid Kit')
+    if (!kit) throw new Error('First Aid Kit missing')
+    expect(grantedByNeighbours('equipment', kit)).toEqual([])
+    expect(grantedByNeighbours(undefined, kit)).toEqual([])
   })
 })

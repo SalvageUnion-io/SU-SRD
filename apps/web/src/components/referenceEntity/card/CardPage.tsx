@@ -13,7 +13,7 @@ import { ChipLink, factRef, statTerm, TermChip } from '../../entity'
 import { useEntitySurface } from '../../entity/entitySurfaceContext'
 import { Mention } from '../../entity/forms/Mention'
 import { ProseSection } from '../../ProseSection'
-import { abilityTreeNeighbours } from './abilityTreeRelations'
+import { abilityTreeNeighbours, grantedByNeighbours } from './abilityTreeRelations'
 import { splitActions } from './actionSplit'
 import { ChoiceRegion } from './ChoiceRegion'
 import type { Down } from './cardChrome'
@@ -97,6 +97,8 @@ type CardPageProps = {
   /** `afterExtraContent`. */
   after: ReactNode
   sectionAs?: ElementType
+  /** The entity's schema: a granted item's Page names its grantor by it (R63). */
+  schemaName?: string
   /** How each action card renders: the card itself, at depth 1. */
   action: {
     NestedCard: NestedCard
@@ -125,6 +127,7 @@ export function CardPage({
   after,
   aside,
   sectionAs,
+  schemaName,
   action,
 }: CardPageProps) {
   const { NestedCard } = action
@@ -190,7 +193,10 @@ export function CardPage({
   // Preceding and Next side by side on one row, Next's at its end. The app's
   // Page (a dialog, `openPage`) draws them here; the SRD's Page frame draws
   // them at its foot, under the body and the sidebar (`EntityPageFrame`).
-  const neighbours = useEntitySurface().openPage ? abilityTreeNeighbours(entity) : []
+  // A granted item's grantor stands there too, as "Granted by" (R63).
+  const neighbours = useEntitySurface().openPage
+    ? [...grantedByNeighbours(schemaName, entity), ...abilityTreeNeighbours(entity)]
+    : []
 
   // Every entity's Page is the manual's; a pattern's and a guide's keep the
   // art-led layout below.
