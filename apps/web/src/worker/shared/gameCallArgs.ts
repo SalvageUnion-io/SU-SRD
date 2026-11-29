@@ -58,6 +58,8 @@ export const CALL_ARGS = {
     gameId: z.string(),
     instanceId: z.string().min(1),
   }),
+  'channelBindings.places': z.object({}),
+  'channelBindings.bindPicked': z.object({ gameId: z.string(), channelId: z.string().min(1) }),
   'channelBindings.postRoll': z.object({
     gameId: z.string().optional(),
     pilotId: z.string().optional(),

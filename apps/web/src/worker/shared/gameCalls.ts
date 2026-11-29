@@ -42,7 +42,7 @@ import { gameBindingView, rollChannel, soloBindingView } from './channelBindings
 import type { SharedDb } from './db'
 import { CALL_ARGS } from './gameCallArgs'
 import { gameOfInvite, gamesOf, memberAccountNames, membershipOf } from './games'
-import { bindHere, launchAnswer } from './launchBinding'
+import { bindablePlaces, bindHere, bindPicked, launchAnswer } from './launchBinding'
 import { bringBack } from './rejoin'
 
 /** A player's account room, as these calls use it. */
@@ -458,6 +458,13 @@ const CALLS = {
     a: { channelId: string; gameId: string; instanceId: string },
     deps: CallDeps
   ) => bindHere(deps.db, deps.bot, who.discordId, a),
+  'channelBindings.places': async (who: Caller, _a: object, deps: CallDeps) =>
+    bindablePlaces(deps.bot, who.discordId),
+  'channelBindings.bindPicked': async (
+    who: Caller,
+    a: { gameId: string; channelId: string },
+    deps: CallDeps
+  ) => bindPicked(deps.db, deps.bot, who.discordId, a),
   'channelBindings.current': async (who: Caller, a: { gameId?: string }, deps: CallDeps) => {
     if (a.gameId === undefined) return soloBindingView(deps.db, who.discordId)
     const read = await act(deps.game(a.gameId), who.discordId, 'read', undefined as never)

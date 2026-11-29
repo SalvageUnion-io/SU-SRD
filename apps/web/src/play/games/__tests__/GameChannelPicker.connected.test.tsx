@@ -1,0 +1,74 @@
+import { afterAll, afterEach, describe, expect, test } from 'bun:test'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+
+/**
+ * Binding a Game's channel from its page (`../GameChannelPicker.tsx`): the
+ * channels the bot says the viewer manages, by server and category, and Bind
+ * asking `channelBindings.bindPicked` for the one picked.
+ */
+
+import { installServerMocks, setQueryAnswers } from '../../../components/__tests__/serverMock'
+
+const calls: { name: string; args: unknown }[] = []
+const serverMocks = await installServerMocks({
+  call: (name, args) => {
+    calls.push({ name, args })
+    return { gameId: 'g1', gameName: 'Tenacity' }
+  },
+})
+
+const { GameChannelPicker } = await import('../GameChannelPicker')
+
+afterEach(() => {
+  cleanup()
+  calls.length = 0
+})
+
+afterAll(() => serverMocks.restore())
+
+const PLACES = {
+  servers: [
+    {
+      guildId: 's1',
+      name: 'The Wastes',
+      channels: [
+        { channelId: '10', name: 'rules', categoryId: null, categoryName: null },
+        { channelId: '20', name: 'rolls', categoryId: 'c1', categoryName: 'Salvage' },
+      ],
+    },
+  ],
+}
+
+async function renderPicker(places: unknown) {
+  setQueryAnswers({ 'channelBindings.places': places })
+  await act(async () => {
+    render(<GameChannelPicker gameId="g1" />)
+  })
+}
+
+describe('picking a Game’s channel on its page', () => {
+  test('the channels you manage, by server and category; Bind binds the one picked', async () => {
+    await renderPicker(PLACES)
+    const select = screen.getByRole('combobox', { name: 'Pick a channel' })
+    expect(screen.getByRole('option', { name: 'Salvage · #rolls' })).toBeTruthy()
+    expect(screen.getByRole('option', { name: '#rules' })).toBeTruthy()
+    const bind = screen.getByRole('button', { name: 'Bind' }) as HTMLButtonElement
+    expect(bind.disabled).toBe(true)
+    await act(async () => {
+      fireEvent.change(select, { target: { value: '20' } })
+    })
+    await act(async () => {
+      fireEvent.click(bind)
+    })
+    expect(calls).toEqual([
+      { name: 'channelBindings.bindPicked', args: { gameId: 'g1', channelId: '20' } },
+    ])
+  })
+
+  test('nowhere to bind says why', async () => {
+    await renderPicker({ servers: [] })
+    expect(
+      screen.getByText('No channel to pick: the bot is in no server where you can manage channels.')
+    ).toBeTruthy()
+  })
+})

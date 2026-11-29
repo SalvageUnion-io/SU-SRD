@@ -6,8 +6,8 @@
  * the channel alone is matched.
  */
 
-import type { BotRelay, ChannelPlace } from 'game-domain/botWire'
-import { BOT_RELAY_CHANNEL_PATH, relayUrl } from 'game-domain/botWire'
+import type { BindableChannel, BotRelay, ChannelPlace, PlacesAnswer } from 'game-domain/botWire'
+import { BOT_RELAY_CHANNEL_PATH, BOT_RELAY_PLACES_PATH, relayUrl } from 'game-domain/botWire'
 import { mayBindChannel } from 'game-domain/games/discord'
 import { RoomRefusal } from '../../rooms/refusal'
 import { bindChannel, launchBinding } from './channelBindings'
@@ -102,6 +102,64 @@ export async function bindHere(
     channelName: place.name,
     categoryId: place.categoryId,
     guildId: place.guildId,
+  })
+  if (!result.ok) throw new RoomRefusal(result.message ?? 'That channel could not be bound.')
+  return { gameId: args.gameId, gameName: result.binding.gameName ?? '' }
+}
+
+/**
+ * The servers and text channels the caller may bind a Game to from the site
+ * (`BOT_RELAY_PLACES_PATH`): where the bot is installed, the caller is a
+ * member and holds Manage Channels. Without the bot, none.
+ */
+export async function bindablePlaces(
+  bot: BotRelay | undefined,
+  discordId: string
+): Promise<PlacesAnswer> {
+  if (bot === undefined) return { servers: [] }
+  try {
+    const res = await bot.fetch(relayUrl(BOT_RELAY_PLACES_PATH), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ discordId }),
+      signal: AbortSignal.timeout(10_000),
+    })
+    if (!res.ok) return { servers: [] }
+    const answer = (await res.json()) as Partial<PlacesAnswer>
+    return { servers: Array.isArray(answer.servers) ? answer.servers : [] }
+  } catch {
+    return { servers: [] }
+  }
+}
+
+/** The refusal when the picked channel is not one the bot says the caller may bind. */
+export const NOT_YOURS_TO_BIND = 'You can no longer bind that channel. Pick another.'
+
+/**
+ * Bind a Game to a channel picked on the site, with no command run: only a
+ * channel the bot says, now, the caller holds Manage Channels in, and with
+ * the category and server it sits in, as `/su bind` would.
+ */
+export async function bindPicked(
+  db: SharedDb,
+  bot: BotRelay | undefined,
+  discordId: string,
+  args: { gameId: string; channelId: string }
+): Promise<LaunchGame> {
+  const { servers } = await bindablePlaces(bot, discordId)
+  let picked: { channel: BindableChannel; guildId: string } | null = null
+  for (const server of servers) {
+    const channel = server.channels.find((c) => c.channelId === args.channelId)
+    if (channel !== undefined) picked = { channel, guildId: server.guildId }
+  }
+  if (picked === null) throw new RoomRefusal(NOT_YOURS_TO_BIND)
+  const result = await bindChannel(db, discordId, {
+    channelId: args.channelId,
+    gameId: args.gameId,
+    channelName: picked.channel.name,
+    manageChannels: true,
+    categoryId: picked.channel.categoryId,
+    guildId: picked.guildId,
   })
   if (!result.ok) throw new RoomRefusal(result.message ?? 'That channel could not be bound.')
   return { gameId: args.gameId, gameName: result.binding.gameName ?? '' }

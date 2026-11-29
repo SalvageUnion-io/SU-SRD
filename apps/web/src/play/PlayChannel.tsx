@@ -7,16 +7,16 @@
  * solo) and nobody else, so a player is never shown a control that can only
  * say no. A bound channel is the bar's button for everyone, by its name.
  *
- * A channel is bound in Discord, not here: `/su bind` run in a channel binds
- * it to one of the caller's Games (the Mediator or the Organiser,
- * `mayBindChannel`), or with no Game to the caller's own solo play. So the
- * dialog explains that, and says what is bound now. The button names the
+ * A channel is bound in Discord: `/su bind` run in a channel binds it to one
+ * of the caller's Games (the Mediator or the Organiser, `mayBindChannel`),
+ * or with no Game to the caller's own solo play. So the dialog explains that,
+ * and says what is bound now; the Game's page also offers a pick (`pick`). The button names the
  * channel as it was when bound (`#salvage-run`), or by whose it is where the
  * binding kept no name (`channelButtonLabel`).
  */
 
 import { Copy } from 'lucide-react'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { CopiedIcon, CopiedStatus, useCopied } from '../components/app'
 import { Button, Callout, ModalShell, tokens } from '../components/index'
 import { iconSize } from '../design/tokens'
@@ -56,6 +56,8 @@ type PlayChannelDialogProps = {
   binding: PlayBinding | null
   /** The viewer may bind: offered the bot's install link and the command to copy. */
   mayBind?: boolean
+  /** Binding without Discord open, where the screen offers it (the Game's page). */
+  pick?: ReactNode
 }
 
 export function PlayChannelDialog({
@@ -64,6 +66,7 @@ export function PlayChannelDialog({
   owner,
   binding,
   mayBind = true,
+  pick,
 }: PlayChannelDialogProps) {
   const { copied, flash } = useCopied()
   const whose =
@@ -136,6 +139,7 @@ export function PlayChannelDialog({
           </div>
         )}
         {mayBind && binding === null && <p style={NOTE}>{playCopy('addTheBotFirst')}</p>}
+        {mayBind && open && pick}
         {owner.kind === 'game' && <Callout>{playCopy('onlyTheGamesMediatorOr')}</Callout>}
       </div>
     </ModalShell>

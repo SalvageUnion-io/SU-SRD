@@ -78,3 +78,10 @@ offers its Mediator or Organiser "Run it here", which binds that channel as
 `/su bind` would, once Discord confirms the caller's Activity instance runs
 there with them in it. The Activity cannot read Discord permissions, so that
 tap rests on the Game role and that presence.
+
+Binding needs the bot installed, never the Activity running. Besides
+`/su bind`, the Game's page binds a channel picked there
+(`GameChannelPicker`): the bot lists the text channels its servers hold where
+the viewer has Manage Channels (`/relay/places`), and the Worker binds only
+one it lists, with its category and server. A channel kept only for the
+Game's records works the same.

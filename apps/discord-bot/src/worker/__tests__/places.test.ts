@@ -1,0 +1,129 @@
+import { describe, expect, test } from 'bun:test'
+import { ChannelType } from 'discord-api-types/v10'
+import type { PlacesAnswer } from 'game-domain/botWire'
+import { BOT_RELAY_PLACES_PATH } from 'game-domain/botWire'
+import { bindableChannels, managesChannel } from '../places'
+import { Relay } from '../relay'
+import { withFetchStub } from './stubFetch'
+
+/**
+ * Where someone may bind a Game's channel from the site (`../places.ts`):
+ * Manage Channels the way Discord reckons it, and the relay that reads every
+ * server the bot is in. Discord is `fetch`, stubbed per test.
+ */
+
+const stubFetch = withFetchStub()
+
+const GUILD = {
+  id: 'g1',
+  name: 'The Wastes',
+  owner_id: 'owner',
+  roles: [
+    { id: 'g1', permissions: '0' }, // @everyone
+    { id: 'mods', permissions: '16' }, // Manage Channels
+    { id: 'admins', permissions: '8' }, // Administrator
+  ],
+}
+const rae = (roles: string[] = []) => ({ userId: 'rae', roles })
+const overwrite = (id: string, type: 0 | 1, allow: string, deny: string) => ({
+  id,
+  type,
+  allow,
+  deny,
+})
+
+describe('Manage Channels', () => {
+  test('the owner and an Administrator always hold it', () => {
+    expect(managesChannel(GUILD, { userId: 'owner', roles: [] }, {})).toBe(true)
+    expect(
+      managesChannel(GUILD, rae(['admins']), {
+        permission_overwrites: [overwrite('g1', 0, '0', '16')],
+      })
+    ).toBe(true)
+  })
+
+  test('a role grants it; the channel’s overwrites take it back or give it', () => {
+    expect(managesChannel(GUILD, rae(), {})).toBe(false)
+    expect(managesChannel(GUILD, rae(['mods']), {})).toBe(true)
+    expect(
+      managesChannel(GUILD, rae(['mods']), {
+        permission_overwrites: [overwrite('mods', 0, '0', '16')],
+      })
+    ).toBe(false)
+    expect(
+      managesChannel(GUILD, rae(), { permission_overwrites: [overwrite('rae', 1, '16', '0')] })
+    ).toBe(true)
+    // A member's own deny outranks a role's allow.
+    expect(
+      managesChannel(GUILD, rae(['mods']), {
+        permission_overwrites: [overwrite('rae', 1, '0', '16')],
+      })
+    ).toBe(false)
+  })
+
+  test('only text channels, by category, named with it', () => {
+    const channels = [
+      { id: 'c2', type: ChannelType.GuildCategory, name: 'Salvage', position: 1 },
+      { id: 'c1', type: ChannelType.GuildCategory, name: 'Lobby', position: 0 },
+      { id: 't3', type: ChannelType.GuildText, name: 'rolls', parent_id: 'c2', position: 0 },
+      { id: 't1', type: ChannelType.GuildText, name: 'general', parent_id: 'c1', position: 0 },
+      { id: 'v1', type: ChannelType.GuildVoice, name: 'table', parent_id: 'c2', position: 1 },
+      { id: 't0', type: ChannelType.GuildText, name: 'rules', position: 0 },
+    ]
+    expect(bindableChannels(GUILD, rae(['mods']), channels)).toEqual([
+      { channelId: 't0', name: 'rules', categoryId: null, categoryName: null },
+      { channelId: 't1', name: 'general', categoryId: 'c1', categoryName: 'Lobby' },
+      { channelId: 't3', name: 'rolls', categoryId: 'c2', categoryName: 'Salvage' },
+    ])
+  })
+})
+
+describe('the places relay', () => {
+  const ask = async (discordId: unknown) => {
+    const res = await new Relay(
+      {} as never,
+      {
+        DISCORD_TOKEN: 'a-token',
+        DISCORD_APPLICATION_ID: 'app',
+      } as Env
+    ).fetch(
+      new Request(`https://relay${BOT_RELAY_PLACES_PATH}`, {
+        method: 'POST',
+        body: JSON.stringify({ discordId }),
+      })
+    )
+    return { status: res.status, body: (await res.json()) as PlacesAnswer }
+  }
+
+  test('the servers the bot is in where they are a member and manage a channel', async () => {
+    stubFetch(async (input) => {
+      const path = new URL(String(input)).pathname.replace('/api/v10', '')
+      if (path === '/users/@me/guilds') return Response.json([{ id: 'g1' }, { id: 'g2' }])
+      if (path === '/guilds/g1/members/111') return Response.json({ roles: ['mods'] })
+      if (path === '/guilds/g2/members/111')
+        return Response.json({ message: 'Unknown Member', code: 10007 }, { status: 404 })
+      if (path === '/guilds/g1') return Response.json(GUILD)
+      if (path === '/guilds/g1/channels')
+        return Response.json([{ id: 't1', type: ChannelType.GuildText, name: 'rolls' }])
+      return Response.json({ message: 'no' }, { status: 404 })
+    })
+    expect(await ask('111')).toEqual({
+      status: 200,
+      body: {
+        servers: [
+          {
+            guildId: 'g1',
+            name: 'The Wastes',
+            channels: [{ channelId: 't1', name: 'rolls', categoryId: null, categoryName: null }],
+          },
+        ],
+      },
+    })
+  })
+
+  test('Discord out of reach is no servers; a bad id is refused', async () => {
+    stubFetch(async () => Response.json({ message: 'Unauthorized' }, { status: 401 }))
+    expect((await ask('111')).body).toEqual({ servers: [] })
+    expect((await ask('rae')).status).toBe(400)
+  })
+})
