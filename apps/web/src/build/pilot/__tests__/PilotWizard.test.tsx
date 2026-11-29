@@ -231,9 +231,9 @@ describe('PilotWizard — hard creation enforcement', () => {
 // ---------------------------------------------------------------------------
 
 describe('PilotWizard — starting equipment is the Tech 1 list (SB-03)', () => {
-  it('never offers gear an Ability grants, though the data marks it Tech 1', async () => {
+  it('never offers gear an Ability grants (its Tech Level is CL, the crawler’s)', async () => {
     const rifle = must(SalvageUnionReference.Equipment.getByName('Custom Sniper Rifle'))
-    expect(rifle.techLevel).toBe(1)
+    expect(rifle.techLevel).toBe('C')
     render(<PilotWizard onComplete={() => {}} onCancel={() => {}} />)
     await pickRadio('Engineer')
     await pickRadio('Engineering Expertise')

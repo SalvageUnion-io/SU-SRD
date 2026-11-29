@@ -111,7 +111,14 @@ export function entityTone(
     // Pilot equipment wears the pilot's orange, as the book's colour map has
     // it: TL blue is never its ground (ruleset §3.8); bio gear stays green.
     if (schemaName === 'equipment' && level !== undefined && level !== 'B') return 'pilot'
-    const tone = level === 'B' ? 'tl-b' : level === 'N' ? 'tl-n' : techLevelTone(level)
+    const tone =
+      level === 'B'
+        ? 'tl-b'
+        : level === 'N'
+          ? 'tl-n'
+          : level === 'C'
+            ? 'pilot'
+            : techLevelTone(level)
     if (tone) return tone
   }
   // A bio-chassis wears the bio gear's mutant green, not chassis green.

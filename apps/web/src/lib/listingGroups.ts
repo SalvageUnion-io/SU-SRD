@@ -18,7 +18,7 @@ import { libCopy } from '../messages/lib'
  * build-time data, so the grid the island mounts sits where the page's did.
  */
 
-export type TechLevel = number | 'B' | 'N'
+export type TechLevel = number | 'B' | 'N' | 'C'
 
 /** A group key ('1'…'6', 'B', 'N') as a Tech Level. */
 function keyLevel(key: string): TechLevel {
