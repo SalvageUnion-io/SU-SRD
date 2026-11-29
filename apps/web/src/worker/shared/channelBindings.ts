@@ -12,7 +12,9 @@
  * A Game's binding also keeps the Discord category its channel sits in and its
  * server (ADR-068 §6): the Activity launched anywhere in that category opens
  * that Game, and a server with one bound Game opens it from any channel
- * (`launchBinding`). A category holds one Game.
+ * (`launchBinding`). A category holds one Game: another Game's binding in it
+ * is taken only by whoever bound it or that Game's Mediator or Organiser, since
+ * Manage Channels is read in the channel being bound, not in theirs.
  *
  * Binding again moves the binding: the Game's (or the account's) old channel
  * is released. A channel somebody else's Game or solo play holds is taken
@@ -164,8 +166,10 @@ export async function bindChannel(
       ? held.game_id === null && held.bound_by === discordId
       : held.game_id === gameId)
   const categoryHeld = await categoryHolders(db, categoryId, gameId)
+  // Manage Channels was read in THIS channel, never in the other Game's:
+  // taking the category from it needs a standing in that Game's binding.
   for (const other of categoryHeld) {
-    if (!(await mayManage(db, discordId, other, manageChannels))) {
+    if (!(await mayManage(db, discordId, other, undefined))) {
       return {
         ok: false,
         reason: 'forbidden',
