@@ -257,6 +257,27 @@ export type ChannelPlace = {
   present?: boolean
 }
 
+/**
+ * Relay path: the servers the bot is in where `discordId` is a member, each
+ * with the text channels they hold Manage Channels in, so the site can bind
+ * one without Discord open. A request is `{ discordId }`; the answer
+ * `PlacesAnswer`.
+ */
+export const BOT_RELAY_PLACES_PATH = '/relay/places'
+
+/** A text channel someone may bind, with the category it sits in. */
+export type BindableChannel = {
+  channelId: string
+  name: string
+  categoryId: string | null
+  categoryName: string | null
+}
+
+/** The answer of `BOT_RELAY_PLACES_PATH`. */
+export type PlacesAnswer = {
+  servers: { guildId: string; name: string; channels: BindableChannel[] }[]
+}
+
 /** A relay path as a binding's `fetch` takes it. */
 export const relayUrl = (path: string): string => `https://relay${path}`
 

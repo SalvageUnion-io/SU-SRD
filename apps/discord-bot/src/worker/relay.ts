@@ -30,6 +30,7 @@ import type {
 } from 'game-domain/botWire'
 import {
   BOT_RELAY_CHANNEL_PATH,
+  BOT_RELAY_PLACES_PATH,
   BOT_RELAY_POST_ALERT_PATH,
   BOT_RELAY_POST_EVENTS_PATH,
   BOT_RELAY_POST_ROLL_PATH,
@@ -46,6 +47,7 @@ import { tableEventsContainer } from '../tableEventsContainer'
 import type { MessagePayload } from '../wire'
 import { toWire } from '../wire'
 import { oneShotRest } from './oneShotRest'
+import { handlePlaces } from './places'
 
 function answer(body: PostRollRelayResponse | { error: string }, status: number): Response {
   return Response.json(body, { status })
@@ -247,6 +249,8 @@ export class Relay extends WorkerEntrypoint<Env> {
     const { pathname } = new URL(request.url)
     if (request.method === 'POST' && pathname === BOT_RELAY_CHANNEL_PATH)
       return handleChannel(request, this.env)
+    if (request.method === 'POST' && pathname === BOT_RELAY_PLACES_PATH)
+      return handlePlaces(request, this.env)
     if (request.method === 'POST' && pathname === BOT_RELAY_POST_ROLL_PATH)
       return handlePostRoll(request, this.env)
     if (request.method === 'POST' && pathname === BOT_RELAY_POST_STOP_PATH)

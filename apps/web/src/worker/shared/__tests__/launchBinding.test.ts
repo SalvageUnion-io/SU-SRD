@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'bun:test'
 import type { BotRelay } from 'game-domain/botWire'
-import { BOT_RELAY_CHANNEL_PATH } from 'game-domain/botWire'
+import { BOT_RELAY_CHANNEL_PATH, BOT_RELAY_PLACES_PATH } from 'game-domain/botWire'
 import { bindingForGame } from '../channelBindings'
-import { bindHere, launchAnswer, NOT_PRESENT } from '../launchBinding'
+import {
+  bindHere,
+  bindPicked,
+  launchAnswer,
+  NOT_PRESENT,
+  NOT_YOURS_TO_BIND,
+} from '../launchBinding'
 import { publishGame, testDb } from './d1'
 
 /** Rosa mediates Reclamation; Tam plays in it; Ines is in no Game. */
@@ -98,5 +104,49 @@ describe('the Activity’s launch (ADR-068 §6)', () => {
       },
     }
     expect(await launchAnswer(db, broken, 'rosa', '100')).toMatchObject({ game: null })
+  })
+
+  it('binds a channel picked on the site, only one the bot says the caller manages', async () => {
+    const db = await table()
+    const places: BotRelay = {
+      fetch: async (url) => {
+        expect(new URL(url).pathname).toBe(BOT_RELAY_PLACES_PATH)
+        return Response.json({
+          servers: [
+            {
+              guildId: 'server',
+              name: 'The Wastes',
+              channels: [
+                { channelId: '300', name: 'rolls', categoryId: 'cat-1', categoryName: 'Salvage' },
+              ],
+            },
+          ],
+        })
+      },
+    }
+    await expect(
+      bindPicked(db, places, 'rosa', { gameId: 'g-1', channelId: '999' })
+    ).rejects.toThrow(NOT_YOURS_TO_BIND)
+    await expect(
+      bindPicked(db, undefined, 'rosa', { gameId: 'g-1', channelId: '300' })
+    ).rejects.toThrow(NOT_YOURS_TO_BIND)
+    expect(await bindPicked(db, places, 'rosa', { gameId: 'g-1', channelId: '300' })).toEqual({
+      gameId: 'g-1',
+      gameName: 'Reclamation',
+    })
+    expect(await bindingForGame(db, 'g-1')).toMatchObject({
+      channelId: '300',
+      channelName: 'rolls',
+    })
+    // Its category came with it: the Activity launched anywhere in it opens the Game.
+    expect((await launchAnswer(db, undefined, 'tam', '301')).game).toBeNull()
+    const inCategory: BotRelay = {
+      fetch: async () => Response.json({ categoryId: 'cat-1', guildId: 'server', name: 'x' }),
+    }
+    expect((await launchAnswer(db, inCategory, 'tam', '301')).game?.gameId).toBe('g-1')
+    // A player still cannot, even holding Manage Channels.
+    await expect(
+      bindPicked(db, places, 'tam', { gameId: 'g-1', channelId: '300' })
+    ).rejects.toThrow('Mediator or Organiser')
   })
 })
