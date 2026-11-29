@@ -174,7 +174,7 @@ export function PlayCockpit({ target, actions, trial = false }: PlayCockpitProps
   const units = usePlayUnits(play)
   const solo = target.gameId === null
   const onScreen = useSheetOnScreen(target, play, units)
-  // A Game's channel is its Mediator's or Organiser's to bind
+  // A Game's channel is its Mediator's to bind
   // (`mayBindChannel`); solo, the channel is the player's own.
   const channel = usePlayChannelControls({
     owner: solo ? { kind: 'solo' } : { kind: 'game', gameName: target.gameName },

@@ -3,7 +3,7 @@
  * and in Game settings, where a Mediator looks for it first. The same row and
  * dialog as the Rolls pane's (`PlayChannelRow`, play.md §9): where the
  * Game's rolls post, or that none is bound and who may bind one. Here alone
- * its Mediator or Organiser may also pick the channel without Discord open
+ * its Mediator may also pick the channel without Discord open
  * (`GameChannelPicker`).
  */
 
@@ -18,7 +18,7 @@ export function GameChannelRow({
 }: {
   gameId: string
   gameName: string
-  /** The viewer mediates or organises this Game (`mayBindChannel`). */
+  /** The viewer mediates this Game (`mayBindChannel`). */
   mayBind: boolean
 }) {
   const binding = usePlayChannelBinding({ gameId })

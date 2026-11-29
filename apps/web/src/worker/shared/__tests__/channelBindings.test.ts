@@ -49,10 +49,29 @@ describe('channel bindings', () => {
     expect(await bindingForGame(db, 'g-1')).toMatchObject({ channelId: 'c-1' })
   })
 
-  it('refuses a player who is not the Mediator or Organiser, and a stranger', async () => {
+  it('refuses a player who is not the Mediator, and a stranger', async () => {
     const db = await table()
     expect(await bindChannel(db, 'tam', bindGame('g-1'))).toMatchObject({ reason: 'forbidden' })
     expect(await bindChannel(db, 'ines', bindGame('g-1'))).toMatchObject({ reason: 'not-found' })
+  })
+
+  it('refuses the Organiser who does not mediate, to bind and to unbind (ADR-068 §6)', async () => {
+    const db = testDb()
+    await publishGame(db, 'g-3', {
+      name: 'Long Haul',
+      mediatedBy: 'Rosa',
+      members: [
+        { discordId: 'rosa', mediator: true, organizer: false },
+        { discordId: 'odile', mediator: false, organizer: true },
+      ],
+    })
+    expect(await bindChannel(db, 'odile', bindGame('g-3'))).toMatchObject({
+      reason: 'forbidden',
+      message: 'Only the Game’s Mediator can bind a channel to it.',
+    })
+    await bindChannel(db, 'rosa', bindGame('g-3'))
+    expect(await unbindChannel(db, 'odile', 'c-1')).toMatchObject({ reason: 'forbidden' })
+    expect(await unbindChannel(db, 'rosa', 'c-1')).toMatchObject({ ok: true })
   })
 
   it('moves a Game to its new channel, naming the old one', async () => {

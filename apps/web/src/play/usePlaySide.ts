@@ -136,7 +136,7 @@ export function usePlaySide({ target, play }: PlayColumnProps): PlaySide {
     // The name the crew calls them by, as the Game's log and the bot's card print it.
     rollerName: pilotLabel(play.pilot),
     binding,
-    // A Game's channel is its Mediator's or Organiser's to bind; solo, the player's own.
+    // A Game's channel is its Mediator's to bind; solo, the player's own.
     channel: inGame
       ? {
           owner: { kind: 'game', gameName: target.gameName },

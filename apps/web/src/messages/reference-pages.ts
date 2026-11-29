@@ -282,7 +282,7 @@ export const pagesCopy = messages({
   theChannelsIdAndName:
     '): the channel’s ID and name, the Game it posts for (or none, for solo play), who bound it and when.',
   deletesItRunByWhoever:
-    'deletes it, run by whoever bound it or anyone with Manage Channels in that channel.',
+    'deletes it, run by the Game’s Mediator (for solo play, whoever bound it) or anyone with Manage Channels in that channel.',
   aRollMadeOnSalvageunion:
     'a roll made on salvageunion.io is posted to the bound channel as a card naming the roller. Its buttons carry the roller’s Discord ID so that only they can use them.',
   theBotDoes: 'The Bot does',

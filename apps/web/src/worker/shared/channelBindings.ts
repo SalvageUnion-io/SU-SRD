@@ -13,14 +13,14 @@
  * server (ADR-068 §6): the Activity launched anywhere in that category opens
  * that Game, and a server with one bound Game opens it from any channel
  * (`launchBinding`). A category holds one Game: another Game's binding in it
- * is taken only by whoever bound it or that Game's Mediator or Organiser, since
- * Manage Channels is read in the channel being bound, not in theirs.
+ * is taken only by that Game's Mediator, since Manage Channels is read in the
+ * channel being bound, not in theirs.
  *
  * Binding again moves the binding: the Game's (or the account's) old channel
  * is released. A channel somebody else's Game or solo play holds is taken
- * only by a caller who could have unbound it: whoever bound it, anyone with
- * Manage Channels there, and for a Game its Mediator or Organiser
- * (`mayBindChannel`).
+ * only by a caller who could have unbound it: for a Game its Mediator
+ * (`mayBindChannel`, ADR-068 §6) or anyone with Manage Channels there; for solo
+ * play, whoever bound it or anyone with Manage Channels there.
  */
 
 import type {
@@ -113,8 +113,8 @@ async function mayManage(
   held: BindingColumns,
   manageChannels: boolean | undefined
 ) {
-  if (manageChannels === true || held.bound_by === discordId) return true
-  if (held.game_id === null) return false
+  if (manageChannels === true) return true
+  if (held.game_id === null) return held.bound_by === discordId
   const member = await membershipOf(db, held.game_id, discordId)
   return member !== null && mayBindChannel(member)
 }
@@ -154,7 +154,7 @@ export async function bindChannel(
       return {
         ok: false,
         reason: 'forbidden',
-        message: 'Only the Game’s Mediator or Organiser can bind a channel to it.',
+        message: 'Only the Game’s Mediator can bind a channel to it.',
       }
     }
   }
@@ -277,8 +277,8 @@ export async function launchBinding(
 }
 
 /**
- * Unbind whatever `channelId` holds: whoever bound it, anyone with Manage
- * Channels there, or the Game's Mediator or Organiser may. Nothing bound is
+ * Unbind whatever `channelId` holds: a Game's Mediator, a solo binding's own
+ * binder, or anyone with Manage Channels there may. Nothing bound is
  * no failure: the reply says so.
  */
 export async function unbindChannel(
@@ -296,7 +296,7 @@ export async function unbindChannel(
       message:
         held.game_id === null
           ? 'Only the person who bound this channel, or someone with Manage Channels, can unbind it.'
-          : 'Only the Game’s Mediator or Organiser, or someone with Manage Channels, can unbind its channel.',
+          : 'Only the Game’s Mediator, or someone with Manage Channels, can unbind its channel.',
     }
   }
   await db.prepare('delete from channel_bindings where channel_id = ?1').bind(channelId).run()
