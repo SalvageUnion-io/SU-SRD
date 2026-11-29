@@ -469,6 +469,7 @@ function ReferenceEntityCardInner({
     return (
       <CardPage
         entity={entity}
+        schemaName={schemaName}
         hero={hero ?? heroNode}
         leadActions={hide?.actions && !showChassisAbility ? [] : chassisAbilityEntities}
         otherActions={hide?.actions ? [] : [...gridActions, ...titanicActions]}

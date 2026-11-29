@@ -6,7 +6,7 @@
 import { describe, expect, test } from 'bun:test'
 import { SalvageUnionReference } from '../../index'
 import { resolveCatalogChoiceEntities } from '../choiceCatalog'
-import { isGrantedOnly } from '../grantedOnly'
+import { grantorsOf, isGrantedOnly } from '../grantedOnly'
 
 const CLASS_GEAR = [
   'Auto-Turret',
@@ -48,5 +48,22 @@ describe('isGrantedOnly (R63)', () => {
     const offered = resolveCatalogChoiceEntities(choice).map((e) => e.name)
     expect(offered.length).toBeGreaterThan(0)
     expect(offered.filter((name) => CLASS_GEAR.includes(String(name)))).toEqual([])
+  })
+})
+
+describe('grantorsOf (R63: its Page names its grantor)', () => {
+  test('a class item names the ability that grants it', () => {
+    const rifle = SalvageUnionReference.Equipment.getByName('Custom Sniper Rifle')
+    if (!rifle) throw new Error('Custom Sniper Rifle missing')
+    const grantors = grantorsOf('equipment', rifle)
+    expect(grantors.length).toBeGreaterThan(0)
+    for (const ability of grantors)
+      expect(ability.grants?.some((g) => g.name === 'Custom Sniper Rifle')).toBe(true)
+  })
+
+  test('every class item has a grantor; shelf gear has none', () => {
+    for (const name of CLASS_GEAR)
+      expect(grantorsOf('equipment', { name }).length).toBeGreaterThan(0)
+    expect(grantorsOf('equipment', { name: 'First Aid Kit' })).toEqual([])
   })
 })

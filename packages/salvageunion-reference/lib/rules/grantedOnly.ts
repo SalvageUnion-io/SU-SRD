@@ -13,6 +13,7 @@
  * stored flag: an entity is granted-only when some grant names it.
  */
 import { SalvageUnionReference } from '../index'
+import type { RefAbility } from '../schemas/index'
 
 /** `schema:name` of every entity a grant names; built once abilities load. */
 let grantedKeys: ReadonlySet<string> | undefined
@@ -30,6 +31,17 @@ function keys(): ReadonlySet<string> {
   }
   grantedKeys = out
   return out
+}
+
+/**
+ * The abilities that grant this entity, the book's order: what its Page names
+ * as "Granted by" (R63). None for anything a grant never names.
+ */
+export function grantorsOf(schema: string, entity: { name: string }): RefAbility[] {
+  if (!isGrantedOnly(schema, entity)) return []
+  return SalvageUnionReference.Abilities.all().filter((ability) =>
+    (ability.grants ?? []).some((grant) => grant.schema === schema && grant.name === entity.name)
+  )
 }
 
 /** Whether a grant (a class ability's) is the only way to come by this entity. */
