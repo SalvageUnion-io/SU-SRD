@@ -119,21 +119,34 @@ describe('channel bindings', () => {
     expect(await soloBinding(db, 'ines')).toBeNull()
   })
 
-  it('binds in a server only for someone with Manage Channels there', async () => {
+  it('a Game’s bind never asks Manage Channels; a solo bind in a server does', async () => {
     const db = await table()
     expect(
-      await bindChannel(db, 'ines', { ...bindGame(null), manageChannels: false })
-    ).toMatchObject({ reason: 'forbidden', message: expect.stringContaining('Manage Channels') })
-    expect(
       await bindChannel(db, 'rosa', { ...bindGame('g-1'), manageChannels: false })
-    ).toMatchObject({ reason: 'forbidden' })
+    ).toMatchObject({ ok: true })
+    expect(
+      await bindChannel(db, 'ines', { ...bindGame(null, 'c-9'), manageChannels: false })
+    ).toMatchObject({ reason: 'forbidden', message: expect.stringContaining('Manage Channels') })
     expect(await soloBinding(db, 'ines')).toBeNull()
     expect(
-      await bindChannel(db, 'ines', { ...bindGame(null), manageChannels: true })
+      await bindChannel(db, 'ines', { ...bindGame(null, 'c-9'), manageChannels: true })
     ).toMatchObject({ ok: true })
   })
 
-  it('lets someone with Manage Channels unbind anybody’s channel', async () => {
+  it('Manage Channels neither binds a Game nor takes its channel', async () => {
+    const db = await table()
+    await bindChannel(db, 'rosa', bindGame('g-1', 'c-1'))
+    // Tam plays in g-1 and mediates g-2: holding Manage Channels gives no more.
+    expect(
+      await bindChannel(db, 'tam', { ...bindGame('g-1', 'c-2'), manageChannels: true })
+    ).toMatchObject({ reason: 'forbidden' })
+    expect(
+      await bindChannel(db, 'tam', { ...bindGame('g-2', 'c-1'), manageChannels: true })
+    ).toMatchObject({ reason: 'forbidden' })
+    expect(await bindingForGame(db, 'g-1')).toMatchObject({ channelId: 'c-1' })
+  })
+
+  it('lets someone with Manage Channels unbind a channel there, and no more', async () => {
     const db = await table()
     await bindChannel(db, 'ines', bindGame(null, 'c-9'))
     await bindChannel(db, 'rosa', bindGame('g-1', 'c-1'))
@@ -202,8 +215,7 @@ describe('a Game’s category, and where the Activity opens it (ADR-068 §6)', (
       ok: false,
       reason: 'forbidden',
     })
-    // Manage Channels in the channel being bound says nothing of the other
-    // Game's channel in the category: it takes nothing.
+    // Manage Channels takes nothing: a Game's channel is its Mediator's.
     expect(
       await bindChannel(db, 'tam', { ...inCategory('g-2', 'c-2', 'cat-1'), manageChannels: true })
     ).toMatchObject({ ok: false, reason: 'forbidden' })

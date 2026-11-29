@@ -5,22 +5,24 @@
  * holds one binding, a Game is bound to one channel, an account's solo play
  * to one).
  *
- * In a server, binding takes Manage Channels in the channel (the bot reads it
- * off the interaction and sends it as `manageChannels`); in a DM, where it is
- * absent, nobody holds it and nobody needs it.
+ * A Game's channel is its Mediator's to bind (`mayBindChannel`), and theirs
+ * alone: Discord's Manage Channels is neither needed for it nor a way to bind
+ * or take one. Solo play has no Mediator, so in a server its binding takes
+ * Manage Channels in the channel (the bot reads it off the interaction and
+ * sends it as `manageChannels`); in a DM, where it is absent, nobody needs it.
  *
  * A Game's binding also keeps the Discord category its channel sits in and its
  * server (ADR-068 §6): the Activity launched anywhere in that category opens
  * that Game, and a server with one bound Game opens it from any channel
  * (`launchBinding`). A category holds one Game: another Game's binding in it
- * is taken only by that Game's Mediator, since Manage Channels is read in the
- * channel being bound, not in theirs.
+ * is taken only by that Game's Mediator.
  *
  * Binding again moves the binding: the Game's (or the account's) old channel
- * is released. A channel somebody else's Game or solo play holds is taken
- * only by a caller who could have unbound it: for a Game its Mediator
- * (`mayBindChannel`, ADR-068 §6) or anyone with Manage Channels there; for solo
- * play, whoever bound it or anyone with Manage Channels there.
+ * is released. A channel another Game holds is taken only by that Game's
+ * Mediator (ADR-068 §6); one somebody's solo play holds, by whoever bound it
+ * or anyone with Manage Channels there. Unbinding asks the same, and also
+ * lets a server's moderator clear a Game's channel there: they can stop rolls
+ * posting to their channel, never point a Game's rolls anywhere.
  */
 
 import type {
@@ -106,17 +108,26 @@ export async function soloBinding(
   return row === null ? null : summaryOf(row)
 }
 
-/** Whether `discordId` may unbind (or take over) this binding. */
-async function mayManage(
+/** Whether `discordId` may bind over this binding: a Game's Mediator, or a solo binding's manager. */
+async function mayTake(
   db: SharedDb,
   discordId: string,
   held: BindingColumns,
   manageChannels: boolean | undefined
 ) {
-  if (manageChannels === true) return true
-  if (held.game_id === null) return held.bound_by === discordId
+  if (held.game_id === null) return manageChannels === true || held.bound_by === discordId
   const member = await membershipOf(db, held.game_id, discordId)
   return member !== null && mayBindChannel(member)
+}
+
+/** Whether `discordId` may unbind this binding: whoever may take it, or the channel's moderator. */
+async function mayUnbind(
+  db: SharedDb,
+  discordId: string,
+  held: BindingColumns,
+  manageChannels: boolean | undefined
+) {
+  return manageChannels === true || (await mayTake(db, discordId, held, manageChannels))
 }
 
 /**
@@ -144,7 +155,7 @@ export async function bindChannel(
   const categoryId = gameId === null ? null : (args.categoryId ?? null)
   const guildId = args.guildId ?? null
   const channelName = channelNameOf(args.channelName)
-  if (manageChannels === false) {
+  if (gameId === null && manageChannels === false) {
     return { ok: false, reason: 'forbidden', message: BIND_NEEDS_MANAGE_CHANNELS }
   }
   if (gameId !== null) {
@@ -169,7 +180,7 @@ export async function bindChannel(
   // Manage Channels was read in THIS channel, never in the other Game's:
   // taking the category from it needs a standing in that Game's binding.
   for (const other of categoryHeld) {
-    if (!(await mayManage(db, discordId, other, undefined))) {
+    if (!(await mayTake(db, discordId, other, manageChannels))) {
       return {
         ok: false,
         reason: 'forbidden',
@@ -191,7 +202,7 @@ export async function bindChannel(
       previousChannelId: null,
     }
   }
-  if (held !== null && !(await mayManage(db, discordId, held, manageChannels))) {
+  if (held !== null && !(await mayTake(db, discordId, held, manageChannels))) {
     return {
       ok: false,
       reason: 'forbidden',
@@ -289,7 +300,7 @@ export async function unbindChannel(
 ): Promise<BotFailure | BotSuccess<UnbindChannelResult>> {
   const held = await bindingBy(db, 'channel', channelId)
   if (held === null) return { ok: true, unbound: null }
-  if (!(await mayManage(db, discordId, held, manageChannels))) {
+  if (!(await mayUnbind(db, discordId, held, manageChannels))) {
     return {
       ok: false,
       reason: 'forbidden',

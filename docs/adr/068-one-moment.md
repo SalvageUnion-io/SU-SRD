@@ -69,20 +69,22 @@ is Discord's Activity button; Discord launches it, so it never reaches the
 Worker, and `deploy-commands.ts` registers it beside `/su`. Both need
 Activities turned on for the app in the Developer Portal.
 
-Only a Game's Mediator binds or unbinds its channel, on its page or by
-`/su bind` (`mayBindChannel`): never its Organiser or a player. A Game's `/su bind` also keeps its channel's category and server
-(`channelBindings.ts`, migration 0012); a category holds one Game. The Activity
+Only a Game's Mediator binds its channel, on its page or by `/su bind`
+(`mayBindChannel`): never its Organiser or a player, and Discord's Manage
+Channels is neither needed nor a way to bind or take one. It still unbinds:
+a moderator clears their own channel. A Game's `/su bind` also keeps its
+channel's category and server (`channelBindings.ts`, migration 0012); a
+category holds one Game. The Activity
 opens the Game bound in its launch channel's category, else the one bound to
 the channel, else the server's only bound Game (`launchBinding`); the Worker
 reads the category through the bot (`/relay/channel`). With none, the home
 offers its Mediator "Run it here", which binds that channel as
 `/su bind` would, once Discord confirms the caller's Activity instance runs
-there with them in it. The Activity cannot read Discord permissions, so that
-tap rests on the Game role and that presence.
+there with them in it.
 
 Binding needs the bot installed, never the Activity running. Besides
 `/su bind`, the Game's page binds a channel picked there
-(`GameChannelPicker`): the bot lists the text channels its servers hold where
-the viewer has Manage Channels (`/relay/places`), and the Worker binds only
+(`GameChannelPicker`): the bot lists the text channels its servers hold that
+the viewer can see (`/relay/places`), and the Worker binds only
 one it lists, with its category and server. A channel kept only for the
 Game's records works the same.

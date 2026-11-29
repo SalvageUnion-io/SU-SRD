@@ -202,9 +202,10 @@ export type BindChannelArgs = {
 }
 
 /**
- * The refusal, in a server, of `/su bind` without Manage Channels in the
- * channel: a channel is the server's, so its moderators decide where rolls
- * post. The bot says it before asking; the site says it to a bot that asks anyway.
+ * The refusal, in a server, of a solo `/su bind` (no Game named) without
+ * Manage Channels in the channel: solo play has no Mediator, so the channel's
+ * moderators decide. A Game's bind never asks it. The bot says it before
+ * asking; the site says it to a bot that asks anyway.
  */
 export const BIND_NEEDS_MANAGE_CHANNELS =
   'You need the Manage Channels permission in this channel to bind it.'

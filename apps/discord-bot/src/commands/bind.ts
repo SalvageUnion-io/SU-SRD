@@ -13,12 +13,14 @@ import { respondWithSite, site } from './siteReply'
  * your Games (its Mediator only, ADR-068 §6): the Activity opens that Game
  * anywhere in the category (ADR-068 §6), while rolls post to this channel.
  * `/su bind` with no Game binds the channel alone to your solo play. A Game
- * posts to one channel and so does a person, so binding again moves it. In a server, binding takes Manage Channels in the channel;
- * `/su unbind` releases it for whoever bound it, anyone with Manage Channels
- * there, or the Game's Mediator, and rolls stop posting there.
+ * posts to one channel and so does a person, so binding again moves it. A Game's
+ * bind asks only that role; a solo bind in a server takes Manage Channels in
+ * the channel. `/su unbind` releases it for the Game's Mediator, a solo
+ * binding's own binder, or anyone with Manage Channels there, and rolls stop
+ * posting there.
  * The site decides who may do what (`worker/shared/channelBindings.ts`) from
- * the permission the bot reads off the interaction; the bot refuses a bind
- * without it before asking, and otherwise only says what the site decided.
+ * the permission the bot reads off the interaction; the bot refuses a solo
+ * bind without it before asking, and otherwise only says what the site decided.
  *
  * Both replies are ephemeral, like every app reply that is about a person's
  * standing (`siteReply.ts`): a refusal names a role, and the confirmation
@@ -68,14 +70,14 @@ export const bindCommand = {
       await interaction.reply({ content: NO_CHANNEL, flags: MessageFlags.Ephemeral })
       return
     }
-    if (interaction.manageChannels === false) {
+    const game = interaction.options.getString('game')?.trim() || null
+    if (game === null && interaction.manageChannels === false) {
       await interaction.reply({
         content: BIND_NEEDS_MANAGE_CHANNELS,
         flags: MessageFlags.Ephemeral,
       })
       return
     }
-    const game = interaction.options.getString('game')?.trim() || null
     await respondWithSite(interaction, {
       call: (client) =>
         client.bindChannel(

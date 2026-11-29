@@ -144,7 +144,7 @@ describe('the Activity’s launch (ADR-068 §6)', () => {
       fetch: async () => Response.json({ categoryId: 'cat-1', guildId: 'server', name: 'x' }),
     }
     expect((await launchAnswer(db, inCategory, 'tam', '301')).game?.gameId).toBe('g-1')
-    // A player still cannot, even holding Manage Channels.
+    // A player still cannot: the pick is the Mediator's.
     await expect(
       bindPicked(db, places, 'tam', { gameId: 'g-1', channelId: '300' })
     ).rejects.toThrow('Only the Game’s Mediator')

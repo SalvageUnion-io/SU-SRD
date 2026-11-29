@@ -85,7 +85,7 @@ describe('/su bind', () => {
     })
     await bindCommand.execute(interaction)
     // The channel's name rides beside its id, so Play can show `#salvage-run`;
-    // the caller's Manage Channels rides too, for the site to check, and the
+    // the caller's Manage Channels rides too, for a solo bind's check, and the
     // channel's category and server, which the Game's binding covers.
     expect(asked).toEqual([
       'discord-me',
@@ -179,7 +179,27 @@ describe('/su bind', () => {
     expect(edits[0]?.content).toContain('could not be reached')
   })
 
-  test('in a server, without Manage Channels it refuses privately and calls nothing', async () => {
+  test('a Game’s bind asks the site without Manage Channels: its Mediator decides', async () => {
+    let asked = false
+    restore = setSiteClient(
+      client({
+        bindChannel: () => {
+          asked = true
+          return Promise.resolve(BOUND_GAME)
+        },
+      })
+    )
+    const { interaction, replies } = fakeExecute({
+      subcommand: 'bind',
+      manageChannels: false,
+      strings: { game: 'game-1' },
+    })
+    await bindCommand.execute(interaction)
+    expect(asked).toBe(true)
+    expect(replies).toHaveLength(0)
+  })
+
+  test('a solo bind in a server without Manage Channels refuses privately and calls nothing', async () => {
     restore = setSiteClient(client({}))
     const { interaction, replies, deferred } = fakeExecute({
       subcommand: 'bind',

@@ -67,8 +67,6 @@ describe('picking a Game’s channel on its page', () => {
 
   test('nowhere to bind says why', async () => {
     await renderPicker({ servers: [] })
-    expect(
-      screen.getByText('No channel to pick: the bot is in no server where you can manage channels.')
-    ).toBeTruthy()
+    expect(screen.getByText('No channel to pick: the bot is in no server you are in.')).toBeTruthy()
   })
 })
