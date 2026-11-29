@@ -10,12 +10,12 @@ import { respondWithSite, site } from './siteReply'
  *
  * `/su bind game:<Game>` binds the channel it runs in (its id, and its name
  * so Play can show `#salvage-run`), and the category it sits in, to one of
- * your Games (its Mediator or Organiser only): the Activity opens that Game
+ * your Games (its Mediator only, ADR-068 §6): the Activity opens that Game
  * anywhere in the category (ADR-068 §6), while rolls post to this channel.
  * `/su bind` with no Game binds the channel alone to your solo play. A Game
  * posts to one channel and so does a person, so binding again moves it. In a server, binding takes Manage Channels in the channel;
  * `/su unbind` releases it for whoever bound it, anyone with Manage Channels
- * there, or the Game's Mediator or Organiser, and rolls stop posting there.
+ * there, or the Game's Mediator, and rolls stop posting there.
  * The site decides who may do what (`worker/shared/channelBindings.ts`) from
  * the permission the bot reads off the interaction; the bot refuses a bind
  * without it before asking, and otherwise only says what the site decided.
@@ -36,7 +36,7 @@ export const bindCommand = {
       .addStringOption((option) =>
         option
           .setName('game')
-          .setDescription('A Game you run (Mediator or Organiser); leave empty for solo play')
+          .setDescription('A Game you mediate; leave empty for solo play')
           .setRequired(false)
           .setAutocomplete(true)
       )
@@ -55,7 +55,7 @@ export const bindCommand = {
     }
     const focused = interaction.options.getFocused().toLowerCase()
     const choices = result.value.games
-      .filter((game) => game.mediator || game.organizer)
+      .filter((game) => game.mediator)
       .filter((game) => game.name.toLowerCase().includes(focused))
       .slice(0, 25) // Discord's hard cap on choices.
       .map((game) => ({ name: game.name.slice(0, 100), value: game.gameId }))

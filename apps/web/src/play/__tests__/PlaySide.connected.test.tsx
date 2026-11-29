@@ -458,7 +458,7 @@ describe('Discord (play.md §9)', () => {
     answers({ 'channelBindings.current': null })
     await renderSide()
     // A player cannot bind a Game's channel: told who can, offered no control.
-    expect(screen.getByText('None bound: the Mediator or Organiser connects one')).toBeTruthy()
+    expect(screen.getByText('None bound: the Mediator connects one')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Set up a Discord channel' })).toBeNull()
     await roll([3])
     expect(postRoll).not.toHaveBeenCalled()

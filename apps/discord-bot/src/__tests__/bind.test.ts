@@ -138,7 +138,7 @@ describe('/su bind', () => {
   })
 
   test('a player who does not run the Game is refused, privately, in the server’s words', async () => {
-    const message = 'Only the Game’s Mediator or Organiser can bind a channel to it.'
+    const message = 'Only the Game’s Mediator can bind a channel to it.'
     restore = setSiteClient(
       client({
         bindChannel: () => Promise.resolve({ kind: 'denied', reason: 'forbidden', message }),
@@ -199,7 +199,7 @@ describe('/su bind', () => {
     expect(replies[0]?.content).toContain('channel')
   })
 
-  test('autocomplete offers only the Games the caller runs or organises', async () => {
+  test('autocomplete offers only the Games the caller mediates (ADR-068 §6)', async () => {
     const games: SiteResult<GamesResult> = {
       kind: 'ok',
       value: {
@@ -213,10 +213,7 @@ describe('/su bind', () => {
     restore = setSiteClient(client({ gamesForAutocomplete: () => Promise.resolve(games) }))
     const { interaction, responses } = fakeAutocomplete({ subcommand: 'bind', focused: 't' })
     await suCommand.autocomplete(interaction)
-    expect(responses[0]).toEqual([
-      { name: 'Tenacity', value: 'g-med' },
-      { name: 'Tin Can', value: 'g-org' },
-    ])
+    expect(responses[0]).toEqual([{ name: 'Tenacity', value: 'g-med' }])
   })
 
   test('autocomplete is empty when the app cannot answer', async () => {
@@ -265,7 +262,7 @@ describe('/su unbind', () => {
   })
 
   test('somebody else’s binding is refused, privately', async () => {
-    const message = 'Only the Game’s Mediator or Organiser can unbind its channel.'
+    const message = 'Only the Game’s Mediator can unbind its channel.'
     restore = setSiteClient(
       client({
         unbindChannel: () => Promise.resolve({ kind: 'denied', reason: 'forbidden', message }),

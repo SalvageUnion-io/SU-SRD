@@ -783,12 +783,25 @@ describe('the Discord channel on the Game page', () => {
     await renderLive()
     const sidebar = within(screen.getByRole('complementary', { name: 'The Game' }))
     expect(sidebar.getByText('Discord channel')).toBeTruthy()
-    expect(sidebar.getByText('None bound: the Mediator or Organiser connects one')).toBeTruthy()
+    expect(sidebar.getByText('None bound: the Mediator connects one')).toBeTruthy()
     expect(sidebar.queryByRole('button', { name: /Discord/ })).toBeNull()
   })
 
-  test('the Organiser is offered Set up there, and only there (r8 C4)', async () => {
+  test('the Organiser who does not mediate is offered no control (ADR-068 §6)', async () => {
     await renderLive({ 'games.get': { ...GAME, organizer: true } })
+    const sidebar = within(screen.getByRole('complementary', { name: 'The Game' }))
+    expect(sidebar.getByText('None bound: the Mediator connects one')).toBeTruthy()
+    expect(sidebar.queryByRole('button', { name: /Discord/ })).toBeNull()
+  })
+
+  test('the Mediator is offered Set up there, and only there (r8 C4)', async () => {
+    await renderLive({
+      'games.get': { ...GAME, mediator: true, organizer: true },
+      'games.members': [
+        { userId: 'u1', displayName: 'Ash', mediator: true, organizer: true, joinedAt: 1 },
+        { userId: 'u2', displayName: 'Beefcake', mediator: false, organizer: false, joinedAt: 2 },
+      ],
+    })
     const sidebar = within(screen.getByRole('complementary', { name: 'The Game' }))
     expect(sidebar.getByText('None bound: rolls stay at the table')).toBeTruthy()
     expect(sidebar.getAllByRole('button', { name: /Discord channel/ }).length).toBe(1)

@@ -82,7 +82,7 @@ describe('the Activity’s launch (ADR-068 §6)', () => {
 
   it('a player cannot bind; without the bot, the channel alone is matched', async () => {
     const db = await table()
-    await expect(bindHere(db, bot(), 'tam', HERE)).rejects.toThrow('Mediator or Organiser')
+    await expect(bindHere(db, bot(), 'tam', HERE)).rejects.toThrow('Only the Game’s Mediator')
     await bindHere(db, bot(), 'rosa', HERE)
     expect((await launchAnswer(db, undefined, 'tam', '100')).game?.gameId).toBe('g-1')
     expect((await launchAnswer(db, undefined, 'tam', '200')).game).toBeNull()
@@ -147,6 +147,6 @@ describe('the Activity’s launch (ADR-068 §6)', () => {
     // A player still cannot, even holding Manage Channels.
     await expect(
       bindPicked(db, places, 'tam', { gameId: 'g-1', channelId: '300' })
-    ).rejects.toThrow('Mediator or Organiser')
+    ).rejects.toThrow('Only the Game’s Mediator')
   })
 })

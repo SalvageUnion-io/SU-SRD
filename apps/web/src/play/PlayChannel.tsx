@@ -3,12 +3,12 @@
  * button and its ⋯ row open (`usePlayChannelControls`).
  *
  * Only someone who can bind is offered the way to: with nothing bound, the
- * ⋯'s "Discord channel" row, for a Game's Mediator or Organiser (or anyone,
+ * ⋯'s "Discord channel" row, for a Game's Mediator (or anyone,
  * solo) and nobody else, so a player is never shown a control that can only
  * say no. A bound channel is the bar's button for everyone, by its name.
  *
  * A channel is bound in Discord: `/su bind` run in a channel binds it to one
- * of the caller's Games (the Mediator or the Organiser, `mayBindChannel`),
+ * of the caller's Games (the Mediator, `mayBindChannel`),
  * or with no Game to the caller's own solo play. So the dialog explains that,
  * and says what is bound now; the Game's page also offers a pick (`pick`). The button names the
  * channel as it was when bound (`#salvage-run`), or by whose it is where the
@@ -140,7 +140,7 @@ export function PlayChannelDialog({
         )}
         {mayBind && binding === null && <p style={NOTE}>{playCopy('addTheBotFirst')}</p>}
         {mayBind && open && pick}
-        {owner.kind === 'game' && <Callout>{playCopy('onlyTheGamesMediatorOr')}</Callout>}
+        {owner.kind === 'game' && <Callout>{playCopy('onlyTheGamesMediator')}</Callout>}
       </div>
     </ModalShell>
   )

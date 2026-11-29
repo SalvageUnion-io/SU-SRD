@@ -78,7 +78,7 @@ export async function launchAnswer(
 
 /**
  * Bind the launch channel, and its category, to a Game from inside the
- * Activity: its Mediator or Organiser, as `/su bind` asks. The channel is
+ * Activity: its Mediator, as `/su bind` asks (ADR-068 §6). The channel is
  * the one Discord says the caller's Activity instance runs in, with them in
  * it, never one the client merely names; unconfirmed, nothing is bound, so a
  * failed read never clears a binding's category. The Activity cannot read

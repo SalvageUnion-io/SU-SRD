@@ -463,7 +463,8 @@ describe("Discord's channels", () => {
         {
           gameId,
           gameName: expect.any(String),
-          mayBind: true,
+          // Its creator organises and does not mediate, so cannot bind (ADR-068 §6).
+          mayBind: false,
           binding: { channelId: 'c-game', channelName: '#c-game', boundAt: 5 },
         },
       ],
