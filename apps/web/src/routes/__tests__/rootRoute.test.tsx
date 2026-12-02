@@ -180,6 +180,6 @@ describe('the root route in the Discord Activity', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'SalvageUnion.io' }))
     })
-    expect(router.history.location.pathname).toBe('/games/')
+    expect(router.history.location.pathname).toBe('/campaigns/')
   })
 })

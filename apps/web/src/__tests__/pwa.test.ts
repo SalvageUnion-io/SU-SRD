@@ -49,7 +49,7 @@ describe('the app paths', () => {
     appPath('/'),
     appPath('/pilots/x'),
     GAMES_ROOT,
-    appPath('/games/x'),
+    appPath('/campaigns/x'),
     RETIRED_PLAY_ROOT,
     '/gamesroom/',
     '/',
@@ -110,7 +110,7 @@ describe('the navigation rules', () => {
     for (const rule of navigation) {
       const original = rule.urlPattern as Matcher
       const rebuilt = new Function(`return (${original.toString()})`)() as Matcher
-      for (const path of ['/', '/build/', '/games/x', '/chassis/']) {
+      for (const path of ['/', '/build/', '/campaigns/x', '/chassis/']) {
         expect(rebuilt(requestOf('navigate', path))).toBe(original(requestOf('navigate', path)))
       }
     }

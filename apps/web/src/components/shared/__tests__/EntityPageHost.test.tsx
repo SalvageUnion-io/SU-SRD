@@ -11,7 +11,6 @@ import { SalvageUnionReference, toEntityModel } from 'salvageunion-reference'
 import { useDetailModal } from '../../app'
 import { EntitySurfaceProvider, Mention } from '../../index'
 import { EntityPageHost } from '../EntityPageHost'
-import { srdEntityExternalLink } from '../srdEntityExternalLink'
 
 const vulnerable = () => {
   const trait = SalvageUnionReference.Traits.getByName('Vulnerable')
@@ -72,7 +71,7 @@ describe('EntityPageHost', () => {
     if (!ability) throw new Error('jury rig fixture missing')
     const AppRoute = ({ href, ...rest }: { href: string }) => <a href={`/build${href}`} {...rest} />
     render(
-      <EntitySurfaceProvider value={{ linkAs: AppRoute, externalLink: srdEntityExternalLink }}>
+      <EntitySurfaceProvider value={{ linkAs: AppRoute, referenceLinks: true }}>
         <EntityPageHost>
           <Mention entityRef={toEntityModel(ability).ref}>Jury Rig</Mention>
         </EntityPageHost>

@@ -223,16 +223,16 @@ describe('the pinned notices', () => {
       'session.state': { live: true, startedAt: 7 },
     })
     const door = screen.getByRole('link', { name: 'Mediate' }) as HTMLAnchorElement
-    expect(door.getAttribute('href')).toBe('/games/g1/mediate')
+    expect(door.getAttribute('href')).toBe('/campaigns/g1/mediate')
     expect(screen.queryByRole('link', { name: 'Open table' })).toBeNull()
   })
 
   test('a live session offers its door everywhere but on a Play screen, and says when it ends', async () => {
     // On one of the Game's own pages: "Session ended" is said there alone (r2 C5).
-    await renderNotices({ 'session.state': { live: true, startedAt: 7 } }, '/games/g1/prep')
+    await renderNotices({ 'session.state': { live: true, startedAt: 7 } }, '/campaigns/g1/prep')
     expect(notice('session')?.textContent).toContain('Session live · Tenacity')
     const door = screen.getByRole('link', { name: 'Join session' }) as HTMLAnchorElement
-    expect(door.getAttribute('href')).toBe('/games/g1')
+    expect(door.getAttribute('href')).toBe('/campaigns/g1')
     await act(async () => {
       serveAll(
         answers({
@@ -267,10 +267,10 @@ describe('the pinned notices', () => {
         },
       ],
     })
-    await renderNotices(ended('u1'), '/games/g1')
+    await renderNotices(ended('u1'), '/campaigns/g1')
     expect(notice('session-ended')).toBeNull()
     cleanup()
-    await renderNotices(ended('gm'), '/games/g2')
+    await renderNotices(ended('gm'), '/campaigns/g2')
     expect(notice('session-ended')).toBeNull()
     cleanup()
     await renderNotices(ended('gm'), '/build/encounters/e1')
@@ -293,7 +293,7 @@ describe('the pinned notices', () => {
           },
         ],
       },
-      '/games/g1'
+      '/campaigns/g1'
     )
     expect(notice('session-ended')).toBeNull()
     localStorage.removeItem('su-session-ended-seen')
@@ -337,7 +337,7 @@ describe('the pinned notices', () => {
         doneSteps: [],
       },
     }
-    await renderNotices(running, '/games/')
+    await renderNotices(running, '/campaigns/')
     expect(notice('downtime')?.textContent).toContain('Downtime has begun · Tenacity')
     const door = screen.getByRole('link', { name: 'Your step' }) as HTMLAnchorElement
     expect(door.getAttribute('href')).toBe('/pilots/tn-dt/play')
@@ -362,7 +362,7 @@ describe('the pinned notices', () => {
     await renderNotices({ 'session.state': { live: true, startedAt: 7 } })
     const door = () => screen.getByRole('link', { name: 'Join session' }).getAttribute('href')
     // Nobody's pilot but a crewmate's: the Game's page, where one is assigned.
-    expect(door()).toBe('/games/g1')
+    expect(door()).toBe('/campaigns/g1')
     // Mine, as this browser holds a unit of its own account.
     const { useUnits } = await import('../../replica/units')
     await act(async () => {
@@ -420,7 +420,7 @@ describe('the pinned notices', () => {
         'session.state': { live: true, startedAt: now - 5000 },
         'changeLog.events': [made, alert],
       },
-      '/games/g1/prep'
+      '/campaigns/g1/prep'
     )
     const strips = () => [...document.querySelectorAll('[data-table-notice]')]
     // One strip, the newest; the Mediator's alert waits behind the count too.
@@ -527,7 +527,7 @@ describe('the pinned notices', () => {
     act(() => serve(gameScope('g1'), [], [theirs]))
     await renderNotices(
       { 'scenes.current': { conditions: [], hours: 0, upNow: 'tn-razor' } },
-      '/games/g1'
+      '/campaigns/g1'
     )
     expect(notice('turn')).toBeNull()
     expect(screen.queryByRole('button', { name: 'End my turn' })).toBeNull()
@@ -549,7 +549,7 @@ describe('the pinned notices', () => {
     document.body.append(content)
     await renderNotices(
       { 'scenes.current': { conditions: [], hours: 0, upNow: 'tn-door' } },
-      '/games'
+      '/campaigns'
     )
     const door = screen.getByRole('link', { name: 'Open table' })
     expect(door.getAttribute('href')).toContain('tn-door')
@@ -582,7 +582,7 @@ describe('the pinned notices', () => {
       'changeLog.events': [made],
     })
     const door = within(notice('role') as HTMLElement).getByRole('link', { name: 'Mediate' })
-    expect(door.getAttribute('href')).toBe('/games/g1/mediate')
+    expect(door.getAttribute('href')).toBe('/campaigns/g1/mediate')
   })
 
   test('an alert is not pinned over another Game’s pages (r3 H1)', async () => {
@@ -598,13 +598,13 @@ describe('the pinned notices', () => {
     serveReads('g2', answers())
     await renderNotices(
       { 'games.listMine': [GAME, other], 'changeLog.events': [alert] },
-      '/games/g2'
+      '/campaigns/g2'
     )
     expect(notice('alert')).toBeNull()
     cleanup()
     await renderNotices(
       { 'games.listMine': [GAME, other], 'changeLog.events': [alert] },
-      '/games/g1'
+      '/campaigns/g1'
     )
     expect(notice('alert')).not.toBeNull()
   })
@@ -615,7 +615,7 @@ describe('the pinned notices', () => {
   })
 
   test('on the Games page the Game’s card is the one Join: no strip repeats it (r6 C4)', async () => {
-    await renderNotices({ 'session.state': { live: true, startedAt: 7 } }, '/games/')
+    await renderNotices({ 'session.state': { live: true, startedAt: 7 } }, '/campaigns/')
     expect(notice('session')).toBeNull()
   })
 })
@@ -636,7 +636,7 @@ describe('the table’s news (r6 A3)', () => {
       await act(async () => {
         render(
           <SyncContext.Provider value={connected}>
-            <Fresh pathname="/games/g1" />
+            <Fresh pathname="/campaigns/g1" />
           </SyncContext.Provider>
         )
       })
@@ -688,7 +688,7 @@ describe('the strip holds what still matters (r7 A1–A3)', () => {
 
   test('routine events pin nothing, on Mediate too: "ended their turn" is the Feed’s (r8 A2)', async () => {
     const gm = { 'games.listMine': [{ ...GAME, mediator: true, tableRunner: true }] }
-    await renderNotices({ ...gm, 'changeLog.events': [] }, '/games/g1/mediate')
+    await renderNotices({ ...gm, 'changeLog.events': [] }, '/campaigns/g1/mediate')
     const started = {
       _id: 'e-start',
       ts: ago(5000),
@@ -705,7 +705,7 @@ describe('the strip holds what still matters (r7 A1–A3)', () => {
 
   test('the Mediator is told a unit went Down, on Mediate too (r8 A3)', async () => {
     const gm = { 'games.listMine': [{ ...GAME, mediator: true, tableRunner: true }] }
-    await renderNotices({ ...gm, 'changeLog.events': [] }, '/games/g1/mediate')
+    await renderNotices({ ...gm, 'changeLog.events': [] }, '/campaigns/g1/mediate')
     const accepted = {
       _id: 'e-acc',
       ts: ago(1000),
@@ -721,7 +721,7 @@ describe('the strip holds what still matters (r7 A1–A3)', () => {
   })
 
   test('a live session with nobody up says nothing: the strip takes no room (r7 A2)', async () => {
-    await renderNotices({ 'session.state': { live: true, startedAt: 7 } }, '/games/g1/mediate')
+    await renderNotices({ 'session.state': { live: true, startedAt: 7 } }, '/campaigns/g1/mediate')
     expect(document.querySelector('[data-table-notice]')).toBeNull()
     expect(screen.queryByText(/nobody is up/)).toBeNull()
   })
@@ -775,7 +775,7 @@ describe('the strip holds what still matters (r7 A1–A3)', () => {
     const up = { 'scenes.current': { conditions: [], hours: 0, upNow: 'tn-hotdog' } }
     await renderNotices(
       { 'games.listMine': [{ ...GAME, mediator: true, tableRunner: true }], ...up },
-      '/games/g1/mediate'
+      '/campaigns/g1/mediate'
     )
     // Who is up is the bar's (r8 A2): pinned only once they are away.
     expect(notice('turn')).toBeNull()

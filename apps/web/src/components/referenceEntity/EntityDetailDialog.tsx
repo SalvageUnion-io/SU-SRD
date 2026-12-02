@@ -4,6 +4,7 @@ import type { RefEntity, RefMetaEntity, RefObjectAnyPattern } from 'salvageunion
 import { resolveProvenance, toEntityModel } from 'salvageunion-reference'
 import { foregroundOn } from '../../design/contrast'
 import { borderWidth, color, layer, shadow, space } from '../../design/tokens'
+import { entityHref } from '../../lib/entityHref'
 import { referenceEntityCopy } from '../../messages/components-reference-entity'
 import type { CSSVarStyle } from '../../styles/cssVars'
 import { ChapterBand } from '../atoms/ChapterBand'
@@ -12,7 +13,7 @@ import type { ChapterTone } from '../atoms/chapterBandColor'
 import { CHAPTER_BAND_COLOR } from '../atoms/chapterBandColor'
 import { ModalShell } from '../containers/ModalShell'
 import { KindLabel } from '../entity'
-import { useEntityExternalLink } from '../entity/entitySurfaceContext'
+import { useReferenceLinks } from '../entity/entitySurfaceContext'
 import { EntityCardIdentityFooter } from './card/EntityCardIdentityFooter'
 import { EntityPageStamps } from './card/EntityPageStamps'
 import { resolveCardTone } from './card/entityCardTone'
@@ -127,8 +128,10 @@ export function EntityDetailPage({
   const band = pageBand(entity)
   const bandColor = band.fill ?? CHAPTER_BAND_COLOR[band.tone]
   const provenance = resolveProvenance(entity, pattern)
-  // The app's "View in the Reference" link, carried in the Page's foot.
-  const externalLink = useEntityExternalLink(entity as RefEntity)
+  // The app's way to the Reference is the Page's own title (and its foot's
+  // books): a user-made entity and a pattern have no page of their own there.
+  const referenceLinks = useReferenceLinks() && credit === undefined
+  const referenceHref = referenceLinks && !pattern ? entityHref(entity as RefEntity) : undefined
   const parent = pattern ? toEntityModel(entity, undefined, { pattern }).parent : undefined
   return (
     <>
@@ -156,7 +159,14 @@ export function EntityDetailPage({
           )
         }
       >
-        {title}
+        {referenceHref ? (
+          // A Reference page, never the app's route: a plain anchor.
+          <a className="su-page-title-link" href={referenceHref}>
+            {title}
+          </a>
+        ) : (
+          title
+        )}
         <KindLabel kind={meta.typeLabel} />
       </ChapterBand>
       <div className="su-entity-dialog__body">{children}</div>
@@ -164,7 +174,7 @@ export function EntityDetailPage({
           kind (ruleset Source 2, E9). */}
       <EntityCardIdentityFooter
         provenance={credit === undefined ? provenance : undefined}
-        externalLink={credit === undefined ? externalLink : undefined}
+        outwardBooks={referenceLinks}
         credit={credit}
         size="full"
         band={{ bandColor, onBand: foregroundOn(bandColor, 'ink') }}

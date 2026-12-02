@@ -1,5 +1,5 @@
 /**
- * Your Games — /games/ (ADR-066)
+ * Your Games — /campaigns/ (ADR-066)
  *
  * Where the header's Games tab lands: your Games (Play or Mediate) and the Discord channels play posts to, each one
  * tap from its Play screen (`PlayLanding`); in the Discord Activity, the
@@ -14,7 +14,7 @@ import { useActivity } from '../../activity/activityStore'
 import { areaTitle } from '../../lib/pageTitle'
 import { PlayLanding } from '../../play/PlayLanding'
 
-export const Route = createFileRoute('/games/')({
+export const Route = createFileRoute('/campaigns/')({
   head: () => ({ meta: [{ title: areaTitle(PRODUCT.play) }] }),
   component: GamesRoute,
 })

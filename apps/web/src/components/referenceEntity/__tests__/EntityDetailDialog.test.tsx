@@ -126,19 +126,18 @@ describe('the detail dialog is the Page', () => {
     expect(page?.style.getPropertyValue('--su-foot-ground')).toBe('var(--color-wk-bg)')
   })
 
-  test('the foot carries the app\'s cross-link ("View in the Reference")', () => {
+  test("the Page's title is the app's link to the Reference, and no foot link says so", () => {
     render(
-      <EntitySurfaceProvider
-        value={{ externalLink: () => <a href="/srd/red-laser">View in the Reference</a> }}
-      >
+      <EntitySurfaceProvider value={{ referenceLinks: true }}>
         <Harness data={redLaser()} />
       </EntitySurfaceProvider>
     )
     fireEvent.click(screen.getByRole('button', { name: 'open' }))
-    const link = within(screen.getByRole('dialog')).getByRole('link', {
-      name: 'View in the Reference',
-    })
+    const dialog = within(screen.getByRole('dialog'))
+    const link = dialog.getByRole('link', { name: 'Red Laser' })
+    expect(link.getAttribute('href')).toBe('/systems/red-laser/')
     expect(link.getAttribute('target')).toBeNull()
+    expect(dialog.queryByText('View in the Reference')).toBeNull()
   })
 
   test("a pattern's Page is titled with its quoted name", () => {

@@ -1,4 +1,3 @@
-import { PRODUCT } from 'game-domain/product'
 import { ArrowUpRight } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 import { iconSize, layer, space } from '../../design/tokens'
@@ -166,9 +165,9 @@ export function AppBar({
       short: compositionsCopy('ref'),
       href: referenceHref,
     },
-    // Each tab is the name of the page it opens (glossary §9), spelled once.
-    { key: 'build', label: PRODUCT.build, href: buildHref },
-    { key: 'play', label: PRODUCT.play, href: playHref },
+    // The bar names each area by what it is for (glossary §9), spelled once.
+    { key: 'build', label: AREA_NAV.build.name, href: buildHref },
+    { key: 'play', label: AREA_NAV.play.name, href: playHref },
   ]
 
   return (

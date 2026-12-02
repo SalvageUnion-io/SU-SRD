@@ -354,7 +354,7 @@ describe('/npcs/new', () => {
     expect(at(router).search).toEqual({ view: 'crew', game: 'g1' })
     await press('Any NPC')
     await press('Cancel design')
-    expect(at(router).pathname).toBe('/games/g1/prep')
+    expect(at(router).pathname).toBe('/campaigns/g1/prep')
   })
 
   test('the screen around the designer can also open a created NPC', async () => {
@@ -386,22 +386,22 @@ describe('/pilots/$id_/play', () => {
   })
 })
 
-describe('/games/$gameId', () => {
+describe('/campaigns/$gameId', () => {
   test("hands the Game's id to its page", async () => {
-    await mountAt('/games/g1')
+    await mountAt('/campaigns/g1')
     expect(await screen.findByText('Game page for g1')).toBeTruthy()
   })
 })
 
-describe('/games/ and a Game in the Discord Activity', () => {
+describe('/campaigns/ and a Game in the Discord Activity', () => {
   const me = { id: '1', name: 'Rae', avatarUrl: 'a' }
   test("the Activity's home and the Game's line in place of the hub and the Game's page", async () => {
     activityStore.start({ me, people: [me], layout: 'focused', openOutside: () => {} })
     try {
-      await mountAt('/games/')
+      await mountAt('/campaigns/')
       expect(await screen.findByText('Activity home all')).toBeTruthy()
       cleanup()
-      await mountAt('/games/g1')
+      await mountAt('/campaigns/g1')
       expect(await screen.findByText('Activity home g1')).toBeTruthy()
       cleanup()
     } finally {
@@ -421,7 +421,7 @@ describe('a wizard started from a Game’s page (`?game=`, ADR-052 §3)', () => 
       expect(await screen.findByText(`${name} game: g1`)).toBeTruthy()
       expect(screen.getByText('blank lands in g1')).toBeTruthy()
       await press(`${name}: complete`)
-      expect(at(router).pathname).toBe('/games/g1')
+      expect(at(router).pathname).toBe('/campaigns/g1')
     })
   }
 
@@ -432,7 +432,7 @@ describe('a wizard started from a Game’s page (`?game=`, ADR-052 §3)', () => 
     await press('Pilot wizard: off rules')
     expect(at(router).search).toEqual({ game: 'g1', mode: 'blank' })
     await press('Pilot wizard: cancel')
-    expect(at(router).pathname).toBe('/games/g1')
+    expect(at(router).pathname).toBe('/campaigns/g1')
   })
 
   test('a game param that is not an id is dropped', async () => {
@@ -441,9 +441,9 @@ describe('a wizard started from a Game’s page (`?game=`, ADR-052 §3)', () => 
   })
 })
 
-describe('/games/$gameId/mediate', () => {
+describe('/campaigns/$gameId/mediate', () => {
   test("hands the Game's id to the Mediator's gate", async () => {
-    await mountAt('/games/g1/mediate')
+    await mountAt('/campaigns/g1/mediate')
     expect(await screen.findByText('Mediate gate for g1')).toBeTruthy()
   })
 })

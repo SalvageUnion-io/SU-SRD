@@ -1,14 +1,13 @@
 /**
  * PlayActionsList — the Actions column outside Downtime (play.md §5, R65):
- * what is on hand, grouped by action type under Mini Slabs (Turn, Short,
- * Long, Reaction, Free, Passive last), the Reactor and Mount closing the
- * list; then the collapsed Not on hand group, each line saying what it
- * needs. Every line is a contentful Mini (ruleset §1.3, ADR-051 §6) in the
- * Mini grid (`MiniGrid`), its list marked `data-play-list` for the form gate
- * (R35). Under its type's heading a row leaves its type chip out (C10). The
- * type filter and, from `lg`, Find (`PlayActionsTools`) ride the column's
- * "Actions" heading line (pin 5). Every heading here is a Slab, so each line
- * stays level 1 (play.md §12).
+ * what is on hand as one masonry (`MiniGrid`), in the order it is carried and
+ * never grouped by action type: each row says its type on its own chip. The
+ * Reactor and Mount close the list under their Mini Slab; then the collapsed
+ * Not on hand group, each line saying what it needs. Every line is a
+ * contentful Mini (ruleset §1.3, ADR-051 §6), its list marked
+ * `data-play-list` for the form gate (R35). The type filter and, from `lg`,
+ * Find (`PlayActionsTools`) ride the column's "Actions" heading line (pin 5).
+ * Every heading here is a Slab, so each line stays level 1 (play.md §12).
  *
  * `PlayAwayGroup` (the collapsed group) and `PlayEntryList` are shared with
  * the Downtime column, where the group is the Field actions.
@@ -29,8 +28,8 @@ import { playCopy } from '../messages/play'
 import { momentCopy } from '../messages/play-moment'
 import { PlayActionEntry } from './PlayActionEntry'
 import { PlayEndTurnStop } from './PlayEndTurnStop'
-import type { ActionTypeKey, ListEntry } from './playActions.model'
-import { ACTION_TYPE_ORDER, TYPE_FILTERS } from './playActions.model'
+import type { ListEntry } from './playActions.model'
+import { TYPE_FILTERS } from './playActions.model'
 import type { Play } from './situation.model'
 import { useFindKey } from './useFindKey'
 
@@ -47,25 +46,16 @@ export function PlayEntryList({
   play,
   actions,
   label,
-  grouped = false,
 }: {
   entries: readonly ListEntry[]
   play: Play
   actions: PlayActions
   label: string
-  /** The list sits under an action type's heading (C10). */
-  grouped?: boolean
 }) {
   return (
     <MiniGrid label={label} play>
       {entries.map((entry) => (
-        <PlayActionEntry
-          key={entry.key}
-          entry={entry}
-          play={play}
-          actions={actions}
-          grouped={grouped}
-        />
+        <PlayActionEntry key={entry.key} entry={entry} play={play} actions={actions} />
       ))}
     </MiniGrid>
   )
@@ -176,30 +166,24 @@ export function PlayActionsTools({ actions, find }: { actions: PlayActions; find
   )
 }
 
-/** A group of what is on hand: an action type's rows, or the controls that close the list. */
-type Group = { key: ActionTypeKey | 'again' | 'controls'; label: string; entries: ListEntry[] }
+/** A group of what is on hand: Again, the actions, or the controls that close the list. */
+type Group = { key: 'again' | 'actions' | 'controls'; label: string; entries: ListEntry[] }
 
 /**
- * What is on hand, grouped by when it can be used, in the list's own order
- * (`ACTION_TYPE_ORDER`); the Reactor and Mount, which are controls, close it.
- * Empty groups are left out. The action last finished (`again`) heads it,
- * lifted out of its type's group, while it is on hand.
+ * What is on hand: the action last finished (`again`) heads it under its own
+ * Slab while it is on hand, then every other action as one list in the list's
+ * own order, then the Reactor and Mount, which are controls. Empty groups are
+ * left out.
  */
 function onHandGroups(onHand: readonly ListEntry[], again: string | null): Group[] {
   const first = onHand.find((entry) => entry.kind === 'action' && entry.key === again)
   const groups: Group[] = [
+    { key: 'again', label: momentCopy('again'), entries: first === undefined ? [] : [first] },
     {
-      key: 'again',
-      label: momentCopy('again'),
-      entries: first === undefined ? [] : [first],
+      key: 'actions',
+      label: playCopy('actions'),
+      entries: onHand.filter((entry) => entry.kind === 'action' && entry !== first),
     },
-    ...ACTION_TYPE_ORDER.map((type) => ({
-      key: type,
-      label: type,
-      entries: onHand.filter(
-        (entry) => entry.kind === 'action' && entry.type === type && entry !== first
-      ),
-    })),
     {
       key: 'controls',
       label: playCopy('reactorAndMount'),
@@ -252,23 +236,33 @@ export function PlayActionsList({
         <EmptyState variant="inline" body={playCopy('nothingOnHandMatches')} />
       ) : (
         <div ref={listRef} className="su-play-timings">
-          {groups.map((group) => (
-            <SlabSection
-              key={group.key}
-              as={head}
-              size="mini"
-              title={group.label}
-              count={group.entries.length}
-            >
+          {groups.map((group) =>
+            // The actions sit under the column's own "Actions": no second heading.
+            group.key === 'actions' ? (
               <PlayEntryList
+                key={group.key}
                 entries={group.entries}
                 play={play}
                 actions={actions}
                 label={group.label}
-                grouped={group.key !== 'controls'}
               />
-            </SlabSection>
-          ))}
+            ) : (
+              <SlabSection
+                key={group.key}
+                as={head}
+                size="mini"
+                title={group.label}
+                count={group.entries.length}
+              >
+                <PlayEntryList
+                  entries={group.entries}
+                  play={play}
+                  actions={actions}
+                  label={group.label}
+                />
+              </SlabSection>
+            )
+          )}
         </div>
       )}
       {/* While it is my turn, End my turn is the next stop after the list (r8 A7). */}

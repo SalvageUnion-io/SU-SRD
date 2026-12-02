@@ -118,7 +118,7 @@ check_redirect https://intheunionnow.com/ 301 https://salvageunion.io/build/ "ap
 check_redirect https://intheunionnow.com/p/pilot/smoke?x=1 301 "https://salvageunion.io/build/p/pilot/smoke?x=1" "app old link keeps its path and query"
 check_redirect https://intheunionnow.com/join/SMOKE 301 https://salvageunion.io/build/join/SMOKE "app old host keeps a retired path"
 check_redirect https://salvageunion.io/build/join/SMOKE 301 https://salvageunion.io/play/invite/SMOKE "app retired /join link 301s to Play's invite (D6)"
-check_redirect https://www.intheunionnow.com/games/SMOKE 301 https://salvageunion.io/build/games/SMOKE "app old www host goes straight to salvageunion.io"
+check_redirect https://www.intheunionnow.com/campaigns/SMOKE 301 https://salvageunion.io/build/games/SMOKE "app old www host goes straight to salvageunion.io"
 check https://salvageunion.io/play/ 200 "Play hub at its own root"
 check_redirect https://salvageunion.io/build/play/ 301 https://salvageunion.io/play/ "Play's old address 301s to its root"
 check_redirect https://salvageunion.io/build/play/game/SMOKE 301 https://salvageunion.io/play/games/SMOKE/mediate "the old Mediator Cockpit 301s under its Game"

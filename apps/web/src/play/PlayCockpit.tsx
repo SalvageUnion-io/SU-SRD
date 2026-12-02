@@ -526,7 +526,7 @@ function CockpitMenu({
                 label: playCopy('gamePage'),
                 hint: gameName ?? undefined,
                 onSelect: () => {
-                  if (router) void router.navigate({ to: '/games/$gameId', params: { gameId } })
+                  if (router) void router.navigate({ to: '/campaigns/$gameId', params: { gameId } })
                   else window.location.assign(gamePath(gameId))
                 },
               },

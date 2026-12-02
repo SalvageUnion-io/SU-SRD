@@ -1,9 +1,9 @@
 /**
- * A Game's page — /games/:gameId (ADR-052 §5)
+ * A Game's page — /campaigns/:gameId (ADR-052 §5)
  *
  * The Game's management page in Play: its roster, crew and seats, proposals,
  * the invite link, the Mediator and the Game's settings (`GamePage`). Separate
- * from the Mediator's live Cockpit (`/games/:gameId/mediate`); both Cockpits link
+ * from the Mediator's live Cockpit (`/campaigns/:gameId/mediate`); both Cockpits link
  * here from their ⋯. Who may see it is `games.get`'s question, asked live in
  * the component: a Game you are not in reads as an explanation.
  */
@@ -16,7 +16,7 @@ import { areaTitle } from '../../lib/pageTitle'
 import { routesCopy } from '../../messages/routes'
 import { GamePage } from '../../play/games/GamePage'
 
-export const Route = createFileRoute('/games/$gameId')({
+export const Route = createFileRoute('/campaigns/$gameId')({
   head: () => ({ meta: [{ title: areaTitle(PRODUCT.play, routesCopy('game')) }] }),
   component: GamePageRoute,
 })

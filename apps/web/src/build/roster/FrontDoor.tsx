@@ -1,6 +1,6 @@
 /**
  * FrontDoor — an area's home for a visitor who is not signed in: Build's `/`
- * and Play's `/games/` (ruleset §1.8). Signed out, the app is read-only
+ * and Play's `/campaigns/` (ruleset §1.8). Signed out, the app is read-only
  * (ADR-034 as amended): there is nothing of the visitor's to list, so the
  * area's home is its front door instead, one tree for both —
  *
@@ -55,7 +55,7 @@ const AREAS = {
       lede: rosterCopy('playPitchLede'),
       note: rosterCopy('playPitchNote'),
     },
-    signInTo: '/games/',
+    signInTo: '/campaigns/',
     starterId: 'play-starter',
     starterNote: undefined,
     meetCrew: false,

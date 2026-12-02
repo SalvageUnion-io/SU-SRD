@@ -38,8 +38,6 @@ export const sharedCopy = messages({
   unassign: 'Unassign',
   unassign2: 'Unassign {name}',
   readOnlyUpdating: 'Read-only — updating',
-  viewInTheReference: 'View in the Reference',
-  viewInTheReference2: 'View {entityName} in the Reference',
 
   writeBlockedSettling: 'Still signing in — that change was not saved. Try again in a moment.',
   writeBlockedOffline: 'That change was not saved: your Games are read-only for now.',

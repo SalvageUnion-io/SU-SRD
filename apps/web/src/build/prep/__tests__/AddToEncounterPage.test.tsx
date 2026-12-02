@@ -98,7 +98,7 @@ describe('adding a Reference denizen to an encounter', () => {
     await renderPage('chassis', 'mule')
     expect(screen.getByText('Nothing to add')).toBeTruthy()
     expect(screen.getByRole('link', { name: /Mediator’s Kit/ }).getAttribute('href')).toBe(
-      '/games/#mediators-kit'
+      '/campaigns/#mediators-kit'
     )
   })
 

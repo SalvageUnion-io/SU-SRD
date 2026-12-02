@@ -251,12 +251,12 @@ export function retiredDocPage(path: string): string | null {
  * from links pasted into Discord, bookmarks and installed apps:
  *
  *   - `/play/…`, here or at Play's retired root (ADR-066):
- *     `/play/`                               → `/games/`,
- *     `/play/games/:gameId[/mediate]`        → `/games/:gameId[/mediate]`,
- *     `/play/invite/:token`                  → `/games/invite/:token`,
+ *     `/play/`                               → `/campaigns/`,
+ *     `/play/games/:gameId[/mediate]`        → `/campaigns/:gameId[/mediate]`,
+ *     `/play/invite/:token`                  → `/campaigns/invite/:token`,
  *     `/play/pilots/:pilotId`, `/play/:pilotId` → `/pilots/:pilotId/play`,
- *     `/play/game/:gameId`                   → `/games/:gameId/mediate`
- *   - `/invite/:token`                       → `/games/invite/:token`
+ *     `/play/game/:gameId`                   → `/campaigns/:gameId/mediate`
+ *   - `/invite/:token`                       → `/campaigns/invite/:token`
  *   - `/sheet/:kind/:id`                     → `/<kind>s/:id` (`sheetPath`)
  *   - `/mechs/patterns`                      → `/patterns/`
  *
@@ -264,15 +264,15 @@ export function retiredDocPage(path: string): string | null {
  * browser; that zone's Redirect Rule sends every path to the same path under
  * salvageunion.io/build:
  *
- *   - `/games`                               → `/games/` (Your Games, at its own root)
- *   - `/games/:gameId`                       → `/games/:gameId`
+ *   - `/games`                               → `/campaigns/` (Your Games, at its own root)
+ *   - `/games/:gameId`                       → `/campaigns/:gameId`
  *   - `/games/:gameId/view/:kind/:entityId`  → `/<kind>s/:entityId` (the old crew
  *     view; the live read-only sheet takes the same row id)
- *   - `/join/:code`                          → `/games/invite/:code` (an invite's
+ *   - `/join/:code`                          → `/campaigns/invite/:code` (an invite's
  *     token is its old join code, so the invite page joins or explains)
  *   - `/dashboard/:pilotId`                  → `/pilots/:pilotId/play` (`PlayGate`
  *     resolves an old mech-keyed id to its pilot)
- *   - `/mediator/:gameId`                    → `/games/:gameId/mediate`
+ *   - `/mediator/:gameId`                    → `/campaigns/:gameId/mediate`
  *
  * Each lands where it lives now in one hop. A trailing slash names the same
  * address. A path under one of these prefixes that names none of these shapes

@@ -200,7 +200,7 @@ describe("a missing FILE is the site's 404, not the shell", () => {
 
 /** A browser opening any client route gets the shell, `_headers` and all. */
 describe('a navigation gets the shell', () => {
-  for (const path of ['/', '/p/pilot/x', '/mechs/new?kind=x', '/pilots/xyz', '/games/g1']) {
+  for (const path of ['/', '/p/pilot/x', '/mechs/new?kind=x', '/pilots/xyz', '/campaigns/g1']) {
     it(`serves the shell with 200 and the CSP for ${path}`, async () => {
       const env = envWith()
       const res = await worker.fetch(navigateTo(`https://salvageunion.io${appPath(path)}`), env)
@@ -217,7 +217,7 @@ describe('a navigation gets the shell', () => {
 
 /** A Play screen and the link-preview surface draw no Union bar, from the first paint. */
 describe('a route that draws no Union bar', () => {
-  for (const path of ['/pilots/abc/play', '/games/g1/mediate', '/og/pilot/abc']) {
+  for (const path of ['/pilots/abc/play', '/campaigns/g1/mediate', '/og/pilot/abc']) {
     it(`gets a shell marked to hide it for ${path}`, async () => {
       const res = await worker.fetch(
         navigateTo(`https://salvageunion.io${appPath(path)}`),
@@ -255,27 +255,31 @@ describe('the shell’s Union bar is marked for the route', () => {
   }
 
   it('wears the Games on Your Games, its tab current', async () => {
-    expect(await served('/games/')).toEqual({ mode: 'play', current: ['Games'], hidden: false })
+    expect(await served('/campaigns/')).toEqual({
+      mode: 'play',
+      current: ['Campaigns'],
+      hidden: false,
+    })
   })
 
   it('wears the Training Bay on its pages, its tab current', async () => {
     expect(await served('/patterns/')).toEqual({
       mode: 'build',
-      current: ['Training Bay'],
+      current: ['Builder'],
       hidden: false,
     })
-    expect(await served('/')).toEqual({ mode: 'build', current: ['Training Bay'], hidden: false })
+    expect(await served('/')).toEqual({ mode: 'build', current: ['Builder'], hidden: false })
   })
 
   it('marks, and hides, a Cockpit’s', async () => {
-    expect(await served('/games/g1/mediate')).toEqual({
+    expect(await served('/campaigns/g1/mediate')).toEqual({
       mode: 'play',
-      current: ['Games'],
+      current: ['Campaigns'],
       hidden: true,
     })
     expect(await served('/pilots/p1/play')).toEqual({
       mode: 'build',
-      current: ['Training Bay'],
+      current: ['Builder'],
       hidden: true,
     })
   })
@@ -320,7 +324,7 @@ describe('only the public client routes are indexable', () => {
     })
   }
 
-  for (const path of ['/pilots/xyz', '/games/g1', '/pilots/new', '/settings', '/s/AAAAAAAA']) {
+  for (const path of ['/pilots/xyz', '/campaigns/g1', '/pilots/new', '/settings', '/s/AAAAAAAA']) {
     it(`marks ${path} noindex, keeping the shell and its headers`, async () => {
       const res = await worker.fetch(
         navigateTo(`https://salvageunion.io${appPath(path)}`),
@@ -334,7 +338,7 @@ describe('only the public client routes are indexable', () => {
   }
 
   it("marks an invite's unfurl noindex", async () => {
-    const res = await worker.fetch(req('/games/invite/abc123'), envWith())
+    const res = await worker.fetch(req('/campaigns/invite/abc123'), envWith())
     expect(res.headers.get('x-robots-tag')).toBe('noindex')
   })
 
@@ -385,17 +389,17 @@ describe('the doc pages 301 to the SRD', () => {
  */
 describe('a retired address 301s to where it lives now', () => {
   const cases: [string, string][] = [
-    ['/games', '/games/'],
-    ['/games?from=discord', '/games/?from=discord'],
+    ['/games', '/campaigns/'],
+    ['/games?from=discord', '/campaigns/?from=discord'],
     ['/games/g1/view/pilot/row-1', `${BASE}/pilots/row-1`],
-    ['/join/A1B2C3D4', '/games/invite/A1B2C3D4'],
-    ['/join/A1B2C3D4?ref=dm', '/games/invite/A1B2C3D4?ref=dm'],
-    ['/games/g1', '/games/g1'],
-    ['/games/g1/', '/games/g1'],
+    ['/join/A1B2C3D4', '/campaigns/invite/A1B2C3D4'],
+    ['/join/A1B2C3D4?ref=dm', '/campaigns/invite/A1B2C3D4?ref=dm'],
+    ['/games/g1', '/campaigns/g1'],
+    ['/games/g1/', '/campaigns/g1'],
     ['/dashboard/p1', `${BASE}/pilots/p1/play`],
-    ['/mediator/g1', '/games/g1/mediate'],
-    ['/play/game/g1', '/games/g1/mediate'],
-    ['/invite/A1B2C3D4', '/games/invite/A1B2C3D4'],
+    ['/mediator/g1', '/campaigns/g1/mediate'],
+    ['/play/game/g1', '/campaigns/g1/mediate'],
+    ['/invite/A1B2C3D4', '/campaigns/invite/A1B2C3D4'],
     ['/sheet/mech/m1', `${BASE}/mechs/m1`],
   ]
   for (const [from, to] of cases) {
@@ -410,7 +414,7 @@ describe('a retired address 301s to where it lives now', () => {
   }
 
   it('leaves a live route under a retired prefix alone', async () => {
-    for (const path of ['/games/g1/view', '/join/a/b', '/dashboard/p1/x']) {
+    for (const path of ['/campaigns/g1/view', '/join/a/b', '/dashboard/p1/x']) {
       const res = await worker.fetch(
         navigateTo(`https://salvageunion.io${appPath(path)}`),
         envWith()

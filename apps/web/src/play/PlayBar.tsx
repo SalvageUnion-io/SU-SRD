@@ -164,7 +164,7 @@ export type PlayBarProps = {
 
 export function PlayBar({
   title,
-  backHref = '/games/',
+  backHref = '/campaigns/',
   backLabel = 'Play',
   live,
   here = null,

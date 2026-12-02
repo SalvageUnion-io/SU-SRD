@@ -191,7 +191,7 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
   E11: ['R35'],
   E12: ['toEntityModel.test.ts', 'entityModelParity.test.ts'],
   E13: ['R10'],
-  E16: ['peek-terminal.e2e.ts', 'srdEntityExternalLink.test.tsx'],
+  E16: ['peek-terminal.e2e.ts'],
   E17: ['C2', 'C2b'],
   E19: ['R35'],
   E20: ['C2b', '_chipStrips.ts#fill', 'surfaces.test.ts'],

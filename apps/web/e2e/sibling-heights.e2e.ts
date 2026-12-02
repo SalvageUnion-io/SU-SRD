@@ -62,7 +62,7 @@ test.describe('signed out', { tag: '@pr' }, () => {
   const BAR_ROUTES = [
     { path: at('/'), mode: 'build' },
     { path: at('/patterns/'), mode: 'build' },
-    { path: at('/games/'), mode: 'play' },
+    { path: at('/campaigns/'), mode: 'play' },
   ] as const
 
   test('the Union bar holds one height in Build and in Play', async ({ page }) => {

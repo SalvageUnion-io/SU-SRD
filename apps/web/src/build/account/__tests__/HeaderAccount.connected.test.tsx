@@ -126,7 +126,7 @@ describe('signed in and connected', () => {
         fireEvent.click(within(menu).getByRole('menuitem', { name }))
       })
     }
-    expect(serverMocks.navigations).toEqual([{ to: '/games' }, { to: '/' }])
+    expect(serverMocks.navigations).toEqual([{ to: '/campaigns' }, { to: '/' }])
   })
 
   test('Settings goes to /settings', async () => {

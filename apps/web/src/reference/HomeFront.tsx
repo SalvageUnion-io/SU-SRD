@@ -81,7 +81,7 @@ function heroSlides(): Slide[] {
       kind: 'action',
       title: referenceCopy('showPlay'),
       body: referenceCopy('showPlayBody'),
-      href: appPath('/games/'),
+      href: appPath('/campaigns/'),
       art: painting('slide-union'),
     },
     // The Mediator's side of Play: prep, then the table. On the ink ground
@@ -91,7 +91,7 @@ function heroSlides(): Slide[] {
       kind: 'action',
       title: referenceCopy('showMediate'),
       body: referenceCopy('showMediateBody'),
-      href: appPath('/games/'),
+      href: appPath('/campaigns/'),
       art: undefined,
     },
     {
@@ -272,7 +272,7 @@ export function HomeHero() {
           {/* The Game last opened, by name: served hidden, and filled where
               the device remembers one (`markLastGame`, the page's script). */}
           <Button
-            href={appPath('/games/')}
+            href={appPath('/campaigns/')}
             linkAs="a"
             variant="primary"
             size="compact"
@@ -283,7 +283,7 @@ export function HomeHero() {
           <Button href={appPath('/')} linkAs="a" variant="default" size="compact">
             {referenceCopy('showTrainingBay')}
           </Button>
-          <Button href={appPath('/games/')} linkAs="a" variant="default" size="compact">
+          <Button href={appPath('/campaigns/')} linkAs="a" variant="default" size="compact">
             {referenceCopy('showGames')}
           </Button>
         </nav>

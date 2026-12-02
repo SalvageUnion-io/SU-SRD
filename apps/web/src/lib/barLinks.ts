@@ -25,7 +25,7 @@ export function unionHere(path: string): UnionMode {
 }
 
 /** The routes under the Games tab. */
-const PLAY_ROOTS = ['/games', '/npcs', '/encounters'] as const
+const PLAY_ROOTS = ['/campaigns', '/npcs', '/encounters'] as const
 
 /**
  * A page that knows better than its path: a pilot in a Game is that Game's, so

@@ -14,7 +14,7 @@ export function downtimeWaits(
 }
 
 /** The Games page: each Game's card carries its one Join session (r6 C4). */
-const GAMES_HUB = /^\/games\/?$/
+const GAMES_HUB = /^\/campaigns\/?$/
 
 /** The Games page is open (`GAMES_HUB`). */
 export const onHub = (pathname: string) => GAMES_HUB.test(pathname)

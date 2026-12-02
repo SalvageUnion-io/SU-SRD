@@ -123,7 +123,7 @@ describe('a built site, scanned whole', () => {
       // The app's shell: what stands at its anchors is drawn in the browser.
       'build/index.html': '<a href="#pilots">p</a>',
       'index.html':
-        '<a href="/build/#pilots">p</a><a href="/games/#mediators-kit">k</a>' +
+        '<a href="/build/#pilots">p</a><a href="/campaigns/#mediators-kit">k</a>' +
         '<a href="/not-built/#x">x</a><a href="/bad%E0%A4%A/#x">bad</a>',
     })
     try {

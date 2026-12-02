@@ -33,7 +33,7 @@ import { useTableName } from './useTableName'
  * arrival: the press that started the sign-in was the decision, so asking for a
  * second press would only be asking twice. A visitor who arrives already signed
  * in presses Join once. Either way, joining opens the Game's own page in Play
- * (`/games/$gameId`).
+ * (`/campaigns/$gameId`).
  *
  * The token lives in the URL rather than in `sessionStorage`, so it survives the
  * OAuth round trip and still works when pasted into a different browser.
@@ -72,7 +72,7 @@ const DEAD_HEADLINE = playGamesCopy('inviteLinkDoesNotWork')
 
 const DEAD_ASK = playGamesCopy('inviteLinkAskAgain')
 
-const BACK = { href: '/games/', label: playGamesCopy('play') }
+const BACK = { href: '/campaigns/', label: playGamesCopy('play') }
 
 /**
  * A dead link's ways on: back to Play's hub, the page's one rust act with a
@@ -156,7 +156,7 @@ function ConnectedInvite({ token, joinOnArrival = false }: InviteProps) {
     const result = await join.run()
     if (!result.ok) return
     // Joined (or already in it): open the Game's own page, in Play.
-    void navigate({ to: '/games/$gameId', params: { gameId: result.value.gameId } })
+    void navigate({ to: '/campaigns/$gameId', params: { gameId: result.value.gameId } })
   }
 
   const live = preview != null

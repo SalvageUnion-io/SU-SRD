@@ -9,7 +9,7 @@ character builder or rules manager reads.
 - **Amends** [ADR-052](052-build-assets-play-games.md) §1, §4–§6: the Training
   Bay keeps everything you own but no Games list; the Games hub keeps Games and
   invites; a pilot's Cockpit is its own page's Play mode.
-- **Amends** ADR-062 §1–§3 (addresses): Play's root `/play` becomes `/games`.
+- **Amends** ADR-062 §1–§3 (addresses): Play's root `/play` becomes `/campaigns`.
 - **Amends** [ADR-051](051-play-mode.md) §1: Play opens from the pilot's page.
 
 What players do, from a week of production aggregates (2026-11-12 to 19): the
@@ -28,8 +28,8 @@ reads Games, so the band, titles and link previews match the tab.
 
 ### 2. Addresses
 
-`/build` stays the app's base; the Games live at `/games/`, `/games/:id`,
-`/games/:id/mediate` and `/games/invite/:token`. A pilot's Play is
+`/build` stays the app's base; the Games live at `/campaigns/`, `/campaigns/:id`,
+`/campaigns/:id/mediate` and `/campaigns/invite/:token`. A pilot's Play is
 `/build/pilots/:id/play`. Every old address (`/play/…`, and the older
 `/build/play/…`, `/build/games…`, `/build/dashboard/:id`) 301s in one hop,
 query kept; `/play` stays Worker-first for those 301s only.
@@ -72,7 +72,7 @@ Training Bay; running an encounter stays on Mediate, the band's door.
 The Reference | Training Bay | Games toggle becomes three plain links with
 descriptive names, **Reference | Builder | Games**, the current one
 underlined; each opens its landing page (`/reference/`, the book's Contents;
-`/build/`; `/games/`). The logo opens the marketing home, `/`, which marks no
+`/build/`; `/campaigns/`). The logo opens the marketing home, `/`, which marks no
 area current. Pages keep their names (the Training Bay at `/build/`).
 
 Amended (2026-11): the links read **Reference | Training Bay | Games**, the

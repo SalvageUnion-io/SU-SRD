@@ -112,7 +112,7 @@ export const RUNTIME_CACHING = [
     // The app, Build and Play: the network's shell, else the precached one.
     // `APP_PATH`, spelled out: workbox-build stringifies the function on its own.
     urlPattern: ({ request, url }: { request: Request; url: URL }) =>
-      request.mode === 'navigate' && /^(\/build|\/games|\/play)(\/|$)/.test(url.pathname),
+      request.mode === 'navigate' && /^(\/build|\/campaigns|\/play)(\/|$)/.test(url.pathname),
     handler: 'NetworkOnly' as const,
     options: { precacheFallback: { fallbackURL: BUILDER_SHELL } },
   },

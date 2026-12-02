@@ -188,22 +188,22 @@ describe('retiredDocPage', () => {
 
 describe('retiredTarget', () => {
   it('maps each retired shape', () => {
-    expect(retiredTarget('/games')).toBe('/games/')
+    expect(retiredTarget('/games')).toBe('/campaigns/')
     expect(retiredTarget('/games/g1/view/pilot/row-1')).toBe('/pilots/row-1')
-    expect(retiredTarget('/join/ABCD')).toBe('/games/invite/ABCD')
-    expect(retiredTarget('/games/g1')).toBe('/games/g1')
-    expect(retiredTarget('/games/g1/')).toBe('/games/g1')
+    expect(retiredTarget('/join/ABCD')).toBe('/campaigns/invite/ABCD')
+    expect(retiredTarget('/games/g1')).toBe('/campaigns/g1')
+    expect(retiredTarget('/games/g1/')).toBe('/campaigns/g1')
     expect(retiredTarget('/dashboard/p1')).toBe('/pilots/p1/play')
-    expect(retiredTarget('/mediator/g1')).toBe('/games/g1/mediate')
+    expect(retiredTarget('/mediator/g1')).toBe('/campaigns/g1/mediate')
   })
 
   it('moves the app-era addresses Play and the sheets left behind', () => {
-    expect(retiredTarget('/play')).toBe('/games/')
-    expect(retiredTarget('/games/')).toBe('/games/')
+    expect(retiredTarget('/play')).toBe('/campaigns/')
+    expect(retiredTarget('/games/')).toBe('/campaigns/')
     expect(retiredTarget('/play/p1')).toBe('/pilots/p1/play')
-    expect(retiredTarget('/play/game/g1')).toBe('/games/g1/mediate')
-    expect(retiredTarget('/games/g1')).toBe('/games/g1')
-    expect(retiredTarget('/invite/t1')).toBe('/games/invite/t1')
+    expect(retiredTarget('/play/game/g1')).toBe('/campaigns/g1/mediate')
+    expect(retiredTarget('/games/g1')).toBe('/campaigns/g1')
+    expect(retiredTarget('/invite/t1')).toBe('/campaigns/invite/t1')
     expect(retiredTarget('/sheet/pilot/x')).toBe('/pilots/x')
     expect(retiredTarget('/sheet/npc/x')).toBe('/npcs/x')
     expect(retiredTarget('/mechs/patterns')).toBe('/patterns/')

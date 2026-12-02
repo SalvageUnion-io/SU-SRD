@@ -43,7 +43,7 @@ afterAll(() => {
   serverMocks.restore()
 })
 
-const URL = `${pageOrigin()}/games/invite/TOKEN0123456789A`
+const URL = `${pageOrigin()}/campaigns/invite/TOKEN0123456789A`
 
 async function renderPanel(
   writer: (text: Promise<string>) => Promise<void> = async (text) => {

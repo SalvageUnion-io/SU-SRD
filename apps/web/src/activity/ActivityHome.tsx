@@ -2,11 +2,11 @@
  * The Activity's home and a Game in it: the Games' own pieces, laid out as
  * an Activity rather than as the site's pages.
  *
- *  - **Home** (`/games/` in the Activity): your Games at this table, each as
+ *  - **Home** (`/campaigns/` in the Activity): your Games at this table, each as
  *    the hub's own Game line (`PlayGameItem`: your role, who is here, the
  *    crew, and the door into your seat), then your pilots (`YourPilots`),
  *    each one tap from playing solo.
- *  - **A Game** (`/games/:id` in the Activity): that Game's line alone, its
+ *  - **A Game** (`/campaigns/:id` in the Activity): that Game's line alone, its
  *    crew open, and its door. Managing a Game (its roster, invites, settings)
  *    is the website's work: "Manage on the web" opens it outside Discord.
  *
@@ -105,12 +105,12 @@ function ActivityHere({ channelId, instanceId }: { channelId: string; instanceId
     toastId: 'activity-bind-here',
   })
   const navigate = useNavigate()
-  const open = (gameId: string) => void navigate({ to: '/games/$gameId', params: { gameId } })
+  const open = (gameId: string) => void navigate({ to: '/campaigns/$gameId', params: { gameId } })
   const found = launch?.game?.gameId ?? null
   useEffect(() => {
     if (found === null || opened.has(channelId)) return
     opened.add(channelId)
-    void navigate({ to: '/games/$gameId', params: { gameId: found } })
+    void navigate({ to: '/campaigns/$gameId', params: { gameId: found } })
   }, [found, channelId, navigate])
   if (launch === undefined || launch.game !== null) return null
   return (

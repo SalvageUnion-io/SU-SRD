@@ -50,7 +50,7 @@ describe('page-anchors', () => {
   test('leaves the app’s pages to their own tests: its shell draws them in the browser', async () => {
     const log = spyOn(console, 'log').mockImplementation(() => {})
     const dist = site({
-      '': '<a href="/build/#pilots">p</a><a href="/games/#join">j</a>',
+      '': '<a href="/build/#pilots">p</a><a href="/campaigns/#join">j</a>',
       build: '<div id="root"></div><a href="#never">n</a>',
     })
     expect(await main(dist)).toBe(0)

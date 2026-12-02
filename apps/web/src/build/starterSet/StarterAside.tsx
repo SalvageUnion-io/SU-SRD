@@ -34,7 +34,7 @@ export function StarterAside({ signedIn }: { signedIn: boolean }) {
     {
       key: 'game',
       text: buildStarterSetCopy('stepGame'),
-      link: { href: appPath('/games/'), label: buildStarterSetCopy('yourGames') },
+      link: { href: appPath('/campaigns/'), label: buildStarterSetCopy('yourGames') },
     },
     { key: 'play', text: buildStarterSetCopy('stepPlay') },
   ]

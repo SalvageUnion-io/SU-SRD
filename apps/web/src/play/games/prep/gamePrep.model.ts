@@ -9,9 +9,9 @@ import type { Encounter } from 'game-domain/schemas/encounter'
 import type { GamePlan, PlanSession } from 'game-domain/schemas/gamePlan'
 
 /** The Mediator's Kit, on the Games front: every NPC and encounter, across Games. */
-export const KIT_PATH = '/games/#mediators-kit'
+export const KIT_PATH = '/campaigns/#mediators-kit'
 
-/** A Game's Prep, under its page: `/games/<gameId>/prep`. */
+/** A Game's Prep, under its page: `/campaigns/<gameId>/prep`. */
 export function gamePrepPath(gameId: string): string {
   return `${gamePath(gameId)}/prep`
 }

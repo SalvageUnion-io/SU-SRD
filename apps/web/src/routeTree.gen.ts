@@ -16,12 +16,12 @@ import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignOutRouteImport } from './routes/sign-out'
 import { Route as AdminHomebrewRouteImport } from './routes/admin/homebrew'
 import { Route as AdminMetricsRouteImport } from './routes/admin/metrics'
+import { Route as CampaignsIndexRouteImport } from './routes/campaigns/index'
+import { Route as CampaignsGameIdRouteImport } from './routes/campaigns/$gameId'
 import { Route as CrawlersIdRouteImport } from './routes/crawlers/$id'
 import { Route as CrawlersNewRouteImport } from './routes/crawlers/new'
 import { Route as EncountersIdRouteImport } from './routes/encounters/$id'
 import { Route as EncountersAddRouteImport } from './routes/encounters/add'
-import { Route as GamesIndexRouteImport } from './routes/games/index'
-import { Route as GamesGameIdRouteImport } from './routes/games/$gameId'
 import { Route as MechsIdRouteImport } from './routes/mechs/$id'
 import { Route as MechsNewRouteImport } from './routes/mechs/new'
 import { Route as NpcsIdRouteImport } from './routes/npcs/$id'
@@ -32,9 +32,9 @@ import { Route as PilotsIdRouteImport } from './routes/pilots/$id'
 import { Route as PilotsNewRouteImport } from './routes/pilots/new'
 import { Route as SIdRouteImport } from './routes/s/$id'
 import { Route as StarterIndexRouteImport } from './routes/starter/index'
-import { Route as GamesGameIdMediateRouteImport } from './routes/games/$gameId_/mediate'
-import { Route as GamesGameIdPrepRouteImport } from './routes/games/$gameId_/prep'
-import { Route as GamesInviteTokenRouteImport } from './routes/games/invite/$token'
+import { Route as CampaignsGameIdMediateRouteImport } from './routes/campaigns/$gameId_/mediate'
+import { Route as CampaignsGameIdPrepRouteImport } from './routes/campaigns/$gameId_/prep'
+import { Route as CampaignsInviteTokenRouteImport } from './routes/campaigns/invite/$token'
 import { Route as NpcsIdDesignRouteImport } from './routes/npcs/$id_/design'
 import { Route as OgKindIdRouteImport } from './routes/og/$kind/$id'
 import { Route as PKindAppIdRouteImport } from './routes/p/$kind/$appId'
@@ -78,6 +78,16 @@ const AdminMetricsRoute = AdminMetricsRouteImport.update({
   path: '/admin/metrics',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CampaignsIndexRoute = CampaignsIndexRouteImport.update({
+  id: '/campaigns/',
+  path: '/campaigns/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CampaignsGameIdRoute = CampaignsGameIdRouteImport.update({
+  id: '/campaigns/$gameId',
+  path: '/campaigns/$gameId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CrawlersIdRoute = CrawlersIdRouteImport.update({
   id: '/crawlers/$id',
   path: '/crawlers/$id',
@@ -96,16 +106,6 @@ const EncountersIdRoute = EncountersIdRouteImport.update({
 const EncountersAddRoute = EncountersAddRouteImport.update({
   id: '/encounters/add',
   path: '/encounters/add',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GamesIndexRoute = GamesIndexRouteImport.update({
-  id: '/games/',
-  path: '/games/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GamesGameIdRoute = GamesGameIdRouteImport.update({
-  id: '/games/$gameId',
-  path: '/games/$gameId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MechsIdRoute = MechsIdRouteImport.update({
@@ -158,19 +158,19 @@ const StarterIndexRoute = StarterIndexRouteImport.update({
   path: '/starter/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GamesGameIdMediateRoute = GamesGameIdMediateRouteImport.update({
-  id: '/games/$gameId_/mediate',
-  path: '/games/$gameId/mediate',
+const CampaignsGameIdMediateRoute = CampaignsGameIdMediateRouteImport.update({
+  id: '/campaigns/$gameId_/mediate',
+  path: '/campaigns/$gameId/mediate',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GamesGameIdPrepRoute = GamesGameIdPrepRouteImport.update({
-  id: '/games/$gameId_/prep',
-  path: '/games/$gameId/prep',
+const CampaignsGameIdPrepRoute = CampaignsGameIdPrepRouteImport.update({
+  id: '/campaigns/$gameId_/prep',
+  path: '/campaigns/$gameId/prep',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GamesInviteTokenRoute = GamesInviteTokenRouteImport.update({
-  id: '/games/invite/$token',
-  path: '/games/invite/$token',
+const CampaignsInviteTokenRoute = CampaignsInviteTokenRouteImport.update({
+  id: '/campaigns/invite/$token',
+  path: '/campaigns/invite/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NpcsIdDesignRoute = NpcsIdDesignRouteImport.update({
@@ -219,11 +219,11 @@ export interface FileRoutesByFullPath {
   '/sign-out': typeof SignOutRoute
   '/admin/homebrew': typeof AdminHomebrewRoute
   '/admin/metrics': typeof AdminMetricsRoute
+  '/campaigns/$gameId': typeof CampaignsGameIdRoute
   '/crawlers/$id': typeof CrawlersIdRoute
   '/crawlers/new': typeof CrawlersNewRoute
   '/encounters/$id': typeof EncountersIdRoute
   '/encounters/add': typeof EncountersAddRoute
-  '/games/$gameId': typeof GamesGameIdRoute
   '/mechs/$id': typeof MechsIdRoute
   '/mechs/new': typeof MechsNewRoute
   '/npcs/$id': typeof NpcsIdRoute
@@ -232,12 +232,12 @@ export interface FileRoutesByFullPath {
   '/pilots/$id': typeof PilotsIdRoute
   '/pilots/new': typeof PilotsNewRoute
   '/s/$id': typeof SIdRoute
-  '/games/': typeof GamesIndexRoute
+  '/campaigns/': typeof CampaignsIndexRoute
   '/patterns/': typeof PatternsIndexRoute
   '/starter/': typeof StarterIndexRoute
-  '/games/$gameId/mediate': typeof GamesGameIdMediateRoute
-  '/games/$gameId/prep': typeof GamesGameIdPrepRoute
-  '/games/invite/$token': typeof GamesInviteTokenRoute
+  '/campaigns/$gameId/mediate': typeof CampaignsGameIdMediateRoute
+  '/campaigns/$gameId/prep': typeof CampaignsGameIdPrepRoute
+  '/campaigns/invite/$token': typeof CampaignsInviteTokenRoute
   '/npcs/$id/design': typeof NpcsIdDesignRoute
   '/og/$kind/$id': typeof OgKindIdRoute
   '/p/$kind/$appId': typeof PKindAppIdRoute
@@ -254,11 +254,11 @@ export interface FileRoutesByTo {
   '/sign-out': typeof SignOutRoute
   '/admin/homebrew': typeof AdminHomebrewRoute
   '/admin/metrics': typeof AdminMetricsRoute
+  '/campaigns/$gameId': typeof CampaignsGameIdRoute
   '/crawlers/$id': typeof CrawlersIdRoute
   '/crawlers/new': typeof CrawlersNewRoute
   '/encounters/$id': typeof EncountersIdRoute
   '/encounters/add': typeof EncountersAddRoute
-  '/games/$gameId': typeof GamesGameIdRoute
   '/mechs/$id': typeof MechsIdRoute
   '/mechs/new': typeof MechsNewRoute
   '/npcs/$id': typeof NpcsIdRoute
@@ -267,12 +267,12 @@ export interface FileRoutesByTo {
   '/pilots/$id': typeof PilotsIdRoute
   '/pilots/new': typeof PilotsNewRoute
   '/s/$id': typeof SIdRoute
-  '/games': typeof GamesIndexRoute
+  '/campaigns': typeof CampaignsIndexRoute
   '/patterns': typeof PatternsIndexRoute
   '/starter': typeof StarterIndexRoute
-  '/games/$gameId/mediate': typeof GamesGameIdMediateRoute
-  '/games/$gameId/prep': typeof GamesGameIdPrepRoute
-  '/games/invite/$token': typeof GamesInviteTokenRoute
+  '/campaigns/$gameId/mediate': typeof CampaignsGameIdMediateRoute
+  '/campaigns/$gameId/prep': typeof CampaignsGameIdPrepRoute
+  '/campaigns/invite/$token': typeof CampaignsInviteTokenRoute
   '/npcs/$id/design': typeof NpcsIdDesignRoute
   '/og/$kind/$id': typeof OgKindIdRoute
   '/p/$kind/$appId': typeof PKindAppIdRoute
@@ -290,11 +290,11 @@ export interface FileRoutesById {
   '/sign-out': typeof SignOutRoute
   '/admin/homebrew': typeof AdminHomebrewRoute
   '/admin/metrics': typeof AdminMetricsRoute
+  '/campaigns/$gameId': typeof CampaignsGameIdRoute
   '/crawlers/$id': typeof CrawlersIdRoute
   '/crawlers/new': typeof CrawlersNewRoute
   '/encounters/$id': typeof EncountersIdRoute
   '/encounters/add': typeof EncountersAddRoute
-  '/games/$gameId': typeof GamesGameIdRoute
   '/mechs/$id': typeof MechsIdRoute
   '/mechs/new': typeof MechsNewRoute
   '/npcs/$id': typeof NpcsIdRoute
@@ -303,12 +303,12 @@ export interface FileRoutesById {
   '/pilots/$id': typeof PilotsIdRoute
   '/pilots/new': typeof PilotsNewRoute
   '/s/$id': typeof SIdRoute
-  '/games/': typeof GamesIndexRoute
+  '/campaigns/': typeof CampaignsIndexRoute
   '/patterns/': typeof PatternsIndexRoute
   '/starter/': typeof StarterIndexRoute
-  '/games/$gameId_/mediate': typeof GamesGameIdMediateRoute
-  '/games/$gameId_/prep': typeof GamesGameIdPrepRoute
-  '/games/invite/$token': typeof GamesInviteTokenRoute
+  '/campaigns/$gameId_/mediate': typeof CampaignsGameIdMediateRoute
+  '/campaigns/$gameId_/prep': typeof CampaignsGameIdPrepRoute
+  '/campaigns/invite/$token': typeof CampaignsInviteTokenRoute
   '/npcs/$id_/design': typeof NpcsIdDesignRoute
   '/og/$kind/$id': typeof OgKindIdRoute
   '/p/$kind/$appId': typeof PKindAppIdRoute
@@ -327,11 +327,11 @@ export interface FileRouteTypes {
     | '/sign-out'
     | '/admin/homebrew'
     | '/admin/metrics'
+    | '/campaigns/$gameId'
     | '/crawlers/$id'
     | '/crawlers/new'
     | '/encounters/$id'
     | '/encounters/add'
-    | '/games/$gameId'
     | '/mechs/$id'
     | '/mechs/new'
     | '/npcs/$id'
@@ -340,12 +340,12 @@ export interface FileRouteTypes {
     | '/pilots/$id'
     | '/pilots/new'
     | '/s/$id'
-    | '/games/'
+    | '/campaigns/'
     | '/patterns/'
     | '/starter/'
-    | '/games/$gameId/mediate'
-    | '/games/$gameId/prep'
-    | '/games/invite/$token'
+    | '/campaigns/$gameId/mediate'
+    | '/campaigns/$gameId/prep'
+    | '/campaigns/invite/$token'
     | '/npcs/$id/design'
     | '/og/$kind/$id'
     | '/p/$kind/$appId'
@@ -362,11 +362,11 @@ export interface FileRouteTypes {
     | '/sign-out'
     | '/admin/homebrew'
     | '/admin/metrics'
+    | '/campaigns/$gameId'
     | '/crawlers/$id'
     | '/crawlers/new'
     | '/encounters/$id'
     | '/encounters/add'
-    | '/games/$gameId'
     | '/mechs/$id'
     | '/mechs/new'
     | '/npcs/$id'
@@ -375,12 +375,12 @@ export interface FileRouteTypes {
     | '/pilots/$id'
     | '/pilots/new'
     | '/s/$id'
-    | '/games'
+    | '/campaigns'
     | '/patterns'
     | '/starter'
-    | '/games/$gameId/mediate'
-    | '/games/$gameId/prep'
-    | '/games/invite/$token'
+    | '/campaigns/$gameId/mediate'
+    | '/campaigns/$gameId/prep'
+    | '/campaigns/invite/$token'
     | '/npcs/$id/design'
     | '/og/$kind/$id'
     | '/p/$kind/$appId'
@@ -397,11 +397,11 @@ export interface FileRouteTypes {
     | '/sign-out'
     | '/admin/homebrew'
     | '/admin/metrics'
+    | '/campaigns/$gameId'
     | '/crawlers/$id'
     | '/crawlers/new'
     | '/encounters/$id'
     | '/encounters/add'
-    | '/games/$gameId'
     | '/mechs/$id'
     | '/mechs/new'
     | '/npcs/$id'
@@ -410,12 +410,12 @@ export interface FileRouteTypes {
     | '/pilots/$id'
     | '/pilots/new'
     | '/s/$id'
-    | '/games/'
+    | '/campaigns/'
     | '/patterns/'
     | '/starter/'
-    | '/games/$gameId_/mediate'
-    | '/games/$gameId_/prep'
-    | '/games/invite/$token'
+    | '/campaigns/$gameId_/mediate'
+    | '/campaigns/$gameId_/prep'
+    | '/campaigns/invite/$token'
     | '/npcs/$id_/design'
     | '/og/$kind/$id'
     | '/p/$kind/$appId'
@@ -433,11 +433,11 @@ export interface RootRouteChildren {
   SignOutRoute: typeof SignOutRoute
   AdminHomebrewRoute: typeof AdminHomebrewRoute
   AdminMetricsRoute: typeof AdminMetricsRoute
+  CampaignsGameIdRoute: typeof CampaignsGameIdRoute
   CrawlersIdRoute: typeof CrawlersIdRoute
   CrawlersNewRoute: typeof CrawlersNewRoute
   EncountersIdRoute: typeof EncountersIdRoute
   EncountersAddRoute: typeof EncountersAddRoute
-  GamesGameIdRoute: typeof GamesGameIdRoute
   MechsIdRoute: typeof MechsIdRoute
   MechsNewRoute: typeof MechsNewRoute
   NpcsIdRoute: typeof NpcsIdRoute
@@ -446,12 +446,12 @@ export interface RootRouteChildren {
   PilotsIdRoute: typeof PilotsIdRoute
   PilotsNewRoute: typeof PilotsNewRoute
   SIdRoute: typeof SIdRoute
-  GamesIndexRoute: typeof GamesIndexRoute
+  CampaignsIndexRoute: typeof CampaignsIndexRoute
   PatternsIndexRoute: typeof PatternsIndexRoute
   StarterIndexRoute: typeof StarterIndexRoute
-  GamesGameIdMediateRoute: typeof GamesGameIdMediateRoute
-  GamesGameIdPrepRoute: typeof GamesGameIdPrepRoute
-  GamesInviteTokenRoute: typeof GamesInviteTokenRoute
+  CampaignsGameIdMediateRoute: typeof CampaignsGameIdMediateRoute
+  CampaignsGameIdPrepRoute: typeof CampaignsGameIdPrepRoute
+  CampaignsInviteTokenRoute: typeof CampaignsInviteTokenRoute
   NpcsIdDesignRoute: typeof NpcsIdDesignRoute
   OgKindIdRoute: typeof OgKindIdRoute
   PKindAppIdRoute: typeof PKindAppIdRoute
@@ -512,6 +512,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminMetricsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/campaigns/': {
+      id: '/campaigns/'
+      path: '/campaigns'
+      fullPath: '/campaigns/'
+      preLoaderRoute: typeof CampaignsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/campaigns/$gameId': {
+      id: '/campaigns/$gameId'
+      path: '/campaigns/$gameId'
+      fullPath: '/campaigns/$gameId'
+      preLoaderRoute: typeof CampaignsGameIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/crawlers/$id': {
       id: '/crawlers/$id'
       path: '/crawlers/$id'
@@ -538,20 +552,6 @@ declare module '@tanstack/react-router' {
       path: '/encounters/add'
       fullPath: '/encounters/add'
       preLoaderRoute: typeof EncountersAddRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/games/': {
-      id: '/games/'
-      path: '/games'
-      fullPath: '/games/'
-      preLoaderRoute: typeof GamesIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/games/$gameId': {
-      id: '/games/$gameId'
-      path: '/games/$gameId'
-      fullPath: '/games/$gameId'
-      preLoaderRoute: typeof GamesGameIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mechs/$id': {
@@ -624,25 +624,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StarterIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/games/$gameId_/mediate': {
-      id: '/games/$gameId_/mediate'
-      path: '/games/$gameId/mediate'
-      fullPath: '/games/$gameId/mediate'
-      preLoaderRoute: typeof GamesGameIdMediateRouteImport
+    '/campaigns/$gameId_/mediate': {
+      id: '/campaigns/$gameId_/mediate'
+      path: '/campaigns/$gameId/mediate'
+      fullPath: '/campaigns/$gameId/mediate'
+      preLoaderRoute: typeof CampaignsGameIdMediateRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/games/$gameId_/prep': {
-      id: '/games/$gameId_/prep'
-      path: '/games/$gameId/prep'
-      fullPath: '/games/$gameId/prep'
-      preLoaderRoute: typeof GamesGameIdPrepRouteImport
+    '/campaigns/$gameId_/prep': {
+      id: '/campaigns/$gameId_/prep'
+      path: '/campaigns/$gameId/prep'
+      fullPath: '/campaigns/$gameId/prep'
+      preLoaderRoute: typeof CampaignsGameIdPrepRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/games/invite/$token': {
-      id: '/games/invite/$token'
-      path: '/games/invite/$token'
-      fullPath: '/games/invite/$token'
-      preLoaderRoute: typeof GamesInviteTokenRouteImport
+    '/campaigns/invite/$token': {
+      id: '/campaigns/invite/$token'
+      path: '/campaigns/invite/$token'
+      fullPath: '/campaigns/invite/$token'
+      preLoaderRoute: typeof CampaignsInviteTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/npcs/$id_/design': {
@@ -705,11 +705,11 @@ const rootRouteChildren: RootRouteChildren = {
   SignOutRoute: SignOutRoute,
   AdminHomebrewRoute: AdminHomebrewRoute,
   AdminMetricsRoute: AdminMetricsRoute,
+  CampaignsGameIdRoute: CampaignsGameIdRoute,
   CrawlersIdRoute: CrawlersIdRoute,
   CrawlersNewRoute: CrawlersNewRoute,
   EncountersIdRoute: EncountersIdRoute,
   EncountersAddRoute: EncountersAddRoute,
-  GamesGameIdRoute: GamesGameIdRoute,
   MechsIdRoute: MechsIdRoute,
   MechsNewRoute: MechsNewRoute,
   NpcsIdRoute: NpcsIdRoute,
@@ -718,12 +718,12 @@ const rootRouteChildren: RootRouteChildren = {
   PilotsIdRoute: PilotsIdRoute,
   PilotsNewRoute: PilotsNewRoute,
   SIdRoute: SIdRoute,
-  GamesIndexRoute: GamesIndexRoute,
+  CampaignsIndexRoute: CampaignsIndexRoute,
   PatternsIndexRoute: PatternsIndexRoute,
   StarterIndexRoute: StarterIndexRoute,
-  GamesGameIdMediateRoute: GamesGameIdMediateRoute,
-  GamesGameIdPrepRoute: GamesGameIdPrepRoute,
-  GamesInviteTokenRoute: GamesInviteTokenRoute,
+  CampaignsGameIdMediateRoute: CampaignsGameIdMediateRoute,
+  CampaignsGameIdPrepRoute: CampaignsGameIdPrepRoute,
+  CampaignsInviteTokenRoute: CampaignsInviteTokenRoute,
   NpcsIdDesignRoute: NpcsIdDesignRoute,
   OgKindIdRoute: OgKindIdRoute,
   PKindAppIdRoute: PKindAppIdRoute,

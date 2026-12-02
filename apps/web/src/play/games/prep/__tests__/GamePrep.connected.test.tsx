@@ -1,5 +1,5 @@
 /**
- * A Game's Prep (`/games/<gameId>/prep`, ADR-067 §3-4): who may open it, the
+ * A Game's Prep (`/campaigns/<gameId>/prep`, ADR-067 §3-4): who may open it, the
  * Game's encounters in their planned order with the moves that reorder them,
  * taking one in from the Mediator's Kit and out again, the NPCs designed for
  * the Game, and the plan (notes and dated sessions) saved to the Game's room.
@@ -144,7 +144,7 @@ describe('who may open a Game’s Prep', () => {
     await renderPrep()
     expect(screen.getByRole('heading', { level: 1, name: 'Prep' })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Back to Game' }).getAttribute('href')).toBe(
-      '/games/g1'
+      '/campaigns/g1'
     )
     expect(screen.queryByRole('link', { name: 'Mediate' })).toBeNull()
     expect(screen.queryByText('Game notes')).toBeNull()
@@ -155,21 +155,23 @@ describe('who may open a Game’s Prep', () => {
     await renderPrep()
     expect(screen.getByText(/A Game’s Prep is its Mediator’s/)).toBeTruthy()
     const back = screen.getAllByRole('link', { name: 'Back to Game' })
-    expect(back.every((a) => a.getAttribute('href') === '/games/g1')).toBe(true)
+    expect(back.every((a) => a.getAttribute('href') === '/campaigns/g1')).toBe(true)
     expect(screen.queryByText('Game notes')).toBeNull()
   })
 
   test('a Game that is gone sends its reader back to Games', async () => {
     setQueryAnswers({ 'games.get': null })
     await renderPrep()
-    expect(screen.getByRole('link', { name: 'Back to Games' }).getAttribute('href')).toBe('/games')
+    expect(screen.getByRole('link', { name: 'Back to Games' }).getAttribute('href')).toBe(
+      '/campaigns'
+    )
   })
 
   test('its Mediator gets the page, named for the Game, with the door to Mediate', async () => {
     await renderPrep()
     expect(screen.getByRole('heading', { level: 1, name: 'Rust Road · Prep' })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Mediate' }).getAttribute('href')).toBe(
-      '/games/g1/mediate'
+      '/campaigns/g1/mediate'
     )
     expect(screen.getByRole('complementary', { name: 'The plan' })).toBeTruthy()
   })

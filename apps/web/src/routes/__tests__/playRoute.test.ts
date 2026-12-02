@@ -7,14 +7,14 @@
  * them.
  *
  * `router.load()` runs every `beforeLoad` without rendering, so it proves no
- * route redirects away, that `/games/<id>/mediate` is the Mediator's screen
+ * route redirects away, that `/campaigns/<id>/mediate` is the Mediator's screen
  * and not nested in the Game's page, that a pilot's Play is its own page's
- * mode, and that the Games are at their own root on the site, `/games/…`.
+ * mode, and that the Games are at their own root on the site, `/campaigns/…`.
  */
 
 import { describe, expect, test } from 'bun:test'
-import { Route as PlayGame } from '../games/$gameId_/mediate'
-import { Route as PlayLanding } from '../games/index'
+import { Route as PlayGame } from '../campaigns/$gameId_/mediate'
+import { Route as PlayLanding } from '../campaigns/index'
 import { Route as PlayPilot } from '../pilots/$id_/play'
 import { land } from './landOn'
 
@@ -32,26 +32,26 @@ describe('the Games and Play routes', () => {
   })
 
   test('the landing, a pilot’s screen and a Game’s each stay put', async () => {
-    expect(await land('/games/')).toEqual({ pathname: '/games/', leaf: '/games/' })
+    expect(await land('/campaigns/')).toEqual({ pathname: '/campaigns/', leaf: '/campaigns/' })
     expect(await land('/pilots/p1/play')).toEqual({
       pathname: '/pilots/p1/play',
       leaf: '/pilots/$id_/play',
     })
-    expect(await land('/games/g1/mediate')).toEqual({
-      pathname: '/games/g1/mediate',
-      leaf: '/games/$gameId_/mediate',
+    expect(await land('/campaigns/g1/mediate')).toEqual({
+      pathname: '/campaigns/g1/mediate',
+      leaf: '/campaigns/$gameId_/mediate',
     })
-    expect(await land('/games/g1')).toEqual({
-      pathname: '/games/g1',
-      leaf: '/games/$gameId',
+    expect(await land('/campaigns/g1')).toEqual({
+      pathname: '/campaigns/g1',
+      leaf: '/campaigns/$gameId',
     })
   })
 
   test('on the site, the Games are at their own root and Build under the base', async () => {
-    expect(await land('/games/g1', true)).toEqual({
-      pathname: '/games/g1',
-      address: '/games/g1',
-      leaf: '/games/$gameId',
+    expect(await land('/campaigns/g1', true)).toEqual({
+      pathname: '/campaigns/g1',
+      address: '/campaigns/g1',
+      leaf: '/campaigns/$gameId',
     })
     expect(await land('/build/pilots/p1/play', true)).toEqual({
       pathname: '/pilots/p1/play',

@@ -93,7 +93,7 @@ describe('home: the front door, its slideshow alone', () => {
   it('serves a signed-in reader the doors to their Training Bay and Games, out of the page until then (MD-28)', () => {
     const yours = show.slice(show.indexOf('su-front__show-yours'))
     expect(yours).toMatch(/href="\/build\/"[^>]*>(?:<[^>]+>)*Training Bay</)
-    expect(yours).toMatch(/href="\/games\/"[^>]*>(?:<[^>]+>)*Games</)
+    expect(yours).toMatch(/href="\/campaigns\/"[^>]*>(?:<[^>]+>)*Games</)
   })
 
   it('words each action slide by its line alone, no heading over it', () => {
@@ -106,7 +106,7 @@ describe('home: the front door, its slideshow alone', () => {
     // Counted in the slides alone: the strip and the search under them have their own.
     const slides = show.slice(0, show.indexOf('class="su-front__show-head"'))
     expect(slides.match(/su-btn--primary/g)).toHaveLength(6)
-    for (const href of ['/reference/', '/build/', '/games/']) {
+    for (const href of ['/reference/', '/build/', '/campaigns/']) {
       expect(show).toContain(`href="${href}"`)
     }
     expect(show).toContain('href="https://discord.com/oauth2/authorize?client_id=')

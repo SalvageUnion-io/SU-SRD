@@ -25,7 +25,7 @@ import { useSignOut } from './useSignOut'
  * The settings screen (ADR-030 §6), at `/settings`: profile, export, delete.
  *
  * `/account` redirects here (`routes/account.tsx`), so old links and the
- * Discord bot's still land. Your Games are their own tab, `/games/`, each
+ * Discord bot's still land. Your Games are their own tab, `/campaigns/`, each
  * opening a Game's page (ADR-066).
  *
  * It wears the Training Bay's clothes (`build/shelves/Shelves.tsx`): the ink

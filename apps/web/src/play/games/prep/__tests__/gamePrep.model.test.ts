@@ -50,7 +50,7 @@ describe("a Game's encounters (MD-14)", () => {
   })
 
   test('its Prep has its own address', () => {
-    expect(gamePrepPath('g1')).toBe('/games/g1/prep')
+    expect(gamePrepPath('g1')).toBe('/campaigns/g1/prep')
   })
 })
 

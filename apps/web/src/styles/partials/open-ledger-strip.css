@@ -489,6 +489,20 @@
   padding-bottom: var(--space-4);
 }
 
+/* A picture for a note (a pilot's Inventory slots) has no baseline: it and
+   the title's cut-out stand on the strip's foot, the picture clear of it. */
+.su-open:not(.su-open--sub)
+  thead
+  .su-open__title:has(> .su-rule-head__note > [role='img'])
+  > .su-rule-head__label {
+  align-self: flex-end;
+}
+
+.su-open:not(.su-open--sub) thead .su-open__title > .su-rule-head__note:has(> [role='img']) {
+  align-self: flex-end;
+  padding-bottom: var(--space-4);
+}
+
 /* A tree's strip keeps to one line: a note that does not fit beside the
    title is dropped whole, never wrapped under it. */
 .su-open.su-open--sub thead .su-open__title {

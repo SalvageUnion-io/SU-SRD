@@ -65,16 +65,16 @@ function list(situation: Situation, hasMech = true): ListEntry[] {
 const keys = (entries: readonly ListEntry[]) => entries.map((e) => e.key)
 
 describe('the order', () => {
-  test('by action type, Turn to Downtime, the mech’s before the pilot’s within a type', () => {
+  test('as carried, never by action type: the mech’s, then the pilot’s, each in its own order', () => {
     const units = list('boarded').filter((e) => e.kind === 'action')
     expect(keys(units)).toEqual([
       'cannon',
-      'pistol',
       'ability',
-      'kit',
-      'brace',
-      'dash',
       'repair',
+      'brace',
+      'pistol',
+      'kit',
+      'dash',
       'hack',
     ])
   })
@@ -116,10 +116,10 @@ describe('on hand, by Situation', () => {
     const { onHand } = splitOnHand(list('boarded'))
     expect(keys(onHand)).toEqual([
       'cannon',
-      'pistol',
       'ability',
-      'kit',
       'brace',
+      'pistol',
+      'kit',
       'dash',
       'reactor',
       'mount',

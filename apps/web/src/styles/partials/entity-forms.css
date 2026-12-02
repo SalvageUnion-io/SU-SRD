@@ -1489,6 +1489,17 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
   text-decoration: underline;
 }
 
+/* A Page's title in the app is its link to the Reference (`EntityDetailPage`):
+   it reads as the title, and underlines under the pointer. */
+.su-page-title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.su-page-title-link:hover {
+  text-decoration: underline;
+}
+
 /* A contentful card's head is its link (EDL E6): the name's link stretches over
    the whole band, so the body below stays read and its own links free, and
    the head's chips that act or Peek are raised above it, never nested in it. */

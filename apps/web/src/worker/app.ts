@@ -120,7 +120,7 @@ function defaultCache(): ImageCache | undefined {
 }
 
 /**
- * A request for the app (`/build`, `/games` and below, and the retired `/play`); `null` for a missing file, which
+ * A request for the app (`/build`, `/campaigns` and below, and the retired `/play`); `null` for a missing file, which
  * the site answers as any other miss.
  */
 export async function serveApp(

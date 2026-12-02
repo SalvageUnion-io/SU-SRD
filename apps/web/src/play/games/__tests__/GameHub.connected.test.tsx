@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } fr
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 
 /**
- * `GameHub` — a Game's own page in Play, `/games/$gameId` (ADR-052 §5):
+ * `GameHub` — a Game's own page in Play, `/campaigns/$gameId` (ADR-052 §5):
  * the band, the roster, then two columns of sections. What this
  * file defends:
  *
@@ -267,7 +267,7 @@ describe('the sections under the roster', () => {
       fireEvent.click(within(dialog).getByRole('button', { name: 'Leave' }))
     })
     expect(mutations).toEqual([{ name: 'games.removeMember', args: { gameId: 'g1' } }])
-    expect(navigations).toEqual([{ to: '/games' }])
+    expect(navigations).toEqual([{ to: '/campaigns' }])
   })
 
   // r7 C2 (LG7-02, LG7-20): Members name a Pilot as Crew does, and Remove names both.
@@ -410,7 +410,7 @@ describe('the sections under the roster', () => {
       'session.state': { live: false, startedAt: null },
     })
     const mediate = screen.getByRole('link', { name: 'Mediate' })
-    expect(mediate.getAttribute('href')).toBe('/games/g1/mediate')
+    expect(mediate.getAttribute('href')).toBe('/campaigns/g1/mediate')
     expect(
       screen.getByText('Running an encounter or telling the table starts the session')
     ).toBeTruthy()
@@ -552,7 +552,7 @@ describe('the sections under the roster', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Delete Game' }))
     })
     expect(mutations).toEqual([{ name: 'games.destroy', args: { gameId: 'g1' } }])
-    expect(navigations).toEqual([{ to: '/games' }])
+    expect(navigations).toEqual([{ to: '/campaigns' }])
   })
 
   // LG4-03: the dialog said "their Pilots and Mechs go back", the Game's own with them.
@@ -826,10 +826,12 @@ describe('the Mediator on the Game page', () => {
     await renderHub({ 'games.get': { ...GAME, mediator: true, tableRunner: true } })
     expect(heading('Prep')).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Open this Game’s Prep' }).getAttribute('href')).toBe(
-      '/games/g1/prep'
+      '/campaigns/g1/prep'
     )
     // The band carries the same door, beside Mediate.
-    expect(screen.getByRole('link', { name: 'Prep' }).getAttribute('href')).toBe('/games/g1/prep')
+    expect(screen.getByRole('link', { name: 'Prep' }).getAttribute('href')).toBe(
+      '/campaigns/g1/prep'
+    )
   })
 
   test('the Mediator gets the band’s door to Play and the proposals they sent', async () => {
@@ -855,7 +857,7 @@ describe('the Mediator on the Game page', () => {
     // The Mediate door alone says who mediates: no stamp beside it.
     expect(screen.queryByText('You mediate')).toBeNull()
     expect(screen.getByRole('link', { name: 'Mediate' }).getAttribute('href')).toBe(
-      '/games/g1/mediate'
+      '/campaigns/g1/mediate'
     )
     expect(heading('Proposals you sent')).toBeTruthy()
     expect(screen.getByText('Judge · HP → 4 · “Ejection burn”')).toBeTruthy()
@@ -910,7 +912,9 @@ describe('a game the viewer is not in', () => {
     expect(screen.getByText(/not in this Game/i)).toBeTruthy()
     expect(screen.getByText(/invite link/i)).toBeTruthy()
     expect(heading('Crew & seats')).toBeNull()
-    expect(screen.getByRole('link', { name: 'Back to Games' }).getAttribute('href')).toBe('/games/')
+    expect(screen.getByRole('link', { name: 'Back to Games' }).getAttribute('href')).toBe(
+      '/campaigns/'
+    )
   })
 
   test('still loading is not the same as not a member', async () => {
@@ -1027,7 +1031,7 @@ describe('Play from the Game page', () => {
     })
     expect(launcher()).toBeNull()
     const links = screen.getAllByRole('link', { name: 'Mediate' })
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/games/g1/mediate'])
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/campaigns/g1/mediate'])
   })
 
   test('a Game with no Mediator plays too', async () => {

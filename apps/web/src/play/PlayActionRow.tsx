@@ -69,8 +69,6 @@ type PlayActionRowProps = {
   unavailable?: boolean
   /** The pilot's crawler Tech Level: an item's action scales with it (Custom Sniper Rifle damage). */
   techLevel?: number | undefined
-  /** The row sits under its action type's heading, so its head leaves the type out (C10). */
-  grouped?: boolean
   /** The Uses it has left and counts from, where it counts them (r4 A2). */
   uses?: { left: number; max: number } | null
   /** It needs power its Mech has not (Shut down, r7 B2): its Use says so, off. */
@@ -139,7 +137,6 @@ export function PlayActionRow({
   locked,
   unavailable = false,
   techLevel,
-  grouped = false,
   uses = null,
   unpowered = null,
   moment,
@@ -150,11 +147,10 @@ export function PlayActionRow({
     () =>
       actionRow(entry.action, {
         techLevel,
-        grouped,
         uses:
           usesLeft === undefined || usesMax === undefined ? null : { left: usesLeft, max: usesMax },
       }),
-    [entry.action, techLevel, grouped, usesLeft, usesMax]
+    [entry.action, techLevel, usesLeft, usesMax]
   )
   // A name two of the list's actions share says whose this one is (r7 B5).
   const titled = entry.name === entry.action.name ? model : { ...model, title: entry.name }

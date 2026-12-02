@@ -7,7 +7,7 @@ import { RoomDeclined } from '../../../replica/roomSocket'
  *
  * What these pin: there is no game UI for somebody who is not signed in; a game
  * started by name or from a template opens on its page in Play
- * (`/games/$gameId`) and the dialog gets out of the way; a refusal is shown in the words the server chose; and there
+ * (`/campaigns/$gameId`) and the dialog gets out of the way; a refusal is shown in the words the server chose; and there
  * is no code to type — a Game is joined from an invite link.
  *
  * Queries are answered **by name** — see `serverMock.ts`.
@@ -172,7 +172,7 @@ describe('starting a game', () => {
     expect(mutations).toEqual([
       { name: 'games.create', args: { name: 'Union Crawler #430', mediator: true } },
     ])
-    expect(assigned).toEqual(['/games/g-new'])
+    expect(assigned).toEqual(['/campaigns/g-new'])
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
@@ -193,7 +193,7 @@ describe('starting a game', () => {
     expect(mutations).toEqual([
       { name: 'games.create', args: { name: 'Rust Coast', mediator: true } },
     ])
-    expect(assigned).toEqual(['/games/g-new'])
+    expect(assigned).toEqual(['/campaigns/g-new'])
   })
 
   test('from a template, the new game is shown too', async () => {
@@ -209,7 +209,7 @@ describe('starting a game', () => {
         args: { templateId: 'starter-set', name: 'Reclamation of the Wastes', mediator: false },
       },
     ])
-    expect(assigned).toEqual(['/games/g-template'])
+    expect(assigned).toEqual(['/campaigns/g-template'])
   })
 
   // r6 C9 (MD6-13), r8 C1 (LG8-16): one Game name field names either way to start.

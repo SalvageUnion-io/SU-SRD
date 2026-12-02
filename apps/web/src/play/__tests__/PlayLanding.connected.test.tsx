@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, spyOn, test } from 'b
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 
 /**
- * The Games hub (`/games/`, ADR-066): + New Game and Join with a link on its
+ * The Games hub (`/campaigns/`, ADR-066): + New Game and Join with a link on its
  * band; Your Games, each a contentful Compact opening the Game's page with
  * your role, how many are here, the Downtime state and its channel as chips,
  * its crew as Minis (each pilot and its mech one Mini), and its doors (Mediate
@@ -155,7 +155,7 @@ describe('the Play landing', () => {
     const tenacity = card('Tenacity')
     // The whole Compact opens the Game's page in Play.
     expect(tenacity.getByRole('link', { name: 'Tenacity' }).getAttribute('href')).toBe(
-      '/games/land-g1'
+      '/campaigns/land-g1'
     )
     // The seat's door has the door's one name (glossary §9, r3 H3).
     const play = tenacity.getByRole('link', { name: 'Open table as CASTLE in Tenacity' })
@@ -171,7 +171,7 @@ describe('the Play landing', () => {
     const wastes = card('Wastes')
     expect(wastes.getByText('Mediator')).toBeTruthy()
     const mediate = wastes.getByRole('link', { name: 'Mediate Wastes' })
-    expect(mediate.getAttribute('href')).toBe('/games/land-g2/mediate')
+    expect(mediate.getAttribute('href')).toBe('/campaigns/land-g2/mediate')
     expect(mediate.textContent).toBe('Mediate')
     // A Mediator who also plays reaches their pilot too.
     expect(
@@ -219,7 +219,7 @@ describe('the Play landing', () => {
       expect(panel.getByText(/opened from the message it came in/)).toBeTruthy()
       expect(panel.getByText(/needs a sign-in/)).toBeTruthy()
       fireEvent.click(panel.getByRole('button', { name: 'Sign in with Discord' }))
-      expect(serverMocks.signIns).toEqual([['/games/#join']])
+      expect(serverMocks.signIns).toEqual([['/campaigns/#join']])
     } finally {
       nav.remove()
     }
@@ -261,7 +261,7 @@ describe('the Play landing', () => {
     await renderAs('live')
     expect(screen.queryByRole('dialog', { name: 'Join a Game' })).toBeNull()
     const nav = document.createElement('a')
-    nav.href = '/games/#join'
+    nav.href = '/campaigns/#join'
     nav.addEventListener('click', (event) => event.preventDefault())
     document.body.append(nav)
     try {
@@ -361,7 +361,7 @@ describe('the Play landing', () => {
     expect(elsewhere.queryByText('Scene')).toBeNull()
     // Its page is one tap away, and the only link on the Compact.
     expect(elsewhere.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
-      '/games/land-g9',
+      '/campaigns/land-g9',
     ])
   })
 
@@ -452,7 +452,7 @@ describe('the Play landing', () => {
       await act(async () => {
         fireEvent.click(join)
       })
-      expect(assigned).toEqual(['/games/invite/AB12CD34EF56'])
+      expect(assigned).toEqual(['/campaigns/invite/AB12CD34EF56'])
     } finally {
       assign.mockRestore()
     }

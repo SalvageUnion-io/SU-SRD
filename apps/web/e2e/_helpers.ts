@@ -302,7 +302,7 @@ export async function fillIdentity(page: Page, label: string, value: string): Pr
 
 /** A Game's own page: where a build started from it returns to. */
 function isGamePage(pathname: string): boolean {
-  return /^\/games\/[^/]+\/?$/.test(pathname)
+  return /^\/campaigns\/[^/]+\/?$/.test(pathname)
 }
 
 /** Where a finished build lands: the new unit's sheet, or the Game's page it started from. */
@@ -313,7 +313,7 @@ function isLandingPage(pathname: string): boolean {
 /**
  * Drive a `/new` wizard to completion and return once the redirect lands: the
  * new unit's sheet (then back to the Training Bay, where callers go on), or
- * `/games/<id>` for a wizard started from a Game's page (`?game=`), so a pilot
+ * `/campaigns/<id>` for a wizard started from a Game's page (`?game=`), so a pilot
  * built in a Game finishes too.
  *
  * Deliberately step-AGNOSTIC. These wizards have been restructured repeatedly —

@@ -63,8 +63,8 @@ const NO_CHIPS = { durations: [], facts: [], tags: [] }
 const patternName = (stamp: PatternStamp) =>
   stamp.changed ? buildSheetCopy('patternDiffers', { name: stamp.name }) : stamp.name
 
-/** No "View in the Reference" in a sheet's body (the surface's `externalLink`, E13). */
-const NO_REFERENCE_LINK: Partial<EntitySurfaceValue> = { externalLink: null }
+/** No links out to the Reference in a sheet's body (the surface's `referenceLinks`, E13). */
+const NO_REFERENCE_LINK: Partial<EntitySurfaceValue> = { referenceLinks: false }
 
 /** The sheets that share this shell (hard rule R11): a unit's, a built NPC's and an encounter's. */
 type SheetVariant = SheetKind | 'npc' | 'encounter'
@@ -536,15 +536,8 @@ export function LiveSheet({
           padding. */}
       <div style={BODY_FRAME}>
         <div className="su-sheet-live-body">
-          {/* No "View in the Reference" on a sheet. The app-wide builder is provided at
-              the root (GameDataReady), and every full entity card renders it in
-              its foot band — which on a sheet is EVERY installed system, module
-              and piece of equipment. A sheet is a play surface you read down,
-              not an index you navigate out of, so the link was a per-card exit
-              hatch repeated dozens of times. A surface with no
-              `externalLink` for the sheet BODY turns it off for the whole
-              subtree (including card detail modals, which are descendants) while the
-              roster, Play and wizards keep it. */}
+          {/* A sheet is a play surface you read down, not an index you
+              navigate out of: its cards' feet link no books (`referenceLinks`). */}
           <EntitySurfaceProvider value={NO_REFERENCE_LINK}>
             {out && (
               // A state the sheet is in, not an error: a polite status (chrome K8).

@@ -377,7 +377,7 @@ describe('the Game an encounter is prepared for', () => {
     expect(current()?.gameId).toBe('g2')
     // Its way back is now that Game's Prep.
     expect(screen.getByRole('link', { name: /Game Prep/ }).getAttribute('href')).toBe(
-      '/games/g2/prep'
+      '/campaigns/g2/prep'
     )
     await act(async () => {
       fireEvent.change(screen.getByLabelText('For'), { target: { value: '' } })
@@ -385,7 +385,7 @@ describe('the Game an encounter is prepared for', () => {
     await settle(() => current()?.gameId === undefined)
     expect(current()?.gameId).toBeUndefined()
     expect(screen.getByRole('link', { name: /Mediator’s Kit/ }).getAttribute('href')).toBe(
-      '/games/#mediators-kit'
+      '/campaigns/#mediators-kit'
     )
   })
 

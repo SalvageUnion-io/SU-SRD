@@ -29,7 +29,7 @@ test('move a unit into a Game and back: it never leaves the Training Bay', async
   // Its Game is its line's Game column, a link to the Game's page in Play.
   const chip = pilots.getByRole('link', { name: 'Dustbowl Run', exact: true })
   await expect(chip).toBeAttached({ timeout: 15_000 })
-  await expect(chip).toHaveAttribute('href', new RegExp(`/games/${gameId}$`))
+  await expect(chip).toHaveAttribute('href', new RegExp(`/campaigns/${gameId}$`))
 
   // Still in the Training Bay, its Game its tag: there is no Showing filter (C13).
   await expect(pilots.getByText('Shelf Runner')).toBeVisible()

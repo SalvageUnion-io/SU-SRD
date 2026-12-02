@@ -1,5 +1,5 @@
 /**
- * GamePrep — a Game's Prep, `/games/<gameId>/prep` (ADR-067 §3-4): the one
+ * GamePrep — a Game's Prep, `/campaigns/<gameId>/prep` (ADR-067 §3-4): the one
  * home for what its Mediator prepares for this Game. Its encounters in the
  * order they are planned, the NPCs designed for it, the Game's notes and its
  * sessions. Opened from the Game's band and its page's Prep section.
@@ -89,7 +89,7 @@ export function GamePrep({ gameId }: { gameId: string }) {
         <Callout role="note">
           <Text>{playGamesCopy('prepIsTheMediators')}</Text>
           <div>
-            <Button href={game === null ? '/games' : gamePath(gameId)} back size="compact">
+            <Button href={game === null ? '/campaigns' : gamePath(gameId)} back size="compact">
               {game === null ? playGamesCopy('play') : playGamesCopy('game')}
             </Button>
           </div>

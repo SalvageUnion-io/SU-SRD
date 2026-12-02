@@ -4,10 +4,10 @@
  * Dashboard and the Mediator Dashboard (`/dashboard/$pilotId` → the pilot's
  * Play screen, an old mech-keyed id included: `PlayGate` resolves it to the
  * pilot; `/mediator/$gameId` → the Game's Play screen), and Build's Game page,
- * `/games/$gameId`, became the Game's page in Play (ADR-052 §5). Then Play
+ * `/campaigns/$gameId`, became the Game's page in Play (ADR-052 §5). Then Play
  * moved out from under the base to `/play/…`, and the sheets and Patterns
  * took the plural grammar (ADR-062); then Play's root became the Games'
- * (`/games/…`) and each pilot's Cockpit the Play mode of its page (ADR-066). Each lands in one hop on a live route of
+ * (`/campaigns/…`) and each pilot's Cockpit the Play mode of its page (ADR-066). Each lands in one hop on a live route of
  * the real generated tree.
  *
  * The site's search page, `/search/`, is a page again (r5 E3): every result
@@ -38,26 +38,26 @@ describe('the retired app addresses', () => {
   for (const [from, to, leaf] of [
     // intheunionnow.com's, through its zone rule's `/build` + path.
     ['/build/dashboard/p1', '/build/pilots/p1/play', '/pilots/$id_/play'],
-    ['/build/mediator/g1', '/games/g1/mediate', '/games/$gameId_/mediate'],
-    ['/build/games/g1', '/games/g1', '/games/$gameId'],
-    ['/build/games/g1/', '/games/g1', '/games/$gameId'],
-    ['/build/games', '/games/', '/games/'],
-    ['/build/join/AB12CD34', '/games/invite/AB12CD34', '/games/invite/$token'],
+    ['/build/mediator/g1', '/campaigns/g1/mediate', '/campaigns/$gameId_/mediate'],
+    ['/build/games/g1', '/campaigns/g1', '/campaigns/$gameId'],
+    ['/build/games/g1/', '/campaigns/g1', '/campaigns/$gameId'],
+    ['/build/games', '/campaigns/', '/campaigns/'],
+    ['/build/join/AB12CD34', '/campaigns/invite/AB12CD34', '/campaigns/invite/$token'],
     ['/build/games/g1/view/mech/m1', '/build/mechs/m1', '/mechs/$id'],
     // Play under the base, and the sheets' and Patterns' old grammar.
-    ['/build/play/', '/games/', '/games/'],
-    ['/build/play', '/games/', '/games/'],
-    ['/build/play/games/g1', '/games/g1', '/games/$gameId'],
-    ['/build/play/game/g1', '/games/g1/mediate', '/games/$gameId_/mediate'],
+    ['/build/play/', '/campaigns/', '/campaigns/'],
+    ['/build/play', '/campaigns/', '/campaigns/'],
+    ['/build/play/games/g1', '/campaigns/g1', '/campaigns/$gameId'],
+    ['/build/play/game/g1', '/campaigns/g1/mediate', '/campaigns/$gameId_/mediate'],
     ['/build/play/p1', '/build/pilots/p1/play', '/pilots/$id_/play'],
     // Play's own root, retired for the Games and each pilot's Play (ADR-066).
-    ['/play/', '/games/', '/games/'],
-    ['/play', '/games/', '/games/'],
-    ['/play/games/g1', '/games/g1', '/games/$gameId'],
-    ['/play/games/g1/mediate', '/games/g1/mediate', '/games/$gameId_/mediate'],
-    ['/play/invite/AB12CD34', '/games/invite/AB12CD34', '/games/invite/$token'],
+    ['/play/', '/campaigns/', '/campaigns/'],
+    ['/play', '/campaigns/', '/campaigns/'],
+    ['/play/games/g1', '/campaigns/g1', '/campaigns/$gameId'],
+    ['/play/games/g1/mediate', '/campaigns/g1/mediate', '/campaigns/$gameId_/mediate'],
+    ['/play/invite/AB12CD34', '/campaigns/invite/AB12CD34', '/campaigns/invite/$token'],
     ['/play/pilots/p1', '/build/pilots/p1/play', '/pilots/$id_/play'],
-    ['/build/invite/AB12CD34', '/games/invite/AB12CD34', '/games/invite/$token'],
+    ['/build/invite/AB12CD34', '/campaigns/invite/AB12CD34', '/campaigns/invite/$token'],
     ['/build/sheet/pilot/p1', '/build/pilots/p1', '/pilots/$id'],
     ['/build/sheet/npc/n1/', '/build/npcs/n1', '/npcs/$id'],
     ['/build/mechs/patterns', '/build/patterns/', '/patterns/'],
@@ -76,7 +76,12 @@ describe('the retired app addresses', () => {
   }
 
   test('the Games’ own addresses and a pilot’s Play are current, never retired', async () => {
-    for (const path of ['/games/', '/games/g1', '/build/pilots/p1/play', '/games/invite/AB12']) {
+    for (const path of [
+      '/campaigns/',
+      '/campaigns/g1',
+      '/build/pilots/p1/play',
+      '/campaigns/invite/AB12',
+    ]) {
       const { status } = await redirectOf(path)
       expect(status).not.toBe(301)
     }

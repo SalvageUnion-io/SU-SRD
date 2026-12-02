@@ -7,8 +7,8 @@ import { EntitySurfaceContext } from './entitySurfaceContext'
 /**
  * Supply (part of) the SURFACE to every entity form below (`EntitySurfaceValue`,
  * EDL E13): how a ref resolves, the Page opener, texture, the page- and name-reference
- * indexes, whether the app applies the rules (`appliesRules`) and the external
- * cross-link (`externalLink`, `null` for none). A nested provider overrides
+ * indexes, whether the app applies the rules (`appliesRules`) and whether its Pages
+ * link out to the Reference (`referenceLinks`). A nested provider overrides
  * only what it sets. Setting `texture` also reaches `ReferenceEntityCard`'s own
  * read of it (`CardTextureContext`, until the card reads the surface), so a
  * surface turns the speckle off once.
@@ -21,7 +21,7 @@ export function EntitySurfaceProvider({
   children: ReactNode
 }) {
   const parent = useContext(EntitySurfaceContext)
-  const { hrefFor, openPage, linkAs, texture, pageRefs, nameRefs, appliesRules, externalLink } =
+  const { hrefFor, openPage, linkAs, texture, pageRefs, nameRefs, appliesRules, referenceLinks } =
     value
   const merged = useMemo(
     () => ({
@@ -33,9 +33,9 @@ export function EntitySurfaceProvider({
       ...(pageRefs ? { pageRefs } : {}),
       ...(nameRefs ? { nameRefs } : {}),
       ...(appliesRules !== undefined ? { appliesRules } : {}),
-      ...(externalLink !== undefined ? { externalLink } : {}),
+      ...(referenceLinks !== undefined ? { referenceLinks } : {}),
     }),
-    [parent, hrefFor, openPage, linkAs, texture, pageRefs, nameRefs, appliesRules, externalLink]
+    [parent, hrefFor, openPage, linkAs, texture, pageRefs, nameRefs, appliesRules, referenceLinks]
   )
   const provided = (
     <EntitySurfaceContext.Provider value={merged}>{children}</EntitySurfaceContext.Provider>

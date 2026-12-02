@@ -4,7 +4,7 @@
  *
  * Play is the third mode beside Reference and Build: one screen per pilot,
  * in a Game or solo (`/pilots/$id/play`), one per Game for its Mediator
- * (`/games/$gameId/mediate`), and the landing that leads to both (`/games/`).
+ * (`/campaigns/$gameId/mediate`), and the landing that leads to both (`/campaigns/`).
  */
 
 import { containerOf } from 'game-domain/container'

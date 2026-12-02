@@ -40,8 +40,8 @@ describe('a link resolves', () => {
       '/build/starter',
       '/build/starter/pilot/starter-pilot-bonesaw',
       '/build/mechs/new',
-      '/games/',
-      '/games/abc/mediate',
+      '/campaigns/',
+      '/campaigns/abc/mediate',
     ]) {
       expect(resolves(path, site)).toBe(true)
     }

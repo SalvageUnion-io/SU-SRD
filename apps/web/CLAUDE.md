@@ -2,7 +2,7 @@
 
 One app ([ADR-050](../../docs/architecture/one-app.md)): the SRD's pre-rendered pages
 (built by Astro in `astro/`; its contract is [`astro/DESIGN.md`](astro/DESIGN.md),
-**read it first**) and the app at `/build`, `/games`. One Worker
+**read it first**) and the app at `/build`, `/campaigns`. One Worker
 (`src/worker/index.ts`) runs for misses and the app. Areas in
 `src/`: `reference/`, `build/` (Training Bay), `play/` (Games, Play).
 

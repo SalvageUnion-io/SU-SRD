@@ -108,7 +108,7 @@ export function PlayMediatorBarActions({
               onSelect: () => {
                 if (router) {
                   void router.navigate({
-                    to: '/games/$gameId',
+                    to: '/campaigns/$gameId',
                     params: { gameId: mediator.gameId },
                   })
                 } else window.location.assign(gameHref)
