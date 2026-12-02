@@ -107,8 +107,10 @@ function SignedInAccount() {
   return (
     <Stack gap={32}>
       <Section id="settings-name" title={buildAccountCopy('displayName')}>
-        {/* No `Field` wrapper: the stamp already reads "Display name". A blank
-            name falls back to the Discord one, which the placeholder says. */}
+        <Text variant="hint" style={NOTE}>
+          {buildAccountCopy('displayNameHint')}
+        </Text>
+        {/* No `Field` wrapper: the stamp already reads "Display name". */}
         <Cluster gap={8}>
           <Input
             aria-label={buildAccountCopy('displayName')}

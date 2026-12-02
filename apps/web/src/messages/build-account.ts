@@ -46,6 +46,7 @@ export const buildAccountCopy = messages({
   noAccountIsHeldFor: 'No account is held for this sign-in.',
   displayName: 'Display name',
   yourDiscordName: 'Your Discord name',
+  displayNameHint: 'What your crewmates see. Left empty, your Discord name is used.',
   saving: 'Saving…',
   save: 'Save',
   saved: 'Saved',
