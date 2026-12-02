@@ -378,7 +378,7 @@ describe('an encounter page', () => {
     await click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
     await settle(() => assigned.length > 0)
     expect(current()).toBeNull()
-    expect(assigned).toEqual(['/games/#mediators-kit'])
+    expect(assigned).toEqual(['/campaigns/#mediators-kit'])
   })
 })
 

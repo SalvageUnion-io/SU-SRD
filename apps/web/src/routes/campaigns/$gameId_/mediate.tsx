@@ -1,5 +1,5 @@
 /**
- * Play route, the Mediator's — /games/:gameId/mediate
+ * Play route, the Mediator's — /campaigns/:gameId/mediate
  *
  * The Mediator's Play screen for one Game, on the same frame as the
  * player's (`PlayMediatorCockpit`). Who may open it, in each storage mode, is
@@ -14,7 +14,7 @@ import { areaTitle } from '../../../lib/pageTitle'
 import { routesCopy } from '../../../messages/routes'
 import { PlayMediatorGate } from '../../../play/PlayMediatorGate'
 
-export const Route = createFileRoute('/games/$gameId_/mediate')({
+export const Route = createFileRoute('/campaigns/$gameId_/mediate')({
   head: () => ({ meta: [{ title: areaTitle(PRODUCT.play, routesCopy('mediate')) }] }),
   component: PlayMediatorPage,
 })

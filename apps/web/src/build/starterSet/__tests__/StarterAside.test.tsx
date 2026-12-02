@@ -9,7 +9,7 @@ describe('StarterAside', () => {
     expect(steps).toHaveLength(5)
     expect(screen.getByRole('link', { name: 'Sign in' })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Your Games' }).getAttribute('href')).toContain(
-      '/games/'
+      '/campaigns/'
     )
   })
 

@@ -91,7 +91,7 @@ reader.
   assigns them each `kept` unit still unassigned, writes a `returned` row and
   tells the table ("Cal is back, with Bonesaw"). Leaving of one's own accord
   writes none.
-- **Prep.** `/games/<gameId>/prep`, for the table runner: the Game's
+- **Prep.** `/campaigns/<gameId>/prep`, for the table runner: the Game's
   encounters in order, the NPCs moved to the Game, and the plan (§4). An
   encounter gains `gameId` and `order`. `gameId` is the owner's label on their
   own record, not a grant: the encounter stays its maker's alone, and the
@@ -157,7 +157,7 @@ read before the mark keeps it.
 
 ### 5. The Kit stands under Games
 
-The Mediator's Kit is a section of the Games hub (`/games/#mediators-kit`),
+The Mediator's Kit is a section of the Games hub (`/campaigns/#mediators-kit`),
 listing every encounter and NPC across Games. NPC and encounter sheets
 highlight Games in the Union bar and lead back to the Game's Prep, or to the
 Kit when they belong to none. Their addresses do not change.

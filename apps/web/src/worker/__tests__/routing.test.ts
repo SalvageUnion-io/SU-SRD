@@ -228,7 +228,7 @@ describe('the route table Astro injects (`WORKER_ROUTES`)', () => {
         '/auth/session',
         '/build',
         '/build/pilots',
-        '/games/',
+        '/campaigns/',
         '/__rooms/health',
         '/__shared/sheet',
         '/__photos',

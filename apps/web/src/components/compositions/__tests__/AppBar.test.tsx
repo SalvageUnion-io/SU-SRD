@@ -6,7 +6,7 @@ import { AppBar } from '../AppBar'
 /**
  * The Union bar (ruleset §3.11): one lockup (the mark, the site's front door),
  * the areas as three plain links named for what they are (Reference |
- * Training Bay | Games) with "here" underlined, each area's rail under it,
+ * Builder | Campaigns) with "here" underlined, each area's rail under it,
  * breadcrumbs in the bar on desktop and on their own row on a phone, and the
  * paper flecks behind it all.
  */
@@ -24,7 +24,7 @@ describe('AppBar', () => {
         product="reference"
         referenceHref="/"
         buildHref="https://app.example/"
-        playHref="/games/"
+        playHref="/campaigns/"
       />
     )
     const home = screen.getByRole('link', { name: 'Salvage Union' })
@@ -39,12 +39,12 @@ describe('AppBar', () => {
         product="reference"
         referenceHref="/"
         buildHref="https://app.example/"
-        playHref="/games/"
+        playHref="/campaigns/"
       />
     )
     const tools = within(screen.getByRole('navigation', { name: 'Salvage Union tools' }))
     expect(tools.getByRole('link', { name: 'Reference' }).getAttribute('aria-current')).toBe('true')
-    const build = tools.getByRole('link', { name: 'Training Bay' })
+    const build = tools.getByRole('link', { name: 'Builder' })
     expect(build.getAttribute('aria-current')).toBeNull()
     expect(build.getAttribute('href')).toBe('https://app.example/')
     expect(build.getAttribute('target')).toBeNull()
@@ -53,39 +53,43 @@ describe('AppBar', () => {
   test('the bar carries its mode, which its colour keys on', () => {
     for (const product of ['reference', 'build', 'play'] as const) {
       const html = renderToStaticMarkup(
-        <AppBar product={product} referenceHref="/" buildHref="/build/" playHref="/games/" />
+        <AppBar product={product} referenceHref="/" buildHref="/build/" playHref="/campaigns/" />
       )
       expect(html).toContain(`data-mode="${product}"`)
     }
   })
 
   test('Reference carries "Ref" for a phone, its name still Reference', () => {
-    render(<AppBar product="reference" referenceHref="/" buildHref="/build/" playHref="/games/" />)
+    render(
+      <AppBar product="reference" referenceHref="/" buildHref="/build/" playHref="/campaigns/" />
+    )
     const tools = within(screen.getByRole('navigation', { name: 'Salvage Union tools' }))
     const reference = tools.getByRole('link', { name: 'Reference' })
     expect(reference.getAttribute('data-short')).toBe('Ref')
-    expect(tools.getByRole('link', { name: 'Training Bay' }).getAttribute('data-short')).toBeNull()
+    expect(tools.getByRole('link', { name: 'Builder' }).getAttribute('data-short')).toBeNull()
   })
 
-  test('the area links read Reference | Training Bay | Games', () => {
-    render(<AppBar product="play" referenceHref="/" buildHref="/build/" playHref="/games/" />)
+  test('the area links read Reference | Builder | Campaigns', () => {
+    render(<AppBar product="play" referenceHref="/" buildHref="/build/" playHref="/campaigns/" />)
     const tools = () => within(screen.getByRole('navigation', { name: 'Salvage Union tools' }))
     expect(
       tools()
         .getAllByRole('link')
         .map((tab) => tab.textContent)
-    ).toEqual(['Reference', 'Training Bay', 'Games'])
-    expect(tools().getByRole('link', { name: 'Games' }).getAttribute('aria-current')).toBe('true')
-    expect(
-      tools().getByRole('link', { name: 'Training Bay' }).getAttribute('aria-current')
-    ).toBeNull()
+    ).toEqual(['Reference', 'Builder', 'Campaigns'])
+    expect(tools().getByRole('link', { name: 'Campaigns' }).getAttribute('aria-current')).toBe(
+      'true'
+    )
+    expect(tools().getByRole('link', { name: 'Builder' }).getAttribute('aria-current')).toBeNull()
     // Every tab is a site path, whichever is current.
-    expect(tools().getByRole('link', { name: 'Training Bay' }).getAttribute('href')).toBe('/build/')
-    expect(tools().getByRole('link', { name: 'Games' }).getAttribute('href')).toBe('/games/')
+    expect(tools().getByRole('link', { name: 'Builder' }).getAttribute('href')).toBe('/build/')
+    expect(tools().getByRole('link', { name: 'Campaigns' }).getAttribute('href')).toBe(
+      '/campaigns/'
+    )
   })
 
   test('one geometry for every tool: the area links, then each area’s rail; no density', () => {
-    render(<AppBar product="build" referenceHref="/" buildHref="/" playHref="/games/" />)
+    render(<AppBar product="build" referenceHref="/" buildHref="/" playHref="/campaigns/" />)
     const navs = screen.getAllByRole('navigation').map((nav) => nav.getAttribute('aria-label'))
     expect(navs[0]).toBe('Salvage Union tools')
     // Every other nav is an area's rail ("In …"), served for all three areas.
@@ -104,7 +108,7 @@ describe('AppBar', () => {
         product="reference"
         referenceHref="/reference/"
         buildHref="/build/"
-        playHref="/games/"
+        playHref="/campaigns/"
         noCurrent
       />
     )
@@ -119,7 +123,7 @@ describe('AppBar', () => {
         product="reference"
         referenceHref="/"
         buildHref="/"
-        playHref="/games/"
+        playHref="/campaigns/"
         buyHref="https://leyline.press/collections/salvage-union"
       />
     )
@@ -135,7 +139,7 @@ describe('AppBar', () => {
         product="reference"
         referenceHref="/"
         buildHref="/"
-        playHref="/games/"
+        playHref="/campaigns/"
         breadcrumbs={CRUMBS}
       />
     )
@@ -159,7 +163,7 @@ describe('AppBar', () => {
   })
 
   test('paper flecks lie behind the bar, hidden from assistive tech', () => {
-    render(<AppBar product="reference" referenceHref="/" buildHref="/" playHref="/games/" />)
+    render(<AppBar product="reference" referenceHref="/" buildHref="/" playHref="/campaigns/" />)
     const svgs = screen.getByRole('banner').querySelectorAll('svg')
     expect(svgs.length).toBeGreaterThan(0)
     for (const svg of svgs) expect(svg.getAttribute('aria-hidden')).toBe('true')

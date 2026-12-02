@@ -27,14 +27,11 @@ export function PlayActionEntry({
   entry,
   play,
   actions,
-  grouped = false,
   moment,
 }: {
   entry: ListEntry
   play: Play
   actions: PlayActions
-  /** The list sits under an action type's heading: a unit's action leaves its type out (C10). */
-  grouped?: boolean
   /** It is the Main display's beat (ADR-068): an action draws as the Moment. */
   moment?: { onList?: (() => void) | undefined } | undefined
 }) {
@@ -77,7 +74,6 @@ export function PlayActionEntry({
           onUse={() => actions.open(entry.key)}
           canWrite={play.canWrite}
           techLevel={actions.crawlerTechLevel}
-          grouped={grouped}
           uses={actionUsesLeft(
             {
               store: actions.store,

@@ -108,10 +108,10 @@ describe('an NPC kept in a Game (MD2-14)', () => {
     setQueryAnswers({ 'games.listMine': [{ _id: 'g1', name: 'Rust Run', tableRunner: true }] })
     await renderInMode({ ...KESSLER, gameId: 'g1' })
     expect(screen.getByRole('link', { name: 'Game: Rust Run' }).getAttribute('href')).toBe(
-      '/games/g1/prep'
+      '/campaigns/g1/prep'
     )
     expect(screen.getByRole('link', { name: 'Back to Game Prep' }).getAttribute('href')).toBe(
-      '/games/g1/prep'
+      '/campaigns/g1/prep'
     )
     expect(screen.queryByRole('link', { name: 'Back to Mediator’s Kit' })).toBeNull()
   })

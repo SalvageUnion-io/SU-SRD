@@ -2,8 +2,8 @@
  * PlayActionsColumn — the Cockpit's centre column (play.md §5, §6).
  *
  * Outside Downtime it is one flattened Actions list (`PlayActionsList`): every
- * action of the pilot, the mech and their companions, the Reactor and Mount,
- * grouped by action type (Turn, Short, Long, Reaction, Free, Passive), with a
+ * action of the pilot, the mech and their companions as one masonry, then the
+ * Reactor and Mount, with a
  * type filter and Find on the "Actions" heading line; what is on hand first,
  * what is not collapsed below with its reason. Every line is a Mini (ruleset
  * §1.3); Use opens the action in place as its Mini's contentful body:

@@ -86,7 +86,7 @@ describe('the plan on Mediate', () => {
       'Kessler turns at half HP.'
     )
     expect(screen.getByRole('link', { name: 'Open Prep' }).getAttribute('href')).toBe(
-      '/games/g1/prep'
+      '/campaigns/g1/prep'
     )
   })
 })

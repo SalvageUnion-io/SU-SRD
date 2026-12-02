@@ -113,11 +113,11 @@ async function seedCarried(
 
 /** "+ New Game" from Your Games, named; resolves to the new Game's id, its page open. */
 export async function createGame(page: Page, name: string, base = ''): Promise<string> {
-  await openApp(page, '/games/', base)
+  await openApp(page, '/campaigns/', base)
   await page.getByRole('button', { name: '+ New Game' }).click()
   await page.getByLabel('New Game name').fill(name)
   await page.getByRole('button', { name: 'Create', exact: true }).click()
-  await page.waitForURL(/\/games\/[^/]+$/, LONG)
+  await page.waitForURL(/\/campaigns\/[^/]+$/, LONG)
   const id = new URL(page.url()).pathname.split('/').pop()
   if (!id) throw new Error(`No Game id in ${page.url()}`)
   // The Game's own page is up: its band names it, as the page's h1.

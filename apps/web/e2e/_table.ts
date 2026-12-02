@@ -33,12 +33,12 @@ export async function secondAccount(
 
 /**
  * Open an invite link by its token and join: joining lands on the Game's own
- * page in Play, `/games/<id>`. Resolves to the Game's id.
+ * page in Play, `/campaigns/<id>`. Resolves to the Game's id.
  */
 export async function joinByInvite(page: Page, token: string): Promise<string> {
   await openApp(page, invitePath(token))
   await page.getByRole('button', { name: 'Join this Game' }).click()
-  await page.waitForURL(/\/games\/[^/]+$/, { timeout: 20_000 })
+  await page.waitForURL(/\/campaigns\/[^/]+$/, { timeout: 20_000 })
   const id = new URL(page.url()).pathname.split('/').pop()
   if (!id) throw new Error(`No Game id in ${page.url()}`)
   return id
@@ -68,10 +68,10 @@ async function assignToMe(page: Page, name: string): Promise<void> {
  * mediates, with no stamp beside it.
  */
 export async function setUpTable(page: Page): Promise<{ gameId: string; gameName: string }> {
-  await openApp(page, '/games/')
+  await openApp(page, '/campaigns/')
   await page.getByRole('button', { name: '+ New Game' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Start this Game' }).first().click()
-  await page.waitForURL(/\/games\/[^/]+$/, { timeout: 20_000 })
+  await page.waitForURL(/\/campaigns\/[^/]+$/, { timeout: 20_000 })
   // The creator is the Mediator: "Will you be the Mediator?" is answered Yes as given.
   await expect(page.getByRole('link', { name: 'Mediate' })).toBeVisible({ timeout: 20_000 })
   // A pilot and the mech they are in are one row: taking him takes it.

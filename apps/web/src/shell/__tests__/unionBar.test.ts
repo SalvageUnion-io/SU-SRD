@@ -30,8 +30,8 @@ describe('the shell’s Union bar', () => {
     const tabs = Array.from(doc.querySelectorAll('.su-union-bar__tab'))
     expect(tabs.map((tab) => [tab.textContent, tab.getAttribute('href')])).toEqual([
       ['Reference', '/reference/'],
-      ['Training Bay', '/build/'],
-      ['Games', '/games/'],
+      ['Builder', '/build/'],
+      ['Campaigns', '/campaigns/'],
     ])
     expect(tabs.map((tab) => tab.getAttribute('data-tool'))).toEqual(['reference', 'build', 'play'])
     expect(tabs[1]?.getAttribute('aria-current')).toBe('true')
@@ -49,7 +49,7 @@ describe('the shell’s Union bar', () => {
         el.textContent,
         el.getAttribute('aria-current'),
       ])
-    ).toEqual([['Training Bay', 'true']])
+    ).toEqual([['Builder', 'true']])
   })
 
   test('carries every slot, empty, and Buy the game right after the areas', () => {
@@ -89,24 +89,24 @@ function hereIn(html: string) {
  */
 describe('the shell’s Union bar, marked for its route', () => {
   test('on Your Games: the Games tab', () => {
-    expect(hereIn(markUnionRoute(renderUnionBar(), '/games/'))).toEqual({
+    expect(hereIn(markUnionRoute(renderUnionBar(), '/campaigns/'))).toEqual({
       mode: 'play',
-      current: ['Games=true'],
+      current: ['Campaigns=true'],
     })
   })
 
   test('on the Training Bay’s pages: its tab', () => {
     expect(hereIn(markUnionRoute(renderUnionBar(), '/patterns/'))).toEqual({
       mode: 'build',
-      current: ['Training Bay=true'],
+      current: ['Builder=true'],
     })
     expect(hereIn(markUnionRoute(renderUnionBar(), '/starter/pilot/x'))).toEqual({
       mode: 'build',
-      current: ['Training Bay=true'],
+      current: ['Builder=true'],
     })
     expect(hereIn(markUnionRoute(renderUnionBar(), '/settings'))).toEqual({
       mode: 'build',
-      current: ['Training Bay=true'],
+      current: ['Builder=true'],
     })
   })
 
@@ -116,8 +116,8 @@ describe('the shell’s Union bar, marked for its route', () => {
       '/patterns/',
       '/starter/',
       '/pilots/new',
-      '/games/',
-      '/games/g1',
+      '/campaigns/',
+      '/campaigns/g1',
       '/invite/t1',
     ]) {
       expect(hereIn(markUnionRoute(renderUnionBar(), route))).toEqual(
@@ -128,7 +128,7 @@ describe('the shell’s Union bar, marked for its route', () => {
 
   test('marks the whole shell the same way, leaving the rest of it alone', () => {
     const shell = renderShell()
-    const marked = markUnionRoute(shell, '/games/')
+    const marked = markUnionRoute(shell, '/campaigns/')
     expect(hereIn(marked).mode).toBe('play')
     expect(markUnionRoute(marked, '/')).toBe(shell)
   })
@@ -136,12 +136,12 @@ describe('the shell’s Union bar, marked for its route', () => {
   test('titles the shell for the Games on a Games route, and leaves the rest', () => {
     const titleOf = (html: string) => /<title>([^<]*)<\/title>/.exec(html)?.[1]
     const shell = renderShell()
-    expect(titleOf(markUnionRoute(shell, '/games/'))).toBe('Games · SalvageUnion.io')
-    expect(titleOf(markUnionRoute(shell, '/games/g1/prep'))).toBe('Games · SalvageUnion.io')
+    expect(titleOf(markUnionRoute(shell, '/campaigns/'))).toBe('Games · SalvageUnion.io')
+    expect(titleOf(markUnionRoute(shell, '/campaigns/g1/prep'))).toBe('Games · SalvageUnion.io')
     expect(titleOf(markUnionRoute(shell, '/'))).toBe(titleOf(shell))
     expect(titleOf(markUnionRoute(shell, '/pilots/p1'))).toBe('Training Bay · SalvageUnion.io')
     // A shell built with a page's own title keeps it.
     const starter = shell.replace(/<title>[^<]*<\/title>/, '<title>Starter Set</title>')
-    expect(titleOf(markUnionRoute(starter, '/games/'))).toBe('Starter Set')
+    expect(titleOf(markUnionRoute(starter, '/campaigns/'))).toBe('Starter Set')
   })
 })

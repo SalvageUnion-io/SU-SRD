@@ -1,11 +1,10 @@
-import { PRODUCT } from 'game-domain/product'
 import { appPath } from '../../lib/appBase'
 import { unionBarCopy } from '../../messages/components-union-bar'
 
 /** One link inside an area. */
 type AreaLink = { label: string; href: string }
 
-/** An area: its name and the pages inside it. */
+/** An area: its name on the bar and in the drawer, and the pages inside it. */
 export type AreaNav = { name: string; links: readonly AreaLink[] }
 
 /**
@@ -30,7 +29,7 @@ export const AREA_NAV = {
     ],
   },
   build: {
-    name: PRODUCT.build,
+    name: unionBarCopy('navBuilder'),
     links: [
       // In-page links: each `#id` is on the Training Bay signed in (its
       // shelves) and on its front door signed out (`areaAnchors` is checked
@@ -43,11 +42,11 @@ export const AREA_NAV = {
     ],
   },
   play: {
-    name: PRODUCT.play,
+    name: unionBarCopy('navCampaigns'),
     links: [
-      { label: unionBarCopy('navYourGames'), href: appPath('/games/') },
-      { label: unionBarCopy('navJoin'), href: appPath('/games/#join') },
-      { label: unionBarCopy('navKit'), href: appPath('/games/#mediators-kit') },
+      { label: unionBarCopy('navYourGames'), href: appPath('/campaigns/') },
+      { label: unionBarCopy('navJoin'), href: appPath('/campaigns/#join') },
+      { label: unionBarCopy('navKit'), href: appPath('/campaigns/#mediators-kit') },
     ],
   },
 } as const satisfies Record<string, AreaNav>

@@ -26,11 +26,11 @@ type EntityCardIdentityFooterProps = {
    * footer, before the citation. */
   footMeta?: CardFootMeta[]
   /**
-   * App-supplied cross-link (The app's "View in the Reference"), the entity
-   * surface's `externalLink`. The card passes `undefined` inside a Peek and
-   * for a user-made entity.
+   * The surface is not the Reference (its `referenceLinks`), so each book
+   * links to its Reference page as a plain anchor. The card passes `false`
+   * inside a Peek and for a user-made entity.
    */
-  externalLink?: ReactNode
+  outwardBooks?: boolean
   size: Size
   /**
    * USER-MADE credit (ruleset §3.9): "Made by [user]", in the place a page
@@ -63,13 +63,6 @@ const TYPE_CAPS = {
   lineHeight: 1,
 } satisfies CSSProperties
 const TYPE_LABEL = capsLabel()
-
-const truncate = {
-  minWidth: 0,
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-} satisfies CSSProperties
 
 /**
  * EntityCardIdentityFooter — the card's FOOTER (depth-0 / full cards only), in
@@ -118,7 +111,7 @@ const DOCUMENT_LINKS = { linkAs: DocumentAnchor } satisfies Partial<EntitySurfac
 export function EntityCardIdentityFooter({
   provenance,
   footMeta,
-  externalLink,
+  outwardBooks = false,
   size,
   credit,
   band,
@@ -130,10 +123,10 @@ export function EntityCardIdentityFooter({
   const printings = provenance ? provenancePrintings(provenance) : []
   const printed = citeLine(printings)
   // The surface's routes link each book (the SRD's); the app, which has none
-  // but links out to the Reference (`externalLink`), links each to its
-  // Reference page, as a plain anchor (Source 2).
+  // (`outwardBooks`), links each to its Reference page, as a plain anchor
+  // (Source 2).
   const routed = linkBooks ? bookHrefs(printings, hrefFor) : []
-  const outward = linkBooks && !routed.some(Boolean) && externalLink ? bookHrefs(printings) : []
+  const outward = linkBooks && !routed.some(Boolean) && outwardBooks ? bookHrefs(printings) : []
   const citation =
     credit ??
     (printed ? (
@@ -147,7 +140,7 @@ export function EntityCardIdentityFooter({
     ) : undefined)
   // Foot extras force the footer even without source/page data — they are
   // affordances, not source chrome.
-  const hasFootExtras = (footMeta?.length ?? 0) > 0 || !!externalLink
+  const hasFootExtras = (footMeta?.length ?? 0) > 0
 
   if (!citation && !hasFootExtras) return null
   const onBand = !!band?.bandColor
@@ -216,7 +209,6 @@ export function EntityCardIdentityFooter({
           <span style={onBand ? { ...CITE, ...CUTOUT } : CITE}>{citation}</span>
         </span>
       )}
-      {externalLink && <span style={{ ...truncate, flexShrink: 0 }}>{externalLink}</span>}
     </div>
   )
 }

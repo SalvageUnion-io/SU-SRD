@@ -45,7 +45,7 @@ installTrustedTypesPolicy()
 markSignedIn(document, readAccountHint(browserStorage()) !== null)
 // The home's welcome-back strip names the Game last opened, where the device remembers one.
 markLastGame(document, readLastGame(browserStorage()), (gameId) =>
-  appPath(`/games/${encodeURIComponent(gameId)}`)
+  appPath(`/campaigns/${encodeURIComponent(gameId)}`)
 )
 
 // A contentful Mini's chips that do not fit beside its name go to its body's first row (C2b); an island's fit from `Mini`.

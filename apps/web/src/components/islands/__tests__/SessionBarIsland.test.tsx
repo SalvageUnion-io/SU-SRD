@@ -34,13 +34,13 @@ describe('the session bar', () => {
     const view = render(<SessionBar ask={async () => [CHOIR]} />)
     await screen.findByRole('status')
     expect(screen.getByRole('link', { name: 'Join session' }).getAttribute('href')).toBe(
-      '/games/g1'
+      '/campaigns/g1'
     )
     view.unmount()
     render(<SessionBar ask={async () => [{ ...CHOIR, mediator: true, pilotId: 'p1' }]} />)
     await screen.findByRole('status')
     expect(screen.getByRole('link', { name: 'Mediate' }).getAttribute('href')).toBe(
-      '/games/g1/mediate'
+      '/campaigns/g1/mediate'
     )
   })
 
@@ -96,9 +96,9 @@ describe('the session bar’s model', () => {
     // Whose door it is: the Mediator's, or the reader's one pilot's seat.
     const seated = { ...CHOIR, mediator: true, pilotId: 'p1' }
     expect(liveSessionsOf({ ok: true, value: [seated] })).toEqual([seated])
-    expect(sessionDoorHref(seated)).toBe('/games/g1/mediate')
+    expect(sessionDoorHref(seated)).toBe('/campaigns/g1/mediate')
     expect(sessionDoorHref({ ...CHOIR, pilotId: 'p1' })).toBe('/build/pilots/p1/play')
-    expect(sessionDoorHref(CHOIR)).toBe('/games/g1')
+    expect(sessionDoorHref(CHOIR)).toBe('/campaigns/g1')
     expect(liveSessionsOf({ ok: false, refusal: 'Sign in first' })).toEqual([])
     expect(liveSessionsOf(null)).toEqual([])
   })

@@ -58,7 +58,7 @@ test('End group session asks first, and ends only on the confirm', async () => {
   })
   expect(calls).toEqual(['end'])
   // Ended, whoever ended it lands on the Game's page and its recap (r6 C1).
-  expect(assigned).toEqual(['/games/g1'])
+  expect(assigned).toEqual(['/campaigns/g1'])
 })
 
 test('Ended from Mediate, the Mediator stays there, and a toast opens the recap (r8 B8)', async () => {
@@ -81,7 +81,7 @@ test('Ended from Mediate, the Mediator stays there, and a toast opens the recap 
   await act(async () => {
     fireEvent.click(recap)
   })
-  expect(assigned).toEqual(['/games/g1'])
+  expect(assigned).toEqual(['/campaigns/g1'])
 })
 
 test('On the bar, Start keeps its hint as its description, under it (r5 B13)', () => {

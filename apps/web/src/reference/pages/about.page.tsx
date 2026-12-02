@@ -357,7 +357,7 @@ function page({ builtAssets }: RouteContext<Record<string, string>, unknown>): P
                 {PRODUCT.build}
               </InlineRef>
               {pagesCopy('thenRunThemAtThe')}{' '}
-              <InlineRef href={appPath('/games/')} style={BOLD}>
+              <InlineRef href={appPath('/campaigns/')} style={BOLD}>
                 {PRODUCT.play}
               </InlineRef>
               {pagesCopy('withLiveSheetsYouCan')}

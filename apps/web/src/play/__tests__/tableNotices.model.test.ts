@@ -301,10 +301,10 @@ describe('pinnedAlert clears itself (r3 H1)', () => {
 
   test('which Game a page is, so an alert is never pinned over another Game’s', () => {
     const games = [
-      { id: 'g1', root: '/games/g1', pilotRoots: ['/pilots/p1'] },
-      { id: 'g2', root: '/games/g2', pilotRoots: [] },
+      { id: 'g1', root: '/campaigns/g1', pilotRoots: ['/pilots/p1'] },
+      { id: 'g2', root: '/campaigns/g2', pilotRoots: [] },
     ]
-    expect(gameOfPage('/games/g2/mediate', games)).toBe('g2')
+    expect(gameOfPage('/campaigns/g2/mediate', games)).toBe('g2')
     expect(gameOfPage('/pilots/p1/play', games)).toBe('g1')
     expect(gameOfPage('/chassis/mule/', games)).toBeNull()
   })
@@ -492,13 +492,13 @@ describe('the session’s end (r2 C5)', () => {
   })
 
   test('and only on that Game’s pages', () => {
-    const pages = (path: string) => onGamePages(path, '/games/g1', ['/pilots/p1'])
-    expect(pages('/games/g1/')).toBe(true)
-    expect(pages('/games/g1/mediate')).toBe(true)
+    const pages = (path: string) => onGamePages(path, '/campaigns/g1', ['/pilots/p1'])
+    expect(pages('/campaigns/g1/')).toBe(true)
+    expect(pages('/campaigns/g1/mediate')).toBe(true)
     expect(pages('/pilots/p1/play')).toBe(true)
     expect(pages('/pilots/p1')).toBe(true)
-    expect(pages('/games/g10')).toBe(false)
-    expect(pages('/games/g2')).toBe(false)
+    expect(pages('/campaigns/g10')).toBe(false)
+    expect(pages('/campaigns/g2')).toBe(false)
     expect(pages('/build/encounters/e1')).toBe(false)
     expect(pages('/pilots/p2/play')).toBe(false)
   })

@@ -22,7 +22,7 @@ function AccountIslandBody({ compact }: { compact: boolean }) {
         name={hint.name}
         avatarUrl={hint.avatarUrl}
         compact={compact}
-        onGames={() => window.location.assign(appPath('/games/'))}
+        onGames={() => window.location.assign(appPath('/campaigns/'))}
         onTrainingBay={() => window.location.assign(appPath('/'))}
         onSettings={() => window.location.assign(SETTINGS_HREF)}
         onSignOut={() => window.location.assign(signOutHref(window.location.href))}

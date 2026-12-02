@@ -129,13 +129,13 @@ async function click(element: Element) {
   })
 }
 
-/** What is on hand: the groups by action type, then the Reactor and Mount. */
+/** What is on hand: the actions' one list, then the Reactor and Mount. */
 function onHand(): HTMLElement {
   const groups = document.querySelector<HTMLElement>('.su-play-timings')
   if (!groups) throw new Error('nothing on hand')
   return groups
 }
-/** The rows on hand, across every group. */
+/** The rows on hand, the controls' too. */
 const onHandRows = () => [...onHand().querySelectorAll('li[data-action-key]')]
 /**
  * The action named `name`: the `<li>` whose Use, Cancel or Done names it, or
@@ -339,30 +339,26 @@ describe('the list', () => {
     expect(list.getByRole('button', { name: 'Dismount' })).toBeTruthy()
   })
 
-  test('on hand is grouped by action type, in the order of a turn; the Reactor and Mount close it', () => {
+  test('on hand is one list, never grouped by action type; the Reactor and Mount close it', () => {
     renderBoarded()
     const headings = within(onHand())
       .getAllByRole('heading', { level: 3 })
       .map((h) => h.textContent?.replace(/\d+$/, '') ?? '')
-    expect(headings.at(-1)).toBe('Reactor and mount')
-    const types = headings.slice(0, -1)
-    expect(types.length).toBeGreaterThan(0)
-    const order = ACTION_TYPE_ORDER as readonly string[]
-    expect(types.every((type) => order.includes(type))).toBe(true)
-    expect(types).toEqual([...types].sort((a, b) => order.indexOf(a) - order.indexOf(b)))
-    // Each group's list is named for its type, and holds its rows.
-    for (const type of types) {
-      const rows = within(screen.getByRole('list', { name: type })).getAllByRole('listitem')
-      expect(rows.length).toBeGreaterThan(0)
-    }
+    expect(headings).toEqual(['Reactor and mount'])
+    const rows = within(within(onHand()).getByRole('list', { name: 'Actions' })).getAllByRole(
+      'listitem'
+    )
+    expect(rows.length).toBeGreaterThan(1)
   })
 
-  test('under its type’s heading a row leaves its type chip out (C10)', () => {
+  test('each row says its own action type on its chip', () => {
     renderBoarded()
     const row = rowFor(primary().name)
-    const group = row.closest('ul')?.getAttribute('aria-label') ?? ''
-    expect((ACTION_TYPE_ORDER as readonly string[]).includes(group)).toBe(true)
-    expect(within(row).queryByText(group)).toBeNull()
+    expect(row.closest('ul')?.getAttribute('aria-label')).toBe('Actions')
+    const type =
+      buildMechActions(makeMech()).find((a) => a.name === primary().name)?.action.actionType ?? ''
+    expect((ACTION_TYPE_ORDER as readonly string[]).includes(type)).toBe(true)
+    expect(within(row).getByText(new RegExp(`^${type}`, 'i'))).toBeTruthy()
   })
 
   test('Boarded in a mech that is gone: no mech’s actions, never another mech’s', () => {
@@ -580,7 +576,7 @@ describe('companions and picks on the board (R65, R60)', () => {
     }
     // The turret's own row is Passive, so it never opens: it says what was chosen as it stands.
     const row = rowOf(action.name)
-    expect(row.closest('ul')?.getAttribute('aria-label')).toBe('Passive')
+    expect(within(row).getByText(/^Passive/i)).toBeTruthy()
     expect(within(row).queryByRole('button', { name: /^Use / })).toBeNull()
     expect(row.querySelector('.su-play-act__picks')?.textContent).toContain(option.name)
   })

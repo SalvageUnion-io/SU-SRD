@@ -1,5 +1,5 @@
 /**
- * PlayLanding — the Games hub (`/games/`, ADR-066): your Games, and one tap
+ * PlayLanding — the Games hub (`/campaigns/`, ADR-066): your Games, and one tap
  * from each into play. Play only plays (ADR-052 §3): nothing here makes or
  * keeps a unit; each unit
  * opens its sheet in Build. A Manage page (ruleset §1.9): paper under the
@@ -10,7 +10,7 @@
  *    home wear theirs, so the three areas' homes open on the same band.
  *  - **Your Games** (`games.listMine`), the page: one contentful Compact per
  *    Game, the whole Compact opening the Game's page in Play
- *    (`/games/$gameId`). Its chips are your role, how many are here now
+ *    (`/campaigns/$gameId`). Its chips are your role, how many are here now
  *    (the Game's room, `useGamePresence`, play.md §7), the Downtime state
  *    (`downtime.state`), where the campaign is (proposals open, last played,
  *    the next plan: `useCampaign`, r7 C11) and its Discord channel
@@ -175,7 +175,7 @@ function tileArt(key: string, alt: string) {
 
 /** Each "At the table" tile's art, in the tiles' order. */
 /** Where the sub-nav's "Join with a link" points, as a route in the app. */
-const JOIN_ROUTE = '/games/#join'
+const JOIN_ROUTE = '/campaigns/#join'
 
 const AT_THE_TABLE_ART = [
   tileArt('classes/scout.webp', playCopy('artScout')),
@@ -191,7 +191,7 @@ function PlayFrontDoor() {
   // Signed out there is no Join dialog to open: the sub-nav's "Join with a
   // link" opens a short panel that says what an invite link is and that
   // joining needs a sign-in, before anything leaves the site (r5 B20). Its
-  // Sign in comes back to `/games/#join`, where the dialog opens itself
+  // Sign in comes back to `/campaigns/#join`, where the dialog opens itself
   // (r3 E3, MD-03). Heard before the router, which would only scroll to the
   // card that wears the id.
   const [joining, setJoining] = useState(false)
@@ -366,7 +366,7 @@ function JoinGame() {
   const [wrong, setWrong] = useState(false)
   // A paste on arrival lands in the only field, never on Close (MD3-04).
   const linkField = useRef<HTMLInputElement | null>(null)
-  // The sub-nav's "Join with a link" (`/games/#join`) lands here and opens it.
+  // The sub-nav's "Join with a link" (`/campaigns/#join`) lands here and opens it.
   // A router link changes the hash with no `hashchange`, and a second press
   // changes nothing at all, so the press itself is heard too (MD-03).
   useEffect(() => {

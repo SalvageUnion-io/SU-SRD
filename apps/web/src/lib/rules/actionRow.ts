@@ -10,8 +10,6 @@
  *    on-choose text, no flavour.
  *  - Its picks are named, and a pick that gives you something to do at the
  *    table says so in its own line.
- *  - Under its action type's heading (`grouped`) its head drops the type,
- *    which the heading has said (C10).
  *  - It names its source (`actionSource`): an action has no page, so the row
  *    Peeks and opens the ability, item or chassis it comes from.
  */
@@ -38,16 +36,11 @@ export type ActionRow = {
 export type ActionRowOptions = {
   /** The pilot's crawler Tech Level: an item's action scales with it (Custom Sniper Rifle damage). */
   techLevel?: number | undefined
-  /** The row sits under its action type's heading, so its head leaves the type out. */
-  grouped?: boolean
   /** Play's live count: the Uses chip reads what is left of them ("4/5"), as the sheet's row does. */
   uses?: { left: number; max: number } | null | undefined
 }
 
-export function actionRow(
-  pa: PlayAction,
-  { techLevel, grouped = false, uses }: ActionRowOptions = {}
-): ActionRow {
+export function actionRow(pa: PlayAction, { techLevel, uses }: ActionRowOptions = {}): ActionRow {
   const selections = pa.choices?.selections
   const base = toEntityModel(
     pa.action,
@@ -83,7 +76,7 @@ export function actionRow(
   const source = actionSource(pa)
   return {
     model: {
-      ...(grouped ? withoutType(base) : base),
+      ...base,
       ...(source ? { ref: entityRef(source) } : {}),
       traits: base.traits
         .filter((trait) => !SOURCE_TRAIT.test(trait.name))
@@ -98,10 +91,4 @@ export function actionRow(
     summary,
     picks,
   }
-}
-
-/** The model less its action type, the one fact its group's heading carries. */
-function withoutType(model: EntityModel): EntityModel {
-  const { actionType: _actionType, mechActionType: _mechActionType, ...rest } = model
-  return rest
 }

@@ -127,15 +127,15 @@ export type ActionListInput = {
   companionActions?: readonly PlayAction[]
 }
 
-/** Where a type sorts in the list (Turn first); the Mediator's NPC actions sort the same. */
+/** Where a type sorts (Turn first): the Mediator's NPC actions sort by it. */
 export function typeRank(type: ActionTypeKey): number {
   return ACTION_TYPE_ORDER.indexOf(type)
 }
 
 /**
- * The whole list, in order: the units' actions by type (the mech's before the
- * pilot's within a type, each in its book order), then the Reactor and Mount,
- * then the Downtime actions.
+ * The whole list, in order: the units' actions as they are carried (the
+ * mech's, the pilot's, then the companions', each in its book order, never
+ * sorted by type), then the Reactor and Mount, then the Downtime actions.
  */
 export function buildActionList({
   situation,
@@ -150,9 +150,6 @@ export function buildActionList({
     ...companionActions.map((action) => unitEntry(action, 'companion', situation)),
   ]
   const sorted = sayWhose(units)
-    .map((entry, i) => ({ entry, i }))
-    .sort((a, b) => rankOf(a.entry) - rankOf(b.entry) || a.i - b.i)
-    .map(({ entry }) => entry)
   const field: Need | null = situation === 'downtime' ? 'afterDowntime' : null
   const reactorNeed: Need | null = field ?? (situation === 'boarded' ? null : 'boarded')
   const controls: ListEntry[] = []
@@ -205,10 +202,6 @@ function sayWhose(entries: ListEntry[]): ListEntry[] {
         : playCopy('actionOfPilot', { name: entry.name })
     return { ...entry, name }
   })
-}
-
-function rankOf(entry: ListEntry): number {
-  return entry.kind === 'action' ? typeRank(entry.type) : ACTION_TYPE_ORDER.length
 }
 
 /** Words a control row answers to in Find, besides its name. */

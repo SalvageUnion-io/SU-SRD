@@ -17,7 +17,7 @@ const act = (words: string, variant: string, where: string): Act => ({
 describe('act-twin (§3.14)', () => {
   test('one act in one variant on every page passes', () => {
     expect(
-      actTwins([act('+ New…', 'default', '/build/'), act('+ New…', 'default', '/games/x/')])
+      actTwins([act('+ New…', 'default', '/build/'), act('+ New…', 'default', '/campaigns/x/')])
     ).toEqual([])
   })
 

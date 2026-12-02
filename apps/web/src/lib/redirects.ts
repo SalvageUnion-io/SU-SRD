@@ -251,28 +251,29 @@ export function retiredDocPage(path: string): string | null {
  * from links pasted into Discord, bookmarks and installed apps:
  *
  *   - `/play/…`, here or at Play's retired root (ADR-066):
- *     `/play/`                               → `/games/`,
- *     `/play/games/:gameId[/mediate]`        → `/games/:gameId[/mediate]`,
- *     `/play/invite/:token`                  → `/games/invite/:token`,
+ *     `/play/`                               → `/campaigns/`,
+ *     `/play/games/:gameId[/mediate]`        → `/campaigns/:gameId[/mediate]`,
+ *     `/play/invite/:token`                  → `/campaigns/invite/:token`,
  *     `/play/pilots/:pilotId`, `/play/:pilotId` → `/pilots/:pilotId/play`,
- *     `/play/game/:gameId`                   → `/games/:gameId/mediate`
- *   - `/invite/:token`                       → `/games/invite/:token`
+ *     `/play/game/:gameId`                   → `/campaigns/:gameId/mediate`
+ *   - `/invite/:token`                       → `/campaigns/invite/:token`
  *   - `/sheet/:kind/:id`                     → `/<kind>s/:id` (`sheetPath`)
  *   - `/mechs/patterns`                      → `/patterns/`
  *
- * And intheunionnow.com's, once TanStack routes that redirected in the
+ * And the Games' own root before its rename, `/games/…`, with intheunionnow.com's, once TanStack routes that redirected in the
  * browser; that zone's Redirect Rule sends every path to the same path under
  * salvageunion.io/build:
  *
- *   - `/games`                               → `/games/` (Your Games, at its own root)
- *   - `/games/:gameId`                       → `/games/:gameId`
+ *   - `/games`                               → `/campaigns/` (Your Games, at its own root)
+ *   - `/games/:gameId[/mediate|/prep]`       → `/campaigns/:gameId[/mediate|/prep]`
+ *   - `/games/invite/:token`                 → `/campaigns/invite/:token`
  *   - `/games/:gameId/view/:kind/:entityId`  → `/<kind>s/:entityId` (the old crew
  *     view; the live read-only sheet takes the same row id)
- *   - `/join/:code`                          → `/games/invite/:code` (an invite's
+ *   - `/join/:code`                          → `/campaigns/invite/:code` (an invite's
  *     token is its old join code, so the invite page joins or explains)
  *   - `/dashboard/:pilotId`                  → `/pilots/:pilotId/play` (`PlayGate`
  *     resolves an old mech-keyed id to its pilot)
- *   - `/mediator/:gameId`                    → `/games/:gameId/mediate`
+ *   - `/mediator/:gameId`                    → `/campaigns/:gameId/mediate`
  *
  * Each lands where it lives now in one hop. A trailing slash names the same
  * address. A path under one of these prefixes that names none of these shapes
@@ -295,6 +296,12 @@ export function retiredTarget(path: string): string | null {
   if (first === 'invite' && parts.length === 2 && second !== undefined) return invitePath(second)
   if (first === 'games' && parts.length === 1) return GAMES_HOME
   if (first === 'games' && parts.length === 2 && second !== undefined) return gamePath(second)
+  if (first === 'games' && parts.length === 3 && second === 'invite' && third !== undefined)
+    return invitePath(third)
+  if (first === 'games' && parts.length === 3 && second !== undefined && third === 'mediate')
+    return mediatePath(second)
+  if (first === 'games' && parts.length === 3 && second !== undefined && third === 'prep')
+    return `${gamePath(second)}/prep`
   if (first === 'games' && parts.length === 5 && third === 'view') {
     return fourth !== undefined && fifth !== undefined && isEntityKind(fourth)
       ? sheetPath(fourth, fifth)

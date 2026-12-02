@@ -17,7 +17,6 @@ import { InlineRef } from '../atoms/InlineRef'
 import { EmptyState } from '../containers/EmptyState'
 import { Skeleton } from '../containers/Skeleton'
 import type { Down } from '../referenceEntity/card/cardChrome'
-import { useEntitySurface } from './entitySurfaceContext'
 import type { PeekLoader } from './Peek'
 import { PeekEntity } from './PeekCard'
 import { PeekTable } from './PeekTable'
@@ -272,15 +271,9 @@ export function PeekPopup({
   }, [load, schemaName, onDismiss])
 
   const subject = loaded ? subjectAt(schemaName, entityId) : undefined
-  // The app's "View in the Reference" (the surface's): the Peek's way to the
-  // entry's page, beside its name (E16). The SRD, which is the Reference, has none.
-  const { externalLink } = useEntitySurface()
-  const outLink =
-    subject?.kind === 'entity' ? externalLink?.(subject.entity, { inPeek: true }) : undefined
   // A term's Peek (E27): the page its link names, said in words under the
   // card, for a reader whose pointer is already on the plate (a long press's too).
-  const termHref =
-    !outLink && anchor.hasAttribute(PEEK_PRESS_ATTRIBUTE) ? anchor.getAttribute('href') : null
+  const termHref = anchor.hasAttribute(PEEK_PRESS_ATTRIBUTE) ? anchor.getAttribute('href') : null
   useEffect(() => {
     if (loaded && !subject) onDismiss()
   }, [loaded, subject, onDismiss])
@@ -294,14 +287,12 @@ export function PeekPopup({
       <PeekEntity entity={subject.entity} down={down} size={size} fromRow={!!row} />
     )
   ) : null
-  const out =
-    outLink ??
-    (termHref ? (
-      // Its way out, never a tab stop (E16): the term is the keyboard's link.
-      <InlineRef href={termHref} data-peek-out="" tabIndex={-1}>
-        {entityCopy('openPage')}
-      </InlineRef>
-    ) : null)
+  const out = termHref ? (
+    // Its way out, never a tab stop (E16): the term is the keyboard's link.
+    <InlineRef href={termHref} data-peek-out="" tabIndex={-1}>
+      {entityCopy('openPage')}
+    </InlineRef>
+  ) : null
 
   if (sheet) {
     return createPortal(

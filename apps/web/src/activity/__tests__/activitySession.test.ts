@@ -112,9 +112,9 @@ describe('activityLinkTarget', () => {
   const SITE = 'https://salvageunion.io'
 
   it("keeps the app's routes in the frame, on the router", () => {
-    expect(activityLinkTarget('/games/g1', FRAME, SITE)).toEqual({
+    expect(activityLinkTarget('/campaigns/g1', FRAME, SITE)).toEqual({
       kind: 'route',
-      path: '/games/g1',
+      path: '/campaigns/g1',
     })
     expect(activityLinkTarget('/build/pilots/p1?x=1#a', FRAME, SITE)).toEqual({
       kind: 'route',

@@ -82,22 +82,22 @@ export function publicPath(kind: PublicKind, appId: string, name?: string): stri
   return `/p/${kind}/${encodeURIComponent(shareSegment(appId, name))}`
 }
 
-/** A Game's own page (ADR-066): `/games/<gameId>`. */
+/** A Game's own page (ADR-066): `/campaigns/<gameId>`. */
 export function gamePath(gameId: string): string {
-  return `/games/${encodeURIComponent(gameId)}`
+  return `/campaigns/${encodeURIComponent(gameId)}`
 }
 
-/** A Game's Mediator Cockpit, under its page: `/games/<gameId>/mediate`. */
+/** A Game's Mediator Cockpit, under its page: `/campaigns/<gameId>/mediate`. */
 export function mediatePath(gameId: string): string {
   return `${gamePath(gameId)}/mediate`
 }
 
 /**
- * An invite link's route, the Game's door (ADR-066): `/games/invite/<token>`,
+ * An invite link's route, the Game's door (ADR-066): `/campaigns/invite/<token>`,
  * the token being the invite's code.
  */
 export function invitePath(token: string): string {
-  return `/games/invite/${encodeURIComponent(token)}`
+  return `/campaigns/invite/${encodeURIComponent(token)}`
 }
 
 /** One pilot's Cockpit, the Play mode of its own page (ADR-066): `/pilots/<pilotId>/play`. */

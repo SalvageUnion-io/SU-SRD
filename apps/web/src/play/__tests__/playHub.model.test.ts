@@ -42,7 +42,7 @@ describe('its chips', () => {
 describe('its doors', () => {
   const MEDIATE = {
     label: 'Mediate',
-    href: '/games/g1/mediate',
+    href: '/campaigns/g1/mediate',
     ariaLabel: 'Mediate The Rust Belt Run',
   }
   const BONESAW = {
@@ -53,13 +53,13 @@ describe('its doors', () => {
 
   const PREP = {
     label: 'Prep',
-    href: '/games/g1/prep',
+    href: '/campaigns/g1/prep',
     ariaLabel: 'Prep for The Rust Belt Run',
   }
 
   const START = {
     label: 'Start session',
-    href: '/games/g1/mediate',
+    href: '/campaigns/g1/mediate',
     ariaLabel: 'Start session of The Rust Belt Run',
     start: true,
   }

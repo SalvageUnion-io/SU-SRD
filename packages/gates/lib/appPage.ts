@@ -45,7 +45,7 @@ export async function waitForReady(page: Page): Promise<void> {
   })
 }
 
-/** Open an app route (`/games/`) under `base` (the origin, empty against a `baseURL`) and wait for its game data. */
+/** Open an app route (`/campaigns/`) under `base` (the origin, empty against a `baseURL`) and wait for its game data. */
 export async function openApp(page: Page, route: string, base = ''): Promise<void> {
   await visit(page, `${base}${appPath(route)}`)
   await waitForReady(page)
@@ -117,7 +117,7 @@ export async function forgetSheetMode(page: Page): Promise<void> {
  * reached the way a player reaches it. The browser path, the app's base included.
  */
 export async function playDoor(page: Page, name: string | RegExp, base = ''): Promise<string> {
-  await openApp(page, '/games/', base)
+  await openApp(page, '/campaigns/', base)
   const door = page.getByRole('link', { name }).first()
   await door.waitFor({ timeout: 30_000 })
   const href = await door.getAttribute('href')

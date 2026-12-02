@@ -286,7 +286,7 @@ function page(): PageResult {
                 without one.
               */}
             {pagesCopy('theCharacterBuilderAnd')}{' '}
-            <InlineRef href={appPath('/games/')} style={BOLD}>
+            <InlineRef href={appPath('/campaigns/')} style={BOLD}>
               {PRODUCT.play}
             </InlineRef>
             {pagesCopy('theGameTableReadThe')}

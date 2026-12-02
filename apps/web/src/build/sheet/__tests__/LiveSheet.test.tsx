@@ -185,7 +185,7 @@ describe('LiveSheet — the chapter band', () => {
   test('in a Game the band says solo play is now its table', () => {
     renderShell({
       band: {
-        game: { name: 'Tenacity', href: '/games/g1' },
+        game: { name: 'Tenacity', href: '/campaigns/g1' },
         doorNote: 'Solo play is now Tenacity’s table: Open table plays here.',
       },
     })

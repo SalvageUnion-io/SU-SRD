@@ -183,7 +183,7 @@ function mechStats(body: EntityBody, derived: MechDerived | null) {
 /**
  * Web URLs. The glance lives in Discord; the surface lives in the app.
  *
- * Both mirror real TanStack routes — `/games/$gameId`, the Game's page in
+ * Both mirror real TanStack routes — `/campaigns/$gameId`, the Game's page in
  * Play (ADR-052 §5), and `/pilots/$id` and its siblings (`sheetPath`). A link
  * that 404s is worse than no link: it reads as the app having lost the thing,
  * not the bot having guessed.
@@ -289,7 +289,7 @@ export function meCard(me: MeResult): ContainerData {
 export function gamesCard(games: GameSummary[]): ContainerData {
   return entityCard({
     title: `Your Games (${games.length})`,
-    url: appUrl('/games/'),
+    url: appUrl('/campaigns/'),
     accent: DISCORD_NEUTRAL_ACCENT,
     description: gameLines(games),
     fields: [],

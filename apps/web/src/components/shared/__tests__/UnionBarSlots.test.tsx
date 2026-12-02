@@ -34,7 +34,7 @@ describe('UnionBarSlots', () => {
   test('fills the bar’s end and the phone cluster; the bar’s navs are its area links and rails', () => {
     render(
       <UnionBarSlots
-        pathname="/games/"
+        pathname="/campaigns/"
         search={button('Search')}
         actions={button('Account')}
         mobileSearch={button('Phone search')}
@@ -63,19 +63,19 @@ describe('UnionBarSlots', () => {
         .getAllByRole('link')
         .filter((tab) => tab.getAttribute('aria-current') === 'true')
         .map((tab) => tab.textContent)
-    const { rerender } = render(<UnionBarSlots pathname="/games/" />)
+    const { rerender } = render(<UnionBarSlots pathname="/campaigns/" />)
     expect(
       tools()
         .getAllByRole('link')
         .map((tab) => tab.textContent)
-    ).toEqual(['Reference', 'Training Bay', 'Games', 'Buy the game (opens in a new tab)'])
-    expect(current()).toEqual(['Games'])
+    ).toEqual(['Reference', 'Builder', 'Campaigns', 'Buy the game (opens in a new tab)'])
+    expect(current()).toEqual(['Campaigns'])
     rerender(<UnionBarSlots pathname="/starter/" />)
-    expect(current()).toEqual(['Training Bay'])
+    expect(current()).toEqual(['Builder'])
     rerender(<UnionBarSlots pathname="/pilots/p1/play" />)
-    expect(current()).toEqual(['Training Bay'])
-    rerender(<UnionBarSlots pathname="/games/g1" />)
-    expect(current()).toEqual(['Games'])
+    expect(current()).toEqual(['Builder'])
+    rerender(<UnionBarSlots pathname="/campaigns/g1" />)
+    expect(current()).toEqual(['Campaigns'])
   })
 
   test('a page that says its own tab holds it while it is on screen: a pilot in a Game is under Play', () => {
@@ -96,18 +96,18 @@ describe('UnionBarSlots', () => {
       </>
     )
     const { rerender } = render(page(true))
-    expect(current()).toEqual(['Games'])
+    expect(current()).toEqual(['Campaigns'])
     rerender(page(false))
-    expect(current()).toEqual(['Training Bay'])
+    expect(current()).toEqual(['Builder'])
     rerender(page(true))
     rerender(page(null))
-    expect(current()).toEqual(['Training Bay'])
+    expect(current()).toEqual(['Builder'])
   })
 
   test('the bar wears its tab’s colour as you route', () => {
     const mode = () => document.querySelector('.su-union-bar')?.getAttribute('data-mode')
     expect(mode()).toBe('build')
-    const { rerender } = render(<UnionBarSlots pathname="/games/" />)
+    const { rerender } = render(<UnionBarSlots pathname="/campaigns/" />)
     expect(mode()).toBe('play')
     rerender(<UnionBarSlots pathname="/" />)
     expect(mode()).toBe('build')
@@ -160,40 +160,40 @@ describe('UnionBarSlots', () => {
 describe('the bar’s rules', () => {
   test('a Play screen and the link-preview surface draw no bar', () => {
     expect(hidesUnionBar('/pilots/abc/play')).toBe(true)
-    expect(hidesUnionBar('/games/g1/mediate')).toBe(true)
+    expect(hidesUnionBar('/campaigns/g1/mediate')).toBe(true)
     expect(hidesUnionBar('/og/pilot/abc')).toBe(true)
     expect(hidesUnionBar('/pilots/abc')).toBe(false)
   })
 
   test('Your Games keeps the bar: its Games tab is how you got there', () => {
-    expect(hidesUnionBar('/games/')).toBe(false)
+    expect(hidesUnionBar('/campaigns/')).toBe(false)
     expect(hidesUnionBar('/play')).toBe(false)
   })
 
-  test('which tab a route is under: the Games for /games and below, the Training Bay for the rest', () => {
+  test('which tab a route is under: the Games for /campaigns and below, the Training Bay for the rest', () => {
     expect(unionHere('/')).toBe('build')
     expect(unionHere('/patterns/')).toBe('build')
     expect(unionHere('/starter/pilot/x')).toBe('build')
     expect(unionHere('/settings')).toBe('build')
     // A pilot's Play mode is the pilot's own page (and draws no bar, ADR-066).
     expect(unionHere('/pilots/p1/play')).toBe('build')
-    expect(unionHere('/games')).toBe('play')
-    expect(unionHere('/games/')).toBe('play')
-    expect(unionHere('/games/g1/mediate')).toBe('play')
-    expect(unionHere('/games/invite/abc')).toBe('play')
+    expect(unionHere('/campaigns')).toBe('play')
+    expect(unionHere('/campaigns/')).toBe('play')
+    expect(unionHere('/campaigns/g1/mediate')).toBe('play')
+    expect(unionHere('/campaigns/invite/abc')).toBe('play')
     expect(unionHere('/gamesroom')).toBe('build')
     // The Mediator's Kit's sheets are Play's, where the Kit lists them (MD-02).
     expect(unionHere('/npcs/n1')).toBe('play')
     expect(unionHere('/npcs/new')).toBe('play')
     expect(unionHere('/encounters/e1')).toBe('play')
-    expect(unionHere('/games/g1/prep')).toBe('play')
+    expect(unionHere('/campaigns/g1/prep')).toBe('play')
   })
 
   test('a Game’s page keeps the bar: it is a Manage page, not a Cockpit', () => {
-    expect(hidesUnionBar('/games/g1')).toBe(false)
-    expect(unionHere('/games/g1')).toBe('play')
+    expect(hidesUnionBar('/campaigns/g1')).toBe(false)
+    expect(unionHere('/campaigns/g1')).toBe('play')
     // The Mediator's Cockpit for the same Game still draws its own bar.
-    expect(hidesUnionBar('/games/g1/mediate')).toBe(true)
+    expect(hidesUnionBar('/campaigns/g1/mediate')).toBe(true)
   })
 
   test('routes a plain click on a link under the base in place, and nothing else', () => {

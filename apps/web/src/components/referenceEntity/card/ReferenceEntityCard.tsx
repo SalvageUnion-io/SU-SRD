@@ -25,7 +25,7 @@ import type { StatItem } from '../../containers/statsBarTypes'
 import type { ChipSet } from '../../entity'
 import { Chips } from '../../entity'
 import { EntitySurfaceProvider } from '../../entity/EntitySurface'
-import { useEntityExternalLink, useEntitySurface } from '../../entity/entitySurfaceContext'
+import { useEntitySurface, useReferenceLinks } from '../../entity/entitySurfaceContext'
 import { SelectedSeal } from '../../entity/modes/select'
 import { InsidePeekContext, PeekSizeContext } from '../../entity/peekContext'
 import { quotePatternName } from '../pattern/quotePatternName'
@@ -197,7 +197,7 @@ function ReferenceEntityCardInner({
   // static `RefEntity` union omits: the display system's boundary cast.
   const entity = data as RefMetaEntity
   // Hooks run above every early return below.
-  const externalLinkNode = useEntityExternalLink(data as RefEntity)
+  const referenceLinks = useReferenceLinks()
   const insidePeek = useContext(InsidePeekContext)
   // Texture comes from the surface (E13); a card's own `texture` wins.
   const surface = useEntitySurface()
@@ -559,7 +559,7 @@ function ReferenceEntityCardInner({
               // Every printing on the one line, on every foot (ruleset Source 2).
               provenance={userMade ? undefined : provenance}
               footMeta={footMeta}
-              externalLink={!insidePeek && !userMade ? externalLinkNode : undefined}
+              outwardBooks={referenceLinks && !insidePeek && !userMade}
               linkBooks={!insidePeek}
               size={size}
               credit={userMade ? madeByCredit(madeBy) : undefined}

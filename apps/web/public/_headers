@@ -56,7 +56,7 @@
   Content-Security-Policy-Report-Only: require-trusted-types-for 'script'
   Content-Security-Policy: default-src 'self'; script-src 'self' https://storage.ko-fi.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://assets.salvageunion.io https://cdn.discordapp.com https://storage.ko-fi.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self';
 
-# The Discord Activity is the app (`/build`, `/games`; src/activity/), the
+# The Discord Activity is the app (`/build`, `/campaigns`; src/activity/), the
 # pages another site may frame. Discord shows them in a frame on discord.com
 # (the desktop and web clients) from <client id>.discordsays.com, its proxy,
 # whose root URL Mapping is this site's root (the Worker answers its launch at
@@ -72,11 +72,11 @@
   ! X-Frame-Options
   Content-Security-Policy: frame-ancestors https://discord.com https://*.discord.com https://*.discordsays.com
 
-/games
+/campaigns
   ! X-Frame-Options
   Content-Security-Policy: frame-ancestors https://discord.com https://*.discord.com https://*.discordsays.com
 
-/games/*
+/campaigns/*
   ! X-Frame-Options
   Content-Security-Policy: frame-ancestors https://discord.com https://*.discord.com https://*.discordsays.com
 

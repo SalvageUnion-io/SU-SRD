@@ -105,7 +105,7 @@ describe('the Activity home', () => {
     ).toBe('/pilots/act-rook/play')
     expect(screen.queryByRole('link', { name: '+ New Pilot' })).toBeNull()
     expect(screen.getByRole('link', { name: 'Manage on the web' }).getAttribute('href')).toBe(
-      `${SITE_URL}/games/`
+      `${SITE_URL}/campaigns/`
     )
   })
 
@@ -115,7 +115,7 @@ describe('the Activity home', () => {
     expect(screen.getByRole('heading', { name: 'This Game' })).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Tenacity (Game)' })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Manage on the web' }).getAttribute('href')).toBe(
-      `${SITE_URL}/games/act-g1`
+      `${SITE_URL}/campaigns/act-g1`
     )
   })
 
@@ -162,7 +162,7 @@ describe('the Activity home', () => {
       const before = serverMocks.navigations.length
       await renderHome('live')
       expect(serverMocks.navigations.slice(before)).toEqual([
-        { to: '/games/$gameId', params: { gameId: 'act-g1' } },
+        { to: '/campaigns/$gameId', params: { gameId: 'act-g1' } },
       ])
       expect(screen.queryByRole('heading', { name: 'Here' })).toBeNull()
     })
@@ -186,7 +186,7 @@ describe('the Activity home', () => {
       })
       expect(binds.at(-1)).toEqual({ channelId: '200', gameId: 'act-g1', instanceId: 'inst-200' })
       expect(serverMocks.navigations.slice(before)).toEqual([
-        { to: '/games/$gameId', params: { gameId: 'act-g1' } },
+        { to: '/campaigns/$gameId', params: { gameId: 'act-g1' } },
       ])
     })
 

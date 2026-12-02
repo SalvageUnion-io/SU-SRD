@@ -47,7 +47,7 @@ function SignedInAccountMenu({ compact = false }: AppAccountMenuProps) {
         name={me?.displayName ?? null}
         avatarUrl={me?.avatarUrl ?? null}
         compact={compact}
-        onGames={() => void navigate({ to: '/games' })}
+        onGames={() => void navigate({ to: '/campaigns' })}
         onTrainingBay={() => void navigate({ to: '/' })}
         onSettings={() => void navigate({ to: '/settings' })}
         onSignOut={signOut}

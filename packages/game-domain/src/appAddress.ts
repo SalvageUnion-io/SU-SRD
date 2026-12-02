@@ -14,20 +14,26 @@ export const APP_BASE = '/build'
 /**
  * The Games' root on the site (ADR-066): Your Games, each Game's page, its
  * Mediator's Cockpit and invites are the app too, but served at their own
- * path, `/games/…`, beside the Training Bay's `/build/…` rather than under it.
+ * path, `/campaigns/…`, beside the Training Bay's `/build/…` rather than under it.
  * The route inside the app and the path on the site are the same string.
  */
-export const GAMES_ROOT = '/games'
+export const GAMES_ROOT = '/campaigns'
 
 /**
  * Play's old root (ADR-062), retired by ADR-066: still the app's, so the Worker
  * runs first there and 301s each address to where it lives now.
  */
-export const RETIRED_PLAY_ROOT = '/play'
+const RETIRED_PLAY_ROOT = '/play'
 
-/** Whether a route inside the app is served at its own root (`/games/…`, or the retired `/play/…`). */
+/** The Games' root before it was named `/campaigns`: retired the same way. */
+const RETIRED_GAMES_ROOT = '/games'
+
+/** Every retired root: the app's still, each address a 301. */
+export const RETIRED_ROOTS = [RETIRED_PLAY_ROOT, RETIRED_GAMES_ROOT] as const
+
+/** Whether a route inside the app is served at its own root (`/campaigns/…`, or a retired `/play/…` or `/games/…`). */
 function isRootRoute(route: string): boolean {
-  return [GAMES_ROOT, RETIRED_PLAY_ROOT].some(
+  return [GAMES_ROOT, ...RETIRED_ROOTS].some(
     (root) => route === root || route.startsWith(`${root}/`)
   )
 }
@@ -35,7 +41,7 @@ function isRootRoute(route: string): boolean {
 /**
  * An app route as a path on the site: `appPath('/starter')` is
  * `/build/starter`, `appPath('/')` the app's front door, `/build/`, and a
- * Games route its own path (`/games/x`). `base` is {@link APP_BASE}, as
+ * Games route its own path (`/campaigns/x`). `base` is {@link APP_BASE}, as
  * for {@link routeInApp}.
  */
 export function appPath(route: string, base: string = APP_BASE): string {
@@ -44,7 +50,7 @@ export function appPath(route: string, base: string = APP_BASE): string {
 
 /**
  * The route inside the app a site path names (`/build/p/mech/x` →
- * `/p/mech/x`, `/build` → `/`, `/games/x` → itself), or null for a path
+ * `/p/mech/x`, `/build` → `/`, `/campaigns/x` → itself), or null for a path
  * outside it. `base` is {@link APP_BASE}; a Worker test mounts the app at the
  * root with `''`.
  *

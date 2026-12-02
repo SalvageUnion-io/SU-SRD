@@ -52,7 +52,7 @@ export function UnionBar({
       // site's root, the marketing home.
       referenceHref="/reference/"
       buildHref={appPath('/')}
-      playHref={appPath('/games/')}
+      playHref={appPath('/campaigns/')}
       markSrc={MARK_SRC}
       // Cross-document view transitions match the bar on this name, so it
       // holds still between a reference page and the app.

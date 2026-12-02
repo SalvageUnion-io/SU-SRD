@@ -77,7 +77,7 @@ test('the home page opens every way in; the Reference indexes the book’s chapt
   for (const [name, href] of [
     ['Know the rules', '/reference/'],
     ['Build your crew', '/build/'],
-    ['Play at the table', '/games/'],
+    ['Play at the table', '/campaigns/'],
   ] as const) {
     await expect(show.getByRole('link', { name, includeHidden: true })).toHaveAttribute(
       'href',

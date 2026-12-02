@@ -7,6 +7,8 @@ export const unionBarCopy = messages({
   signInWithDiscord: 'Sign in with Discord',
   buyTheGame: 'Buy the game',
   navReference: 'The book',
+  navBuilder: 'Builder',
+  navCampaigns: 'Campaigns',
   navPilots: 'Pilots',
   navMechs: 'Mechs',
   navUnionCrawler: 'Union Crawler',

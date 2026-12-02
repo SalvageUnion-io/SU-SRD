@@ -55,7 +55,7 @@ const TRIAL_PLAY = true
 const PlayTrial = lazy(() => import('./trial/PlayTrial').then((m) => ({ default: m.PlayTrial })))
 
 /** On to Games, where a removed player's other tables are (r8 C6). */
-const TO_GAMES = { href: '/games/', label: PRODUCT.play }
+const TO_GAMES = { href: '/campaigns/', label: PRODUCT.play }
 
 /** Back to the Training Bay, where every pilot of yours is (ADR-066). */
 const TO_TRAINING_BAY = { href: '/', label: PRODUCT.build }

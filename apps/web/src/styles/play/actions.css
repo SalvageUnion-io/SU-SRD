@@ -217,8 +217,8 @@ button.su-play-dt-track__step:disabled {
 }
 
 /*
- * What is on hand, grouped by action type (`PlayActionsList`): a group is its
- * Mini Slab over its rows.
+ * What is on hand (`PlayActionsList`): Again under its Mini Slab, the actions
+ * as one masonry, then the Reactor and Mount under theirs.
  */
 .su-play-timings {
   display: flex;
