@@ -40,3 +40,17 @@
   border-radius: var(--radius-card);
   padding: var(--space-6) var(--space-8);
 }
+
+/* A long injury note is cut inside the unit's box (C5), never run past its
+   frame; the sheet says it whole. */
+.su-play-unit__injury {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.su-play-unit__injury > .su-stat-plate {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

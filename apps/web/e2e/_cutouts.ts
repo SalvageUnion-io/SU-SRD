@@ -32,6 +32,8 @@ export type CutoutRead = {
   off: number
   /** A band's cut-out: its paint and its body's ground, which must be one. */
   ground?: { cut: string; body: string }
+  /** A band with no body attached: none at all, or one on the ground, a gap under the strip. */
+  alone?: boolean
 }
 
 /** A cut-out within a pixel of its strip's edge is flush (sub-pixel layout rounds). */
@@ -48,6 +50,12 @@ const CUTOUT_GROUND_FIX =
   "a cut-out wears its body's ground (R45): `--su-head-cut` follows `--su-ground`; " +
   'a body that is paper on the page sets the strip paper, cards on the ground leave it'
 
+/** The fix a band that stands alone prints. */
+const ALONE_FIX =
+  'a head with no body of its own is a ruled label (R1): the band is for a paper panel, ' +
+  'rows flush on the strip or a table; name what it heads in the attached list of ' +
+  '`styles/partials/rule-head.css`, or let the head fall to the ruled label'
+
 /** Every cut-out off its strip's foot, or off its body's ground, with the fix. */
 export function findCutoutFaults(reads: readonly CutoutRead[]): string[] {
   const faults: string[] = []
@@ -56,6 +64,7 @@ export function findCutoutFaults(reads: readonly CutoutRead[]): string[] {
       faults.push(
         `foot: ${r.what} "${r.label}" ${r.off.toFixed(1)}px off its strip's foot (${CUTOUT_FIX})`
       )
+    if (r.alone) faults.push(`alone: band "${r.label}" heads no body of its own (${ALONE_FIX})`)
     if (r.ground && r.ground.cut !== r.ground.body)
       faults.push(
         `ground: ${r.what} "${r.label}" ${r.ground.cut} over a ${r.ground.body} body (${CUTOUT_GROUND_FIX})`
@@ -108,6 +117,20 @@ function readCutouts(page: Page): Promise<CutoutRead[]> {
         foot(band, label, 'band')
         const body = band.nextElementSibling
         const ground = body && !body.matches('.su-rule-head') && shown(body) ? groundOf(body) : ''
+        // Attached: the body is painted itself (a panel), or what it holds
+        // sits flush on the strip's foot (rows). Anything else stands alone.
+        if (shown(band) && shown(label) && !band.closest('[role="dialog"]')) {
+          const own = (e: Element) => {
+            const s = getComputedStyle(e)
+            return !clear(s.backgroundColor) || Number.parseFloat(s.borderTopWidth) > 0
+          }
+          const first = ground && body ? [...body.children].find(shown) : undefined
+          const flush =
+            first !== undefined &&
+            first.getBoundingClientRect().top - band.getBoundingClientRect().bottom <= 1
+          const attached = ground !== '' && body !== null && (own(body) || flush)
+          if (!attached) out.push({ what: 'band', label: words(label), off: 0, alone: true })
+        }
         if (ground && shown(label))
           out.push({
             what: 'band',

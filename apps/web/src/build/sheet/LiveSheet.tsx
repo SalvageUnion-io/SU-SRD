@@ -274,7 +274,9 @@ export function LiveSheet({
   // The one sticky bar, at every width: the name and the vitals in brief.
   const condensed = useCondensed(topRef)
 
-  const title = quoted ? `“${name}”` : name
+  // A name the player already typed in quotes is not quoted twice.
+  const bare = name.replace(/^["“”']+|["“”']+$/g, '')
+  const title = quoted ? `“${bare === '' ? name : bare}”` : name
   const game = band?.game
   // Inside another screen (Play's sheet pane): no `<main>`, and the phone switch swaps there.
   const embed = useSheetEmbed()

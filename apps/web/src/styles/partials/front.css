@@ -63,6 +63,36 @@
   .su-front-pitch__value {
     font-size: var(--text-hero);
   }
+
+  /* From a desktop's width the actions stand beside the words, in the room at
+     their right, so the pitch is two lines tall and what it opens on is in
+     view. */
+  .su-front-pitch {
+    align-items: end;
+    column-gap: var(--space-32);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .su-front-pitch__value,
+  .su-front-pitch__lede {
+    grid-column: 1;
+  }
+
+  .su-front-pitch__actions {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: flex-end;
+    max-width: 30rem;
+  }
+
+  .su-front-pitch__note {
+    align-self: start;
+    grid-column: 2;
+    grid-row: 2;
+    max-width: 30rem;
+    text-align: right;
+  }
 }
 
 /* ── The home (`index.page.tsx`, `HomeFront.tsx`) ─────────────────────────── */

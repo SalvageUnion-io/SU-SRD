@@ -243,7 +243,7 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
   L10: ['SchemaViewerIsland.test.tsx', 'ListingRail.test.tsx'],
   // ── hard-rules.md ──
   R0: ['designRoutes.test.ts', 'design-walk.e2e.ts'],
-  R1: ['chrome/slab-section', 'chrome/slab-style', 'SlabSection.test.tsx'],
+  R1: ['chrome/slab-section', 'chrome/slab-style', 'SlabSection.test.tsx', '_cutouts.ts#alone:'],
   R7: ['styling/entity-markup', 'biome.jsonc#R7'],
   R8: ['roll-instrument.e2e.ts'],
   R10: ['tokens/texture-placement', '_texture.ts', 'PlayFrame.test.tsx'],
