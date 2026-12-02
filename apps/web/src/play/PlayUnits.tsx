@@ -246,7 +246,15 @@ export function PlayPilotUnit({
         {injuries.length === 0 ? (
           <Stat label={playCopy('noInjuries')} size="mini" />
         ) : (
-          injuries.map((line) => <Stat key={line} label={line} size="mini" state="critical" />)
+          injuries.map((line) => (
+            <Stat
+              key={line}
+              label={line}
+              size="mini"
+              state="critical"
+              className="su-play-unit__injury"
+            />
+          ))
         )}
       </div>
       {result === null ? null : <DownResultLine result={result} />}

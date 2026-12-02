@@ -169,6 +169,12 @@ function BoardOptionControl({
           ? 'Boarded'
           : `Boarded · ${boardedName}`
         : 'Board'
+  /** The option's words with the Mech's name kept to a few letters' room (C5): a long one never pushes Downtime off a phone. */
+  const named = (word: string, name: string) => (
+    <>
+      {word} · <span className="su-seg__name">{name}</span>
+    </>
+  )
 
   if (mechs.length === 0) {
     return (
@@ -193,10 +199,15 @@ function BoardOptionControl({
         pressed={pressed}
         disabled={disabled || !boardable(only)}
         title={only.note ?? undefined}
-        aria-label={only.note === null ? undefined : `${text}, ${only.note}`}
+        aria-label={only.note === null ? text : `${text}, ${only.note}`}
         onClick={() => onChoose(only)}
       >
-        {text}
+        {downName !== null
+          ? text
+          : named(
+              pressed ? 'Boarded' : 'Board',
+              pressed && boardedName !== null ? boardedName : only.name
+            )}
       </SegmentedOption>
     )
   }
@@ -209,7 +220,9 @@ function BoardOptionControl({
       label={playCopy('chooseAMech', { label })}
       trigger={
         <>
-          {label}
+          {downName === null && pressed && boardedName !== null
+            ? named('Boarded', boardedName)
+            : label}
           <ChevronDown size={tokens.iconSize.mini} aria-hidden="true" style={GLYPH} />
         </>
       }

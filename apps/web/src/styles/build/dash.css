@@ -854,9 +854,12 @@
   flex-wrap: wrap;
 }
 
+/* The figures wrap to a second line before one runs off the sheet: a build
+   of mixed Tech Levels shows a cost for each (seven, at the most). */
 .su-mast .su-strip__figures {
   border-top: 0;
   flex: 0 1 auto;
+  flex-wrap: wrap;
 }
 
 .su-mast .su-strip__cell--figure {
@@ -876,10 +879,6 @@
    I1): a Tech 2 build's four costs all read, and the sheet never slides
    sideways. A wrapped line has no cell to rule off from, so the rules go. */
 @media not (width >= 40rem) {
-  .su-mast .su-strip__figures {
-    flex-wrap: wrap;
-  }
-
   .su-mast .su-strip__cell--figure + .su-strip__cell--figure {
     border-left: 0;
     padding-inline-start: 0;

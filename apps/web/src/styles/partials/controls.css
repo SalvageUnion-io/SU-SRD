@@ -522,6 +522,15 @@
   padding: 0 var(--space-12);
   white-space: nowrap;
 }
+/* A name an option carries (the Mech boarded) keeps to a few letters' room:
+   a long one is cut with an ellipsis, never the options beside it (C5). */
+.su-seg__name {
+  display: inline-block;
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
 .su-seg__option + .su-seg__option {
   border-left: var(--bw-hairline) solid var(--color-ink-30);
 }

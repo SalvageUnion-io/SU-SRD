@@ -163,12 +163,12 @@
 /* On the strip, a tally and a note read reversed. */
 .su-rule-head:not(.su-rule-head--sub) :is(.su-rule-head__tally, .su-rule-head__note) {
   align-self: center;
-  color: var(--su-on-kind, var(--color-paper));
+  color: var(--su-head-on, var(--su-on-kind, var(--color-paper)));
   padding-bottom: var(--space-2);
 }
 
 .su-rule-head:not(.su-rule-head--sub) .su-rule-head__tally > :is(i, small) {
-  color: var(--su-on-kind, var(--color-paper));
+  color: var(--su-head-on, var(--su-on-kind, var(--color-paper)));
 }
 
 .su-rule-head:not(.su-rule-head--sub) .su-rule-head__tally[data-state='critical'] > b {
@@ -190,7 +190,7 @@
 .su-rule-head:not(.su-rule-head--sub) > :is(.su-rule-head__tallies, .su-rule-head__note) {
   align-items: baseline;
   align-self: flex-start;
-  background-color: var(--su-kind, var(--color-ink));
+  background-color: var(--su-head-paint, var(--su-kind, var(--color-ink)));
   box-sizing: border-box;
   display: inline-flex;
   height: auto;
@@ -276,4 +276,57 @@
 .su-rule-head:not(.su-rule-head--sub) .su-stat-cell {
   height: var(--space-24);
   min-height: 0;
+}
+
+/*
+ * A head that stands alone (hard rule R1): one over cards, doors, a control
+ * or words on the ground, with no body of its own to open into, is a ruled
+ * label, never a band: its name in ink on the ground, over a rule of the
+ * kind's paint, its note and buttons on the name's line. The band and its
+ * cut-out are for a head with its body attached: a paper panel, rows that
+ * sit flush on the strip, a table. `e2e/_cutouts.ts` reads both at render.
+ */
+.su-rule-head:not(
+  .su-rule-head--sub,
+  thead *,
+  [role='dialog'] *,
+  .su-guide--page .su-guide__section > *,
+  :has(> #three-ways-in),
+  :has(> #contents),
+  .su-slab-section:is(.su-manual__lore, .su-manual__ability) > *,
+  .su-slab-section:has(
+      > .su-slab-section__body > :is(.su-chassis-ability, .su-dash-facts, .su-dash-prose)
+    )
+    > *,
+  .su-slab-section:not(.su-starter-shelf):has(
+      > .su-slab-section__body > :is(p, .su-entity-page__prose):first-child
+    )
+    > *,
+  .su-slab-section:has(
+      > .su-slab-section__body > :is(ul, ol):first-child:not(.su-mini-grid, .su-start-here__steps)
+    )
+    > *,
+  .su-class-brief > *,
+  :has(+ .su-discord)
+) {
+  /* Its note and tallies read in ink on the ground, with no paint of their own. */
+  --su-head-on: var(--color-ink-75);
+  --su-head-paint: transparent;
+  align-items: center;
+  background-color: transparent;
+  border-bottom: var(--bw-pill) solid var(--su-kind, var(--color-ink));
+  flex-wrap: wrap;
+  min-height: 0;
+  padding: 0 0 var(--space-4);
+  row-gap: var(--space-4);
+
+  & > .su-rule-head__label {
+    align-self: center;
+    background-color: transparent;
+    border: 0;
+    flex: 1 1 auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+  }
 }

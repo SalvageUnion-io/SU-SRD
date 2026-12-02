@@ -37,7 +37,7 @@
 import { useRouter } from '@tanstack/react-router'
 import { PRODUCT } from 'game-domain/product'
 import { useEffect, useState } from 'react'
-import { PageShell } from '../../components/app'
+import { Grid, PageShell } from '../../components/app'
 import { Button, Callout, Pending, SlabSection, Text } from '../../components/index'
 import { writeLastGame } from '../../lib/accountHint'
 import { PAGE_MEASURE } from '../../lib/pageMeasure'
@@ -123,6 +123,25 @@ function GameSections({ game }: { game: Game }) {
             gameName={game.name}
             pregens={game.organizer ? game.templateUnitIds : undefined}
           />
+          {/* What prepares the table and what fills it stand under the crew, in
+              the main column's room. */}
+          {(game.tableRunner || game.organizer) && (
+            <Grid min="16rem" gap={24}>
+              {/* The table runner's door to this Game's Prep (ADR-067 §3). */}
+              {game.tableRunner && <MediatorPrep gameId={gameId} />}
+              {/* The invite URL is administrative, so only the Organizer sees it
+                (ADR-030 §3); the server refuses `invites.link` to anyone else. */}
+              {game.organizer && (
+                // Its buttons are wider than the strip's room beside the title in
+                // this column, so they are the section's body, under its title.
+                <SlabSection as="h2" id="invite-link-heading" title={playGamesCopy('inviteLink')}>
+                  <div style={HUB_ACTIONS}>
+                    <InviteLink gameId={gameId} />
+                  </div>
+                </SlabSection>
+              )}
+            </Grid>
+          )}
           {/* Renders nothing until the Mediator has asked something. */}
           <ProposalInbox gameId={gameId} />
           {/* `ops.sent` is the Mediator's alone (`requireMediator`). */}
@@ -141,21 +160,8 @@ function GameSections({ game }: { game: Game }) {
               if (router) void router.navigate({ to: '/campaigns' })
             }}
           />
-          {/* The table runner's door to this Game's Prep (ADR-067 §3). */}
-          {game.tableRunner && <MediatorPrep gameId={gameId} />}
           {/* A former Mediator's own notes, read-only; nothing for anyone who wrote none. */}
           {!game.tableRunner && <FormerNotes gameId={gameId} />}
-          {/* The invite URL is administrative, so only the Organizer sees it
-              (ADR-030 §3); the server refuses `invites.link` to anyone else. */}
-          {game.organizer && (
-            // Its buttons are wider than the strip's room beside the title in
-            // this column, so they are the section's body, under its title.
-            <SlabSection as="h2" id="invite-link-heading" title={playGamesCopy('inviteLink')}>
-              <div style={HUB_ACTIONS}>
-                <InviteLink gameId={gameId} />
-              </div>
-            </SlabSection>
-          )}
           {/* Safety runs last, so the two columns end together. */}
           <GameSafety sign={sign} />
         </aside>

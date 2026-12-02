@@ -1754,3 +1754,13 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
 [data-rows] .su-entity-mini :is(.su-entity-mini__body, .su-entity-mini__head) {
   background-color: transparent;
 }
+
+/* On Play a box's long name (a unit's) takes two lines of its box's head at most, so the head
+   never grows taller than the gauges it stands over. */
+.su-play-root .su-entity-compact__heading--cut .su-entity-compact__title {
+  -webkit-box-orient: vertical;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
