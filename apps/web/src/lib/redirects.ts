@@ -265,7 +265,7 @@ export function retiredDocPage(path: string): string | null {
  * salvageunion.io/build:
  *
  *   - `/games`                               → `/campaigns/` (Your Games, at its own root)
- *   - `/games/:gameId[/mediate]`             → `/campaigns/:gameId[/mediate]`
+ *   - `/games/:gameId[/mediate|/prep]`       → `/campaigns/:gameId[/mediate|/prep]`
  *   - `/games/invite/:token`                 → `/campaigns/invite/:token`
  *   - `/games/:gameId/view/:kind/:entityId`  → `/<kind>s/:entityId` (the old crew
  *     view; the live read-only sheet takes the same row id)
@@ -300,6 +300,8 @@ export function retiredTarget(path: string): string | null {
     return invitePath(third)
   if (first === 'games' && parts.length === 3 && second !== undefined && third === 'mediate')
     return mediatePath(second)
+  if (first === 'games' && parts.length === 3 && second !== undefined && third === 'prep')
+    return `${gamePath(second)}/prep`
   if (first === 'games' && parts.length === 5 && third === 'view') {
     return fourth !== undefined && fifth !== undefined && isEntityKind(fourth)
       ? sheetPath(fourth, fifth)
