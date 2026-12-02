@@ -260,12 +260,13 @@ export function retiredDocPage(path: string): string | null {
  *   - `/sheet/:kind/:id`                     → `/<kind>s/:id` (`sheetPath`)
  *   - `/mechs/patterns`                      → `/patterns/`
  *
- * And intheunionnow.com's, once TanStack routes that redirected in the
+ * And the Games' own root before its rename, `/games/…`, with intheunionnow.com's, once TanStack routes that redirected in the
  * browser; that zone's Redirect Rule sends every path to the same path under
  * salvageunion.io/build:
  *
  *   - `/games`                               → `/campaigns/` (Your Games, at its own root)
- *   - `/games/:gameId`                       → `/campaigns/:gameId`
+ *   - `/games/:gameId[/mediate]`             → `/campaigns/:gameId[/mediate]`
+ *   - `/games/invite/:token`                 → `/campaigns/invite/:token`
  *   - `/games/:gameId/view/:kind/:entityId`  → `/<kind>s/:entityId` (the old crew
  *     view; the live read-only sheet takes the same row id)
  *   - `/join/:code`                          → `/campaigns/invite/:code` (an invite's
@@ -295,6 +296,10 @@ export function retiredTarget(path: string): string | null {
   if (first === 'invite' && parts.length === 2 && second !== undefined) return invitePath(second)
   if (first === 'games' && parts.length === 1) return GAMES_HOME
   if (first === 'games' && parts.length === 2 && second !== undefined) return gamePath(second)
+  if (first === 'games' && parts.length === 3 && second === 'invite' && third !== undefined)
+    return invitePath(third)
+  if (first === 'games' && parts.length === 3 && second !== undefined && third === 'mediate')
+    return mediatePath(second)
   if (first === 'games' && parts.length === 5 && third === 'view') {
     return fourth !== undefined && fifth !== undefined && isEntityKind(fourth)
       ? sheetPath(fourth, fifth)

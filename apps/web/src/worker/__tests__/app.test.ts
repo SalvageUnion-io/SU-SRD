@@ -413,6 +413,20 @@ describe('a retired address 301s to where it lives now', () => {
     })
   }
 
+  for (const [from, to] of [
+    ['/games', '/campaigns/'],
+    ['/games/g1', '/campaigns/g1'],
+    ['/games/g1/mediate', '/campaigns/g1/mediate'],
+    ['/games/invite/A1B2C3D4?ref=dm', '/campaigns/invite/A1B2C3D4?ref=dm'],
+  ] as const) {
+    it(`${from} at the Games' retired root → ${to}`, async () => {
+      const res = await worker.fetch(navigateTo(`https://salvageunion.io${from}`), envWith())
+
+      expect(res.status).toBe(301)
+      expect(res.headers.get('location')).toBe(to)
+    })
+  }
+
   it('leaves a live route under a retired prefix alone', async () => {
     for (const path of ['/campaigns/g1/view', '/join/a/b', '/dashboard/p1/x']) {
       const res = await worker.fetch(

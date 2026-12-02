@@ -23,11 +23,17 @@ export const GAMES_ROOT = '/campaigns'
  * Play's old root (ADR-062), retired by ADR-066: still the app's, so the Worker
  * runs first there and 301s each address to where it lives now.
  */
-export const RETIRED_PLAY_ROOT = '/play'
+const RETIRED_PLAY_ROOT = '/play'
 
-/** Whether a route inside the app is served at its own root (`/campaigns/…`, or the retired `/play/…`). */
+/** The Games' root before it was named `/campaigns`: retired the same way. */
+const RETIRED_GAMES_ROOT = '/games'
+
+/** Every retired root: the app's still, each address a 301. */
+export const RETIRED_ROOTS = [RETIRED_PLAY_ROOT, RETIRED_GAMES_ROOT] as const
+
+/** Whether a route inside the app is served at its own root (`/campaigns/…`, or a retired `/play/…` or `/games/…`). */
 function isRootRoute(route: string): boolean {
-  return [GAMES_ROOT, RETIRED_PLAY_ROOT].some(
+  return [GAMES_ROOT, ...RETIRED_ROOTS].some(
     (root) => route === root || route.startsWith(`${root}/`)
   )
 }

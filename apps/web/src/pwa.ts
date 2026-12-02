@@ -61,7 +61,7 @@
  */
 
 import type { VitePWAOptions } from 'vite-plugin-pwa'
-import { APP_BASE, GAMES_ROOT, RETIRED_PLAY_ROOT } from './lib/appBase'
+import { APP_BASE, GAMES_ROOT, RETIRED_ROOTS } from './lib/appBase'
 
 /** The one web manifest, at the site's root; every page links it. */
 export const SITE_MANIFEST = '/site.webmanifest'
@@ -100,7 +100,7 @@ const BUILDER_SHELL = `${APP_DIR}/index.html`
  * app rule below and `public/sw-lifecycle.js` spell it out as a literal, since
  * neither can import it (`__tests__/pwa.test.ts` holds both to it).
  */
-export const APP_PATH = new RegExp(`^(${APP_BASE}|${GAMES_ROOT}|${RETIRED_PLAY_ROOT})(/|$)`)
+export const APP_PATH = new RegExp(`^(${[APP_BASE, GAMES_ROOT, ...RETIRED_ROOTS].join('|')})(/|$)`)
 
 /**
  * The runtime rules, in match order. Each `urlPattern` is stringified into
@@ -112,7 +112,8 @@ export const RUNTIME_CACHING = [
     // The app, Build and Play: the network's shell, else the precached one.
     // `APP_PATH`, spelled out: workbox-build stringifies the function on its own.
     urlPattern: ({ request, url }: { request: Request; url: URL }) =>
-      request.mode === 'navigate' && /^(\/build|\/campaigns|\/play)(\/|$)/.test(url.pathname),
+      request.mode === 'navigate' &&
+      /^(\/build|\/campaigns|\/play|\/games)(\/|$)/.test(url.pathname),
     handler: 'NetworkOnly' as const,
     options: { precacheFallback: { fallbackURL: BUILDER_SHELL } },
   },

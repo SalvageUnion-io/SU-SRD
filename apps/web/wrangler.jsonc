@@ -129,7 +129,7 @@
     // pre-rendered, so a miss is genuinely a miss.
     "not_found_handling": "none",
     // `/`, for the Discord Activity's launch there (src/worker/index.ts).
-    // `/build`, `/campaigns` and below (and `/play`, retired, for its 301s): the app, whose Worker reads every answer
+    // `/build`, `/campaigns` and below (and `/play` and `/games`, retired, for their 301s): the app, whose Worker reads every answer
     // (src/worker/app.ts, `RUN_WORKER_FIRST`, which the routing test holds
     // equal). A positive list only: a negative pattern sends its matches
     // straight to the assets, and `true` would run the script for every SRD
@@ -141,7 +141,9 @@
       "/campaigns",
       "/campaigns/*",
       "/play",
-      "/play/*"
+      "/play/*",
+      "/games",
+      "/games/*"
     ]
   },
 

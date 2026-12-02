@@ -9,7 +9,7 @@ import { describe, expect, test } from 'bun:test'
 import { Glob } from 'bun'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { APP_BASE, appPath, GAMES_ROOT, RETIRED_PLAY_ROOT, routeInApp } from '../lib/appBase'
+import { APP_BASE, appPath, GAMES_ROOT, RETIRED_ROOTS, routeInApp } from '../lib/appBase'
 import {
   APP_PATH,
   NAVIGATION_TIMEOUT_SECONDS,
@@ -50,7 +50,8 @@ describe('the app paths', () => {
     appPath('/pilots/x'),
     GAMES_ROOT,
     appPath('/campaigns/x'),
-    RETIRED_PLAY_ROOT,
+    ...RETIRED_ROOTS,
+    '/games/invite/x',
     '/gamesroom/',
     '/',
     '/chassis/',
