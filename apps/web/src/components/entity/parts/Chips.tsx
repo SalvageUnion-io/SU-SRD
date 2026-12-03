@@ -6,6 +6,7 @@ import type { CSSVarStyle } from '../../../styles/cssVars'
 import type { Size } from '../../../styles/sizing'
 import { ActivationCost } from '../../atoms/ActivationCost'
 import { Stat } from '../../atoms/Stat'
+import { shortActionType } from './actionStamps'
 import type { ChipClass, ChipSet } from './chipSet'
 import { CHIP_CLASSES, costCell, RANK_KEY } from './chipSet'
 import { Facts } from './Facts'
@@ -100,7 +101,13 @@ export function Chips({
     economy: {
       nodes: [
         ...chips.durations.map((duration) => {
-          const cell = <Stat key={duration} label={duration} size={size} />
+          const cell = (
+            <Stat
+              key={duration}
+              label={chips.shortDurations ? shortActionType(duration) : duration}
+              size={size}
+            />
+          )
           const ref = linkable ? actionTypeRef(duration) : undefined
           return ref ? (
             <ChipLink key={duration} tag={{ key: duration, name: duration, ref }} linkable>

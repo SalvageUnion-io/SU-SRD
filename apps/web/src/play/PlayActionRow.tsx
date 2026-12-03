@@ -288,6 +288,7 @@ export function PlayActionRow({
       <Entity
         size="mini"
         context="play"
+        shortType
         model={titled}
         mode={OPENS_SOURCE}
         instance={entry.action.condition === 'destroyed' ? { condition: 'destroyed' } : undefined}

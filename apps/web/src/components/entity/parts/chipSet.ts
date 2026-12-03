@@ -11,6 +11,8 @@ import type { TagItem } from './tagItems'
 export type ChipSet = {
   /** The action type as the book prints it ("Turn Action", "Reaction"). */
   durations: string[]
+  /** The action type's chip reads its short word (`Turn`, C4); its link is the keyword's still. */
+  shortDurations?: boolean
   /** The activation cost as printed ("2 EP"), when it is read, not a control. */
   cost?: string
   /**

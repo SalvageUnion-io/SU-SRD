@@ -101,6 +101,8 @@ export type EntityProps = EntitySource &
     state?: ReactNode
     /** Mini only: its band in this tone, dulled (`MiniSlots.tint`): a Play action's source unit. */
     tint?: string
+    /** Mini only: its action type in its short word (`Turn`, C4): Play's action cards. */
+    shortType?: boolean
     /** Mini: its `state` is a control (a condition that steps), so its name is the link (C8). */
     stateActs?: boolean
     /** Mini: the uses slot after its state (C8), a live item's stepper. */
@@ -149,6 +151,7 @@ function EntityForm(props: EntityProps) {
     state,
     stateActs,
     tint,
+    shortType,
     trailing,
     uses,
     body: ownBody,
@@ -236,11 +239,13 @@ function EntityForm(props: EntityProps) {
             peekAt ||
             relations ||
             tint ||
+            shortType ||
             wholeName ||
             uses !== undefined ||
             controls !== undefined
               ? {
                   ...(tint ? { tint } : {}),
+                  ...(shortType ? { shortType } : {}),
                   ...(wholeName ? { wholeName } : {}),
                   ...(state ? { state } : {}),
                   ...(stateActs ? { stateActs } : {}),

@@ -74,6 +74,23 @@ describe('Mini chips', () => {
     }
   })
 
+  test("Play's action card reads its action type in its short word (C4)", () => {
+    const stamps = (short: boolean) => {
+      const { container } = render(
+        <Entity
+          size="mini"
+          context="play"
+          entity={get('abilities', 'Jury Rig')}
+          {...(short ? { shortType: true } : {})}
+        />
+      )
+      return [...container.querySelectorAll('.su-chips *')].map((el) => el.textContent)
+    }
+    expect(stamps(false)).toContain('Turn Action')
+    expect(stamps(true)).toContain('Turn')
+    expect(stamps(true)).not.toContain('Turn Action')
+  })
+
   test('an ability sets its tier numeral before its name, never a tree chip', () => {
     const { container } = render(
       <Entity size="mini" context="play" entity={get('abilities', 'Jury Rig')} />

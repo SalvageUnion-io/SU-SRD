@@ -49,6 +49,8 @@ export type MiniSlots = {
    * at a distance, never black.
    */
   tint?: string
+  /** Its action type in its short word (C4): Play's action cards. */
+  shortType?: boolean
   /**
    * What it is linked to, as relation chips before the cost (C11): a crewmate's
    * `MECH | Scrapper`. Where its host names it (Play's Crew, C11), never a stamp.
@@ -222,7 +224,8 @@ export function Mini({
   const chipsLink =
     !!body && !insidePeek && !toggle && !target.href && !target.onOpen && !slots.uses && !slots.menu
   const ownSet = chipsLink ? { ...own.set, tags: traitTags(model.traits) } : own.set
-  const set = slots.relations?.length ? { ...ownSet, relations: slots.relations } : ownSet
+  const related = slots.relations?.length ? { ...ownSet, relations: slots.relations } : ownSet
+  const set = slots.shortType ? { ...related, shortDurations: true } : related
   const state = [
     quantity && <Stat key="quantity" label={quantity.label} value={quantity.value} size="mini" />,
     slots.state,
