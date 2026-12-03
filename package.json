@@ -27,8 +27,16 @@
   },
   "overrides": {
     "@randsum/roller": "4.0.0",
+    "terser": "5.51.3",
     "miniflare": {
-      "undici": "7.30.1"
+      "undici": "7.30.1",
+      "ws": "8.23.0"
+    },
+    "@cloudflare/vite-plugin": {
+      "ws": "8.23.0"
+    },
+    "happy-dom": {
+      "ws": "8.23.0"
     },
     "@cloudflare/vitest-plugin": {
       "zod": "4.6.6"
@@ -38,10 +46,10 @@
     },
     "deepmerge": "file:./vendor/deepmerge",
     "filelist": {
-      "minimatch": "11.0.2"
+      "minimatch": "11.0.8"
     },
     "workbox-build": {
-      "glob": "14.0.3"
+      "glob": "14.0.6"
     },
     "@rolldown/binding-wasm32-wasi": {
       "@emnapi/core": "1.11.3",
