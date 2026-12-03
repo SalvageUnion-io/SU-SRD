@@ -1757,7 +1757,10 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
 
 /* On Play a box's long name (a unit's) takes two lines of its box's head at most, so the head
    never grows taller than the gauges it stands over. */
-.su-play-root .su-entity-compact__heading--cut .su-entity-compact__title {
+.su-play-root
+  .su-box
+  .su-entity-compact__heading--cut
+  .su-entity-compact__title:not(.su-entity-compact:not(.su-box) *) {
   -webkit-box-orient: vertical;
   display: -webkit-box;
   -webkit-line-clamp: 2;

@@ -324,8 +324,10 @@
 @media (width >= 40rem) {
   /* From sm the strip is the pane's ground, the ink card at its end: the step
      scrolls under a reserved foot, never under a card floating on it. */
+  /* From sm the bar's strip keeps to the step's frame: its rule ends where the card does. */
   .su-wiz-footer {
-    padding: var(--space-8) var(--space-20);
+    margin-inline: 0;
+    padding: var(--space-8) 0;
   }
 
   .su-wiz-pill {
@@ -416,8 +418,6 @@
 
   .su-wiz-footer {
     margin-block-end: calc(-1 * var(--space-32));
-    margin-inline: calc(-1 * var(--space-40));
-    padding-inline: var(--space-40);
   }
 }
 
