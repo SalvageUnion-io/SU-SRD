@@ -1,6 +1,6 @@
 # The Primitives Ruleset — Salvage Union Design System
 
-Canon for every primitive: a component breaking a rule is wrong; [the origin](https://claude.ai/artifact/5r8RNGXQc41ed6io4oYHXm) outranks it. Gates: [hard-rules.md](hard-rules.md).
+Canon for every primitive: a component breaking a rule is wrong; [the origin](https://claude.ai/artifact/5r8RNGXQc41ed6io4oYHXm) outranks it.
 
 ## The source: the Workshop Manual
 
@@ -26,7 +26,7 @@ Canon for every primitive: a component breaking a rule is wrong; [the origin](ht
    6. **Peek — the glance** — a Compact contentful (`PeekCard`) on a lifted plate, opened from a `data-peek` Mention or Tag by one `PeekHost` per app; terminal (E16).
    7. **Page — the entity's own route** — the Description first, plain; a chassis's stats as tiles, every other's on the band (E20); then rules, the art in a side column (EDL Forms 5).
       The body starts under the band; level-1 blocks sit 12px apart; nothing is centred in spare height.
-   8. **Front door — the cover** — `/`, `/build/` and `/campaigns/` signed out, sell the product in the site's own dress: one rust action, one outline beside it; Leyline Press credited by name, one ink link to buy the game; no price, banner or pop-up.
+   8. **Front door — the cover** — `/`, `/build/` and `/campaigns/` signed out, sell the product in the site's own dress: one rust action, one outline beside it; Leyline Press credited by name, one ink link to buy the game; no price, banner or pop-up. Signed in, `/` swaps name and actions for Welcome back.
    9. **Manage — the owner's desk** — Training Bay, Play hub, a Game, invites: paper under the area's band, level 0, Slab sections, Compacts that link.
       No stepper or in-place edit; acts are Buttons in a chip group or under a Slab, destruction `confirm`. Rust is the role's door (Play, Mediate); a make (+ New) is outlined (§3.14); Open and filters are ink.
    10. **Two measures** — Reference and Manage sit on `--page-measure` (a band title's words on it); a Live Sheet and Play fill the window. A phone page's first content is on its first screen.
@@ -42,7 +42,7 @@ Canon for every primitive: a component breaking a rule is wrong; [the origin](ht
    2. **§3.2 Stamps label · slabs section · tags cite** — a section head is a Slab (R1), a related thing a relation chip (C11).
    3. **§3.3 State is a treatment, not a hue** — strike / X / redline ride on the ontology hue; `status-bad` is the one damaged / redline / over-cap colour. Damaged dulls a band toward grey, Destroyed greys it; a Peek wears its trigger's band.
    4. **§3.4 Roll-tier colours are Discord-bot-only** — the web marks every outcome alike.
-   5. **§3.5 No gradient shading; closed colour set** — no colour outside §4; hard stops on §4 tokens, no smooth blends.
+   5. **§3.5 No gradient shading; closed colour set** — no colour outside §4; hard stops on §4 tokens.
       1. **Texture: the light speckle** — ink speckle on colour bands and tone headers, paper flecks on ink headers and unit stamps (R10).
       2. **One shading exemption** — `.su-pilot-panel` on `/about`; no precedent.
    6. **§3.6 Copy is 1:1 with SRD data** — a name it prints is a Mention (E4): a trait's name alone, a table's with "Table".

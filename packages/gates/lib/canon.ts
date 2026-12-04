@@ -55,6 +55,7 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
   '§1.8': [
     'frontDoor.model.test.ts',
     'StartHere.test.tsx',
+    'frontSignedIn.test.ts',
     '_hierarchy.ts#door-rust',
     'tokens/gradient',
   ],
