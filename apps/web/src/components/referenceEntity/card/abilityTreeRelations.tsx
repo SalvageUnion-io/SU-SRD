@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { EntityRef, RefAbility, RefMetaEntity } from 'salvageunion-reference'
-import { getEntitySlug, isAbility, SalvageUnionReference } from 'salvageunion-reference'
+import { getEntitySlug, isAbility, nameToSlug, SalvageUnionReference } from 'salvageunion-reference'
+import { grantorsOf } from 'salvageunion-reference/rules'
 import { classDrawingTree } from '../../../lib/rules/classPath'
 import { referenceEntityCopy } from '../../../messages/components-reference-entity'
 import type { Size } from '../../../styles/sizing'
@@ -27,6 +28,13 @@ export type EntityRelation = {
   value: string
   /** The entity it opens and Peeks; absent, the chip only reads (no route). */
   ref?: EntityRef
+  /** Its place on that entity's page: the tree on its class's (`treeAnchor`). */
+  fragment?: string
+}
+
+/** A tree's heading on its class's page, what its `TREE` chip lands on: `tree-advanced-hacking`. */
+export function treeAnchor(tree: string): string {
+  return `tree-${nameToSlug(tree)}`
 }
 
 /** A tree's level as a number, or none for a tree with no order (Legendary `L`, Generic `G`). */
@@ -46,6 +54,7 @@ export function abilityTreeRelations(entity: RefMetaEntity): EntityRelation[] {
       ...(owner
         ? {
             ref: { schemaName: 'classes', id: owner.id, slug: getEntitySlug(owner), name: tree },
+            fragment: `#${treeAnchor(tree)}`,
           }
         : {}),
     },
@@ -71,6 +80,20 @@ export function abilityTreeNeighbours(
 }
 
 /**
+ * A granted-only item's grantors (R63): the abilities it comes with, named on
+ * its Page as "Granted by", a header-only reference to each. None for anything
+ * a grant never names.
+ */
+export function grantedByNeighbours(
+  schemaName: string | undefined,
+  entity: RefMetaEntity
+): { label: string; abilities: RefAbility[] }[] {
+  if (!schemaName || !('name' in entity) || typeof entity.name !== 'string') return []
+  const abilities = grantorsOf(schemaName, { name: entity.name })
+  return abilities.length > 0 ? [{ label: referenceEntityCopy('grantedBy'), abilities }] : []
+}
+
+/**
  * The relations as chips, one node each (so `Chips` counts each in its lane):
  * each that has an entity is its relation `Tag`, which opens and Peeks it.
  */
@@ -78,11 +101,11 @@ export function relationChips(
   relations: readonly EntityRelation[],
   size: Size = 'compact'
 ): ReactNode[] {
-  return relations.map(({ label, value, ref }) =>
+  return relations.map(({ label, value, ref, fragment }) =>
     ref ? (
       <Tag
         key={`${label}-${value}`}
-        tag={relation(`${label}-${value}`, label, value, { ref })}
+        tag={relation(`${label}-${value}`, label, value, { ref, fragment })}
         linkable
         size={size}
         wrap

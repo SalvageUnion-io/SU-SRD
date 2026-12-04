@@ -9,15 +9,18 @@ import { respondWithSite, site } from './siteReply'
  * `/su bind` and `/su unbind`: which channel Play's rolls post to.
  *
  * `/su bind game:<Game>` binds the channel it runs in (its id, and its name
- * so Play can show `#salvage-run`) to one of your Games
- * (its Mediator or Organiser only); `/su bind` with no Game binds it to your
- * solo play. A Game posts to one channel and so does a person, so binding
- * again moves it. In a server, binding takes Manage Channels in the channel;
- * `/su unbind` releases it for whoever bound it, anyone with Manage Channels
- * there, or the Game's Mediator or Organiser, and rolls stop posting there.
+ * so Play can show `#salvage-run`), and the category it sits in, to one of
+ * your Games (its Mediator only, ADR-068 §6): the Activity opens that Game
+ * anywhere in the category (ADR-068 §6), while rolls post to this channel.
+ * `/su bind` with no Game binds the channel alone to your solo play. A Game
+ * posts to one channel and so does a person, so binding again moves it. A Game's
+ * bind asks only that role; a solo bind in a server takes Manage Channels in
+ * the channel. `/su unbind` releases it for the Game's Mediator, a solo
+ * binding's own binder, or anyone with Manage Channels there, and rolls stop
+ * posting there.
  * The site decides who may do what (`worker/shared/channelBindings.ts`) from
- * the permission the bot reads off the interaction; the bot refuses a bind
- * without it before asking, and otherwise only says what the site decided.
+ * the permission the bot reads off the interaction; the bot refuses a solo
+ * bind without it before asking, and otherwise only says what the site decided.
  *
  * Both replies are ephemeral, like every app reply that is about a person's
  * standing (`siteReply.ts`): a refusal names a role, and the confirmation
@@ -35,7 +38,7 @@ export const bindCommand = {
       .addStringOption((option) =>
         option
           .setName('game')
-          .setDescription('A Game you run (Mediator or Organiser); leave empty for solo play')
+          .setDescription('A Game you mediate; leave empty for solo play')
           .setRequired(false)
           .setAutocomplete(true)
       )
@@ -54,7 +57,7 @@ export const bindCommand = {
     }
     const focused = interaction.options.getFocused().toLowerCase()
     const choices = result.value.games
-      .filter((game) => game.mediator || game.organizer)
+      .filter((game) => game.mediator)
       .filter((game) => game.name.toLowerCase().includes(focused))
       .slice(0, 25) // Discord's hard cap on choices.
       .map((game) => ({ name: game.name.slice(0, 100), value: game.gameId }))
@@ -67,14 +70,14 @@ export const bindCommand = {
       await interaction.reply({ content: NO_CHANNEL, flags: MessageFlags.Ephemeral })
       return
     }
-    if (interaction.manageChannels === false) {
+    const game = interaction.options.getString('game')?.trim() || null
+    if (game === null && interaction.manageChannels === false) {
       await interaction.reply({
         content: BIND_NEEDS_MANAGE_CHANNELS,
         flags: MessageFlags.Ephemeral,
       })
       return
     }
-    const game = interaction.options.getString('game')?.trim() || null
     await respondWithSite(interaction, {
       call: (client) =>
         client.bindChannel(
@@ -82,7 +85,8 @@ export const bindCommand = {
           channelId,
           game,
           interaction.channelName,
-          interaction.manageChannels
+          interaction.manageChannels,
+          { categoryId: interaction.categoryId, guildId: interaction.guildId }
         ),
       render: (value) => boundContainer(value),
     })

@@ -12,11 +12,12 @@
 
 /**
  * Tech level — matches salvageunion-reference's `TechLevelSchema`: the numeric
- * tiers 1–6 plus the two non-numeric equipment tiers 'B' (Bio) and 'N' (Nanite).
+ * tiers 1–6 plus the two non-numeric equipment tiers 'B' (Bio) and 'N' (Nanite),
+ * and 'C' (Crawler), the class-granted gear's: your Union Crawler's Tech Level.
  * Per the Core Book "TECH LEVELS" box (p.3), TECH 6 covers "BIO AND NANITE TECH";
  * Bio/Nanite systems & modules exist in the catalog and must be selectable.
  */
-export type TechLevel = 1 | 2 | 3 | 4 | 5 | 6 | 'B' | 'N'
+export type TechLevel = 1 | 2 | 3 | 4 | 5 | 6 | 'B' | 'N' | 'C'
 
 /** The numeric Tech Levels, in order: the one home for the 1–6 range (Scrap pool buckets, steppers). */
 export const NUMERIC_TECH_LEVELS = [1, 2, 3, 4, 5, 6] as const
@@ -97,11 +98,13 @@ export type MechCapacityResult = {
   moduleSlotsMax: number
   violations: CapacityViolation[]
   /**
-   * Set when the loadout is exactly a pattern the book prints over its
-   * chassis's slots (`AS_PRINTED_OVERFLOW`): its over-slot counts are the
-   * book's, so they are reported here rather than as violations.
+   * Set when the loadout is a pattern the book prints over its chassis's
+   * slots (`AS_PRINTED_OVERFLOW`), or one of its lines still is: `systems`
+   * and `modules` say which lines are the book's own lists. An over-slot
+   * count on such a line is the book's, reported here rather than as a
+   * violation; the other line is counted as any loadout's is.
    */
-  asPrinted?: { pattern: string; cite: string }
+  asPrinted?: { pattern: string; cite: string; systems: boolean; modules: boolean }
 }
 
 /**

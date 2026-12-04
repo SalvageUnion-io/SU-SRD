@@ -71,7 +71,7 @@ describe('toEntityModel', () => {
     expect(model.bookStats).toEqual([])
   })
 
-  test("a range carries the book's codes for compact cells, the full bands as its value", () => {
+  test('a range is spelled out in compact cells too, never C/M (RR6-09)', () => {
     const action = need(
       SalvageUnionReference.Actions.all().find((a) => (a.range?.length ?? 0) > 1),
       'action with two range bands'
@@ -82,7 +82,7 @@ describe('toEntityModel', () => {
     )
     const bands = need(action.range, 'range bands')
     expect(range.value).toBe(bands.join(' / '))
-    expect(range.shortValue).toBe(bands.map((band) => band.charAt(0)).join('/'))
+    expect(range.shortValue).toBe(bands.join('/'))
   })
 
   test('a split action type keeps both halves, Mech and Pilot', () => {
@@ -199,9 +199,14 @@ describe('entityTone', () => {
   })
 
   test('gear rides the tech-level ramp, Bio and Nanite included', () => {
-    expect(entityTone('equipment', as({ ...base, techLevel: 3 }))).toBe('tl-3')
+    expect(entityTone('drones', as({ ...base, techLevel: 3 }))).toBe('tl-3')
     expect(entityTone('equipment', as({ ...base, techLevel: 'B' }))).toBe('tl-b')
     expect(entityTone('drones', as({ ...base, techLevel: 'N' }))).toBe('tl-n')
+  })
+
+  test('pilot equipment wears the pilot orange, never TL blue (ruleset §3.8)', () => {
+    expect(entityTone('equipment', as({ ...base, techLevel: 1 }))).toBe('pilot')
+    expect(entityTone('equipment', as({ ...base, techLevel: 6 }))).toBe('pilot')
   })
 
   test('systems and modules wear their tech level, as the book heads them (pp. 162–164, 188–190)', () => {
@@ -336,9 +341,9 @@ describe('toEntityModel — a player copy with picks and a host Tech Level', () 
     model.traits.find((t) => t.name === label)?.param
   const traitNames = (model: ReturnType<typeof toEntityModel>) => model.traits.map((t) => t.name)
 
-  test('bare, it is the book: TL1, 2 SP, Long', () => {
+  test("bare, it is the book: the crawler's Tech Level, 2 SP, Long", () => {
     const model = toEntityModel(sniper)
-    expect(fact(model, 'Tech Level')).toBe('1')
+    expect(fact(model, 'Tech Level')).toBe('CL')
     expect(fact(model, 'Damage')).toBe('2 SP')
     expect(fact(model, 'Range')).toBe('Long')
   })
@@ -363,5 +368,32 @@ describe('toEntityModel — a player copy with picks and a host Tech Level', () 
   test('a host Tech Level never changes what does not scale', () => {
     const plain = need(SalvageUnionReference.Equipment.all()[0], 'equipment') as RefMetaEntity
     expect(toEntityModel(plain, { techLevel: 6 }).facts).toEqual(toEntityModel(plain).facts)
+  })
+})
+
+describe("toEntityModel — class-granted gear's Tech Level is the crawler's (R44)", () => {
+  const fact = (model: ReturnType<typeof toEntityModel>, label: string) =>
+    model.facts.find((f) => f.label === label)?.value
+  const byName = (name: string) => {
+    const item = SalvageUnionReference.Equipment.getByName(name)
+    if (!item) throw new Error(`${name} missing`)
+    return item
+  }
+
+  test('bare, it reads CL and wears the class orange', () => {
+    const model = toEntityModel(byName('Camo Suit'))
+    expect(fact(model, 'Tech Level')).toBe('CL')
+    expect(model.tone).toBe('pilot')
+  })
+
+  test("a host's level is its level, scaling or not", () => {
+    expect(fact(toEntityModel(byName('Camo Suit'), { techLevel: 4 }), 'Tech Level')).toBe('4')
+  })
+
+  test('Mecha Companion keeps its Tech 3 floor (Core Book p.68)', () => {
+    const mecha = byName('Mecha Companion')
+    expect(fact(toEntityModel(mecha), 'Tech Level')).toBe('CL 3+')
+    expect(fact(toEntityModel(mecha, { techLevel: 2 }), 'Tech Level')).toBe('3')
+    expect(fact(toEntityModel(mecha, { techLevel: 5 }), 'Tech Level')).toBe('5')
   })
 })

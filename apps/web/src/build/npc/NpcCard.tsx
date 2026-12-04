@@ -29,8 +29,8 @@ const IDENTITY_LINE = {
 
 type CardProps = ComponentProps<typeof ReferenceEntityCard>
 
-/** A user-made NPC has no page in the Reference to link out to (the surface's `externalLink`). */
-const NO_REFERENCE_LINK: Partial<EntitySurfaceValue> = { externalLink: null }
+/** A user-made NPC has no page in the Reference to link out to (the surface's `referenceLinks`). */
+const NO_REFERENCE_LINK: Partial<EntitySurfaceValue> = { referenceLinks: false }
 
 type NpcCardProps = {
   npc: NpcView
@@ -39,7 +39,7 @@ type NpcCardProps = {
   size?: CardProps['size']
   /** Overrides the derived kicker ("Crawler crew · Med Bay" for a slot draft). */
   kicker?: string
-  /** The host's controls, the card's control slot (C8, hard rule R6): Open, Unassign. */
+  /** The host's controls, the card's control slot (C8): Open, Unassign. */
   controls?: CardProps['controls']
 }
 

@@ -4,6 +4,7 @@ import type { RefEntity, RefMetaEntity, RefObjectAnyPattern } from 'salvageunion
 import { resolveProvenance, toEntityModel } from 'salvageunion-reference'
 import { foregroundOn } from '../../design/contrast'
 import { borderWidth, color, layer, shadow, space } from '../../design/tokens'
+import { entityHref } from '../../lib/entityHref'
 import { referenceEntityCopy } from '../../messages/components-reference-entity'
 import type { CSSVarStyle } from '../../styles/cssVars'
 import { ChapterBand } from '../atoms/ChapterBand'
@@ -12,7 +13,7 @@ import type { ChapterTone } from '../atoms/chapterBandColor'
 import { CHAPTER_BAND_COLOR } from '../atoms/chapterBandColor'
 import { ModalShell } from '../containers/ModalShell'
 import { KindLabel } from '../entity'
-import { useEntityExternalLink } from '../entity/entitySurfaceContext'
+import { useReferenceLinks } from '../entity/entitySurfaceContext'
 import { EntityCardIdentityFooter } from './card/EntityCardIdentityFooter'
 import { EntityPageStamps } from './card/EntityPageStamps'
 import { resolveCardTone } from './card/entityCardTone'
@@ -102,22 +103,24 @@ function pageBand(entity: RefMetaEntity): { tone: ChapterTone; fill?: string } {
  * dialog resolves none of it: a list renders a dialog per Compact.
  *
  * The entity picker's middle column (`EntitySearcherFocus`) is this Page too,
- * outside a dialog: it names its own heading element (`titleAs`) and leaves the
- * Union bar its own colour (`matchBar`).
+ * outside a dialog: it names its own heading element (`titleAs`).
  */
 export function EntityDetailPage({
   entity,
   pattern,
   title,
   titleAs = Dialog.Title,
-  matchBar,
   titleSize,
+  credit,
   children,
 }: Pick<EntityDetailDialogProps, 'entity' | 'pattern' | 'title' | 'children'> & {
+  /**
+   * A user-made entity's credit ("Your design"), in the place of the book
+   * citation and the Reference link: it has no page in either (ruleset §3.9).
+   */
+  credit?: ReactNode
   /** The title's element: the dialog's title by default. */
   titleAs?: ElementType
-  /** Whether the band colours the Union bar (`ChapterBand`'s `matchBar`). */
-  matchBar?: boolean
   /** The notched title's size, where the band is narrower than a page (`ChapterBand`'s). */
   titleSize?: string
 }) {
@@ -125,15 +128,16 @@ export function EntityDetailPage({
   const band = pageBand(entity)
   const bandColor = band.fill ?? CHAPTER_BAND_COLOR[band.tone]
   const provenance = resolveProvenance(entity, pattern)
-  // The app's "View in the Reference" link, carried in the Page's foot.
-  const externalLink = useEntityExternalLink(entity as RefEntity)
+  // The app's way to the Reference is the Page's own title (and its foot's
+  // books): a user-made entity and a pattern have no page of their own there.
+  const referenceLinks = useReferenceLinks() && credit === undefined
+  const referenceHref = referenceLinks && !pattern ? entityHref(entity as RefEntity) : undefined
   const parent = pattern ? toEntityModel(entity, undefined, { pattern }).parent : undefined
   return (
     <>
       <ChapterBand
         // The band's title names the dialog (`ModalShell`'s `ownTitle`).
         as={titleAs}
-        matchBar={matchBar}
         titleSize={titleSize}
         tone={band.tone}
         fill={band.fill}
@@ -155,15 +159,23 @@ export function EntityDetailPage({
           )
         }
       >
-        {title}
+        {referenceHref ? (
+          // A Reference page, never the app's route: a plain anchor.
+          <a className="su-page-title-link" href={referenceHref}>
+            {title}
+          </a>
+        ) : (
+          title
+        )}
         <KindLabel kind={meta.typeLabel} />
       </ChapterBand>
       <div className="su-entity-dialog__body">{children}</div>
       {/* The foot wears the band, edge to edge with no ink rule, and names no
           kind (ruleset Source 2, E9). */}
       <EntityCardIdentityFooter
-        provenance={provenance}
-        externalLink={externalLink}
+        provenance={credit === undefined ? provenance : undefined}
+        outwardBooks={referenceLinks}
+        credit={credit}
         size="full"
         band={{ bandColor, onBand: foregroundOn(bandColor, 'ink') }}
         grain={band.tone === 'ink' ? 'paper' : 'ink'}
@@ -195,7 +207,8 @@ export function EntityDetailDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={title}
-      description={referenceEntityCopy('entityDisplayDetails')}
+      // Described by its kind, never a generic line (r5 C11): the band names it.
+      description={resolveEntityPageMeta(entity, pattern).typeLabel || title}
       ownTitle
       width="page"
       bare

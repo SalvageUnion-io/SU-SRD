@@ -20,6 +20,7 @@
  */
 import { SalvageUnionReference } from '../index'
 import type { RefMetaAction, RefMetaEntity, RefObjectChoice } from '../schemas/index'
+import { isGrantedOnly } from './grantedOnly'
 
 type DamageType = 'HP' | 'SP'
 
@@ -99,12 +100,15 @@ export function resolveCatalogChoiceEntities(
   const { schema, shortlist, filter } = catalogSpec(choice)
   if (!schema || schema.length === 0) return []
 
-  const all = SalvageUnionReference.getAllBySchemaNames(schema).map((row) => row.entity)
+  // Granted-only gear is never a pick of its own (R63): only its grantor gives it.
+  const all = SalvageUnionReference.getAllBySchemaNames(schema)
+    .filter((row) => !isGrantedOnly(row.schemaName, row.entity))
+    .map((row) => row.entity)
 
   let entities: RefMetaEntity[]
   if (shortlist && shortlist.length > 0) {
-    // Without case: a trait shortlist names traits as the rules text does
-    // ("Ballistic"), while traits.json names them lower-case ("ballistic").
+    // Without case: a trait shortlist may name traits in the rules text's
+    // Title Case ("Heat Spike"), traits.json in sentence case ("Heat spike").
     const names = new Set(shortlist.map((n) => n.toLowerCase()))
     entities = all.filter((e) => typeof e.name === 'string' && names.has(e.name.toLowerCase()))
   } else if (filter) {

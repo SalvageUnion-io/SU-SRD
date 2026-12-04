@@ -5,12 +5,5 @@
  *
  *   - `StarterCard` (build/starterSet/StarterCard.tsx): the sheet's link
  *     laid over the whole Compact, its linked chips raised above it.
- *   - `srdEntityExternalLink` (components/shared/srdEntityExternalLink.tsx):
- *     the "View in the Reference" link, an `InlineRef` alone in a card's foot.
  */
 
-/* "View in the Reference": the prose link alone in a card's foot. */
-.su-srd-entity-external-link {
-  align-items: center;
-  display: inline-flex;
-}

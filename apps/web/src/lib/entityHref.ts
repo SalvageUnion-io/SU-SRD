@@ -54,8 +54,8 @@ export function hasPage(schemaName: string): boolean {
 }
 
 /**
- * An entity's page, from the record: the app's "View in the Reference" link
- * (`srdEntityExternalLink`). Root-relative: the app renders it as a plain
+ * An entity's page, from the record: where the app's Page links its title
+ * (`EntityDetailPage`). Root-relative: the app renders it as a plain
  * anchor, never through its router.
  *
  * Only a dataset record of a schema with pages has one. A record with no `id`

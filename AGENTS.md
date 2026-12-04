@@ -18,7 +18,7 @@ Guidance for every coding agent here. Instructions only: history is in git.
 ## UI Development
 
 - Reuse `apps/web/src/components` (`ReferenceEntityCard` for every SRD entity, `Box` for everything else) before building one-off UI.
-- Get CSS right first time by reasoning about the rendering context (float does nothing in grid/flex). Verify a visual change yourself: `bun run shot </route|app:/route> --width phone|column|page [--signed-in]` prints PNGs to read.
+- Reason about the rendering context (float does nothing in grid/flex). Verify a visual change: `bun run shot </route|app:/route> --width phone|column|page [--signed-in]` prints PNGs to read.
 - Entity lists are compact, header-only, clickable; nested entities render inside the parent's expanded view, never as separate grids. Ask if unsure how much detail to show.
 - Styling is tokens, style objects and one stylesheet ([`.claude/rules/styling.md`](.claude/rules/styling.md)); never a utility class.
 - Links, texture and page openers come from `EntitySurfaceProvider`; pass other props nested entity cards need explicitly; typecheck.
@@ -44,9 +44,9 @@ bun run build                      # reference generation + the app
 ## Code Conventions
 
 - Biome is the authority on imports, types and exports (`bun run lint`). **Bun** only, never npm/yarn.
-- Game-data types come from `salvageunion-reference` as `Ref*` (`RefChassis`, …). Generated files are never hand-edited.
+- Game-data types come from `salvageunion-reference` as `Ref*`. Generated files are never hand-edited.
 - Entity links use slugs, never UUIDs: `/chassis/mule/`.
-- Never run JSON data through a formatter that reflows arrays (`json.dump`); edit at the text level.
+- Game data: edit as text, no reflowing formatter (`json.dump`). A rules-value change is the owner's: one in the reference's `lib/dataRulings.ts` is ruled.
 - Styling bug: check the stylesheet wiring (`entry.css`'s layers, the app's import of it) before component or data logic.
 
 ## Merging

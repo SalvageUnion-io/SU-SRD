@@ -29,6 +29,7 @@ import type { Mech } from 'game-domain/schemas/mech'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import type { RefEntity, RefObjectContentBlock, RefObjectTrait } from 'salvageunion-reference'
 import {
+  crawlerTechLevelOf,
   getEntitySlug,
   parseContentBlockString,
   plainTraitText,
@@ -222,15 +223,15 @@ function actionFields(entity: RefEntity, actions: Action[]) {
     ...('traits' in entity && Array.isArray(entity.traits) ? entity.traits : []),
     ...(first?.traits ?? []),
   ] as RefObjectTrait[]
-  const uses = traits.find((trait) => trait.type === 'uses' && typeof trait.amount === 'number')
-  const hot = traits.find((trait) => trait.type === 'hot' && typeof trait.amount === 'number')
+  const uses = traits.find((trait) => trait.type === 'Uses' && typeof trait.amount === 'number')
+  const hot = traits.find((trait) => trait.type === 'Hot' && typeof trait.amount === 'number')
   const damage = first?.damage
   return {
     action: (first?.actionType && ACTION_CODES[first.actionType]) ?? '',
     range: (first?.range?.[0] && RANGE_CODES[first.range[0]]) ?? '',
     damage: damage ? `${damage.amount} ${damage.damageType}` : '',
     cost: first?.activationCost == null ? '' : String(first.activationCost),
-    traits: traits.filter((trait) => trait.type !== 'uses').map(traitLabel),
+    traits: traits.filter((trait) => trait.type !== 'Uses').map(traitLabel),
     usesMax: typeof uses?.amount === 'number' ? uses.amount : 0,
     heat: typeof hot?.amount === 'number' ? hot.amount : 0,
   }
@@ -274,7 +275,11 @@ function abilityItem(slug: string): FoundryItem | null {
   }
 }
 
-function equipmentItem(slug: string, pilot: Pilot): FoundryItem | null {
+function equipmentItem(
+  slug: string,
+  pilot: Pilot,
+  crawler: Pick<Crawler, 'techLevel'> | null
+): FoundryItem | null {
   const equipment = SalvageUnionReference.Equipment.getBySlug(slug)
   if (!equipment) return null
   const actions = visibleActions(equipment)
@@ -285,7 +290,9 @@ function equipmentItem(slug: string, pilot: Pilot): FoundryItem | null {
     img: token('equipment'),
     system: {
       description: [rulesHtml(equipment, actions, 'AP'), sourceLine(equipment)].join('\n').trim(),
-      techLevel: techLevelCode(equipment.techLevel),
+      // Class-granted gear's level is the crew's crawler's ('C'); with no
+      // crawler, its floor (Mecha Companion's 3, else Tech 1).
+      techLevel: techLevelCode(crawlerTechLevelOf(equipment, crawler?.techLevel ?? 1)),
       inventorySlots: equipmentSlotCost(equipment),
       ap: fields.cost,
       action: fields.action,
@@ -350,7 +357,7 @@ export function pilotToFoundry(
   const pilotClass = SalvageUnionReference.Classes.getBySlug(pilot.classRef)
   const items = [
     ...pilot.abilities.map(abilityItem),
-    ...pilot.equipment.map((slug) => equipmentItem(slug, pilot)),
+    ...pilot.equipment.map((slug) => equipmentItem(slug, pilot, crawler)),
   ].filter((item): item is FoundryItem => item !== null)
   return {
     ...actorShell('pilot', pilot.name, pilot.id),

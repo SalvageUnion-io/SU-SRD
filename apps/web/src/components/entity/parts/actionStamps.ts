@@ -13,3 +13,11 @@ export function actionTypeStamps(
   const own = formatActionType(actionType)
   return mechActionType ? [`${formatActionType(mechActionType)} (Mech)`, `${own} (Pilot)`] : [own]
 }
+
+/**
+ * An action type's short word, as Play's filter says it: "Turn Action" reads
+ * "Turn", "Short Action (Pilot)" reads "Short (Pilot)", "Reaction" as it is.
+ */
+export function shortActionType(stamp: string): string {
+  return stamp.replace(/ Action\b/, '')
+}

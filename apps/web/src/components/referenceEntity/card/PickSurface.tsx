@@ -15,7 +15,7 @@ export function PickSurface({ children }: { children: ReactNode }) {
   const parent = useContext(EntitySurfaceContext)
   const surface = useMemo(() => {
     const { openPage: _opens, ...rest } = parent
-    return { ...rest, hrefFor: NO_PAGE, externalLink: null }
+    return { ...rest, hrefFor: NO_PAGE, referenceLinks: false }
   }, [parent])
   return (
     <InsidePickContext.Provider value={true}>

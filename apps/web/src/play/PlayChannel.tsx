@@ -3,20 +3,24 @@
  * button and its ⋯ row open (`usePlayChannelControls`).
  *
  * Only someone who can bind is offered the way to: with nothing bound, the
- * ⋯'s "Discord channel" row, for a Game's Mediator or Organiser (or anyone,
+ * ⋯'s "Discord channel" row, for a Game's Mediator (or anyone,
  * solo) and nobody else, so a player is never shown a control that can only
  * say no. A bound channel is the bar's button for everyone, by its name.
  *
- * A channel is bound in Discord, not here: `/su bind` run in a channel binds
- * it to one of the caller's Games (the Mediator or the Organiser,
- * `mayBindChannel`), or with no Game to the caller's own solo play. So the
- * dialog explains that, and says what is bound now. The button names the
+ * A channel is bound in Discord: `/su bind` run in a channel binds it to one
+ * of the caller's Games (the Mediator, `mayBindChannel`),
+ * or with no Game to the caller's own solo play. So the dialog explains that,
+ * and says what is bound now; the Game's page also offers a pick (`pick`). The button names the
  * channel as it was when bound (`#salvage-run`), or by whose it is where the
  * binding kept no name (`channelButtonLabel`).
  */
 
-import type { CSSProperties } from 'react'
-import { Callout, ModalShell, tokens } from '../components/index'
+import { Copy } from 'lucide-react'
+import type { CSSProperties, ReactNode } from 'react'
+import { CopiedIcon, CopiedStatus, useCopied } from '../components/app'
+import { Button, Callout, ModalShell, tokens } from '../components/index'
+import { iconSize } from '../design/tokens'
+import { DISCORD_INSTALL_URL } from '../lib/constants'
 import { inlineCode } from '../lib/docPageStyles'
 import { formatDateTime } from '../lib/formatDate'
 import { playCopy } from '../messages/play'
@@ -33,6 +37,15 @@ const BODY = {
 
 const P = { margin: 0 } satisfies CSSProperties
 
+const NOTE = { color: tokens.color.ink75, margin: 0 } satisfies CSSProperties
+
+const ACTIONS = {
+  alignItems: 'center',
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: tokens.space[8],
+} satisfies CSSProperties
+
 const CODE = { ...inlineCode(), whiteSpace: 'nowrap' } satisfies CSSProperties
 
 type PlayChannelDialogProps = {
@@ -41,10 +54,23 @@ type PlayChannelDialogProps = {
   owner: ChannelOwner
   /** The bound channel, or null when none is. */
   binding: PlayBinding | null
+  /** The viewer may bind: offered the bot's install link and the command to copy. */
+  mayBind?: boolean
+  /** Binding without Discord open, where the screen offers it (the Game's page). */
+  pick?: ReactNode
 }
 
-export function PlayChannelDialog({ open, onClose, owner, binding }: PlayChannelDialogProps) {
-  const whose = owner.kind === 'solo' ? 'your solo play' : (owner.gameName ?? 'this Game')
+export function PlayChannelDialog({
+  open,
+  onClose,
+  owner,
+  binding,
+  mayBind = true,
+  pick,
+}: PlayChannelDialogProps) {
+  const { copied, flash } = useCopied()
+  const whose =
+    owner.kind === 'solo' ? playCopy('yourSoloPlay') : (owner.gameName ?? playCopy('thisGame'))
   return (
     <ModalShell
       open={open}
@@ -79,11 +105,42 @@ export function PlayChannelDialog({ open, onClose, owner, binding }: PlayChannel
             : playCopy('inTheDiscordChannelYou2')}{' '}
           {binding !== null && (
             <>
-              <code style={CODE}>{playCopy('suUnbind')}</code> stops posting.
+              <code style={CODE}>{playCopy('suUnbind')}</code>
+              {playCopy('stopsPosting')}
             </>
           )}
         </p>
-        {owner.kind === 'game' && <Callout>{playCopy('onlyTheGamesMediatorOr')}</Callout>}
+        {mayBind && (
+          <div style={ACTIONS}>
+            <Button
+              href={DISCORD_INSTALL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="ink"
+              size="compact"
+            >
+              {playCopy('addTheBot')}
+            </Button>
+            <Button
+              variant="ghost"
+              size="compact"
+              onClick={() => {
+                void navigator.clipboard?.writeText(playCopy('suBind')).then(flash)
+              }}
+            >
+              <CopiedIcon
+                copied={copied}
+                icon={<Copy aria-hidden="true" size={iconSize.compact} />}
+                size="compact"
+              />
+              {playCopy('copySuBind')}
+            </Button>
+            <CopiedStatus copied={copied} />
+          </div>
+        )}
+        {mayBind && binding === null && <p style={NOTE}>{playCopy('addTheBotFirst')}</p>}
+        {mayBind && open && pick}
+        {owner.kind === 'game' && <Callout>{playCopy('onlyTheGamesMediator')}</Callout>}
       </div>
     </ModalShell>
   )

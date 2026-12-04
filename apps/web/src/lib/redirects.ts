@@ -12,7 +12,8 @@
  * - The app's rules (`worker/app.ts`) for the paths under `/build` it
  *   no longer has (`retiredDocPage`, `retiredTarget`): the Worker runs first
  *   there, so `_redirects` never sees them. Play moved out from under the base
- *   to its own root, `/play` (ADR-062), so its old addresses are among them.
+ *   to `/play` (ADR-062), then became the Games' root and each pilot's Play
+ *   mode (ADR-066), so its old addresses are among them, at either root.
  *
  * A published URL never dies (ADR-043, decision 4). Pure: the Worker bundles it.
  */
@@ -25,7 +26,11 @@ import {
   mediatePath,
   sheetPath,
 } from 'game-domain/entityKinds'
-import { APP_BASE, appPath, underBase } from './appBase'
+import { APP_BASE, appPath, GAMES_ROOT, underBase } from './appBase'
+
+/** Your Games, the Games' root (ADR-066). */
+const GAMES_HOME = `${GAMES_ROOT}/`
+
 import { DOC_PAGES } from './docPages'
 import { searchHref } from './searchHref'
 
@@ -132,16 +137,11 @@ export function legacyItemHref(schemaId: string, slug: string): string {
 // ---------------------------------------------------------------------------
 
 /**
- * A site page that no longer exists, and where its address lands. The search
- * page went (the bar's dropdown is the search, EDL "Which form, where"): its
- * address goes to the home page, and the Worker keeps the query string, so
- * `/search/?q=mule` opens the Union bar's search on "mule". The bot's page
- * moved from `/discord/` to `/bot/`, beside its terms and privacy policy.
+ * A site page that no longer exists, and where its address lands. The bot's
+ * page moved from `/discord/` to `/bot/`, beside its terms and privacy policy.
+ * (`/search/` is a page again: every result for a query, r5 E3.)
  */
-const RETIRED_SITE_PAGES: ReadonlyMap<string, string> = new Map([
-  ['/search', '/'],
-  ['/discord', '/bot/'],
-])
+const RETIRED_SITE_PAGES: ReadonlyMap<string, string> = new Map([['/discord', '/bot/']])
 
 /**
  * Where a retired site page's address lands, with or without its trailing
@@ -250,27 +250,30 @@ export function retiredDocPage(path: string): string | null {
  * Play's and the sheets' addresses before Play had its own root (ADR-062),
  * from links pasted into Discord, bookmarks and installed apps:
  *
- *   - `/play/…`                              → `/play/…` at its own root:
- *     `/play/game/:gameId`                   → `/play/games/:gameId/mediate`,
- *     `/play/:pilotId`                       → `/play/pilots/:pilotId`, and
- *     every other Play path keeps its own (`/play/`, `/play/games/:gameId`)
- *   - `/invite/:token`                       → `/play/invite/:token`
+ *   - `/play/…`, here or at Play's retired root (ADR-066):
+ *     `/play/`                               → `/campaigns/`,
+ *     `/play/games/:gameId[/mediate]`        → `/campaigns/:gameId[/mediate]`,
+ *     `/play/invite/:token`                  → `/campaigns/invite/:token`,
+ *     `/play/pilots/:pilotId`, `/play/:pilotId` → `/pilots/:pilotId/play`,
+ *     `/play/game/:gameId`                   → `/campaigns/:gameId/mediate`
+ *   - `/invite/:token`                       → `/campaigns/invite/:token`
  *   - `/sheet/:kind/:id`                     → `/<kind>s/:id` (`sheetPath`)
  *   - `/mechs/patterns`                      → `/patterns/`
  *
- * And intheunionnow.com's, once TanStack routes that redirected in the
+ * And the Games' own root before its rename, `/games/…`, with intheunionnow.com's, once TanStack routes that redirected in the
  * browser; that zone's Redirect Rule sends every path to the same path under
  * salvageunion.io/build:
  *
- *   - `/games`                               → `/play/` (Your Games is Play's hub)
- *   - `/games/:gameId`                       → `/play/games/:gameId` (ADR-052 §5)
+ *   - `/games`                               → `/campaigns/` (Your Games, at its own root)
+ *   - `/games/:gameId[/mediate|/prep]`       → `/campaigns/:gameId[/mediate|/prep]`
+ *   - `/games/invite/:token`                 → `/campaigns/invite/:token`
  *   - `/games/:gameId/view/:kind/:entityId`  → `/<kind>s/:entityId` (the old crew
  *     view; the live read-only sheet takes the same row id)
- *   - `/join/:code`                          → `/play/invite/:code` (an invite's
+ *   - `/join/:code`                          → `/campaigns/invite/:code` (an invite's
  *     token is its old join code, so the invite page joins or explains)
- *   - `/dashboard/:pilotId`                  → `/play/pilots/:pilotId` (`PlayGate`
+ *   - `/dashboard/:pilotId`                  → `/pilots/:pilotId/play` (`PlayGate`
  *     resolves an old mech-keyed id to its pilot)
- *   - `/mediator/:gameId`                    → `/play/games/:gameId/mediate`
+ *   - `/mediator/:gameId`                    → `/campaigns/:gameId/mediate`
  *
  * Each lands where it lives now in one hop. A trailing slash names the same
  * address. A path under one of these prefixes that names none of these shapes
@@ -291,8 +294,14 @@ export function retiredTarget(path: string): string | null {
     return isEntityKind(second) ? sheetPath(second, third) : null
   if (first === 'mechs' && second === 'patterns' && parts.length === 2) return '/patterns/'
   if (first === 'invite' && parts.length === 2 && second !== undefined) return invitePath(second)
-  if (first === 'games' && parts.length === 1) return '/play/'
+  if (first === 'games' && parts.length === 1) return GAMES_HOME
   if (first === 'games' && parts.length === 2 && second !== undefined) return gamePath(second)
+  if (first === 'games' && parts.length === 3 && second === 'invite' && third !== undefined)
+    return invitePath(third)
+  if (first === 'games' && parts.length === 3 && second !== undefined && third === 'mediate')
+    return mediatePath(second)
+  if (first === 'games' && parts.length === 3 && second !== undefined && third === 'prep')
+    return `${gamePath(second)}/prep`
   if (first === 'games' && parts.length === 5 && third === 'view') {
     return fourth !== undefined && fifth !== undefined && isEntityKind(fourth)
       ? sheetPath(fourth, fifth)
@@ -305,10 +314,24 @@ export function retiredTarget(path: string): string | null {
   return null
 }
 
-/** A Play path from under the base, at its own root and its current name. */
-function playTarget(parts: readonly string[]): string {
-  const [, second, third] = parts
-  if (parts.length === 3 && second === 'game' && third !== undefined) return mediatePath(third)
-  if (parts.length === 2 && second !== undefined && second !== 'games') return cockpitPath(second)
-  return parts.length === 1 ? '/play/' : `/${parts.join('/')}`
+/** The collections Play's old addresses named, never a pilot's id. */
+const PLAY_COLLECTIONS = new Set(['games', 'game', 'pilots', 'invite'])
+
+/**
+ * A Play path (`/play/…` at its retired root, or under the base) where it lives
+ * now: the Games' root, or the pilot's own page for a Cockpit (ADR-066).
+ */
+function playTarget(parts: readonly string[]): string | null {
+  const [, second, third, fourth] = parts
+  if (parts.length === 1) return GAMES_HOME
+  if (parts.length === 2 && second !== undefined && !PLAY_COLLECTIONS.has(second))
+    return cockpitPath(second)
+  if (second === 'game' && parts.length === 3 && third !== undefined) return mediatePath(third)
+  if (second === 'pilots' && parts.length === 3 && third !== undefined) return cockpitPath(third)
+  if (second === 'invite' && parts.length === 3 && third !== undefined) return invitePath(third)
+  if (parts.length === 2) return GAMES_HOME
+  if (second === 'games' && parts.length === 3 && third !== undefined) return gamePath(third)
+  if (second === 'games' && parts.length === 4 && third !== undefined && fourth === 'mediate')
+    return mediatePath(third)
+  return null
 }
