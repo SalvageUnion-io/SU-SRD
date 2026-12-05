@@ -189,6 +189,34 @@ describe('AssignPicker — through the store', () => {
     expect(live()).toEqual([`mech-to-pilot:${built.id}>${yara.id}`])
   })
 
+  test('a Training Bay pilot follows the Game mech they are given, and says what the move clears', async () => {
+    const store = useUnits.getState()
+    const fist = await store.create('mech', mechInput)
+    const nia = await store.create('pilot', { ...pilotInput, name: 'Nia', gameId: null })
+    const home = await store.create('crawler', { ...crawlerInput, name: 'Home', gameId: null })
+    await store.create('softLink', {
+      from: { type: 'pilot', id: nia.id },
+      to: { type: 'crawler', id: home.id },
+      type: 'pilot-to-crawler',
+    })
+
+    connected(
+      <AssignPicker
+        subject={{ type: 'pilot', id: nia.id }}
+        container={{ kind: 'shelf' }}
+        pick="mech"
+      />
+    )
+    fireEvent.click(screen.getByRole('button', { name: /assign mech to pilot/i }))
+    fireEvent.click(await screen.findByRole('radio', { name: /Iron Fist/ }))
+    // The move takes the pilot off their Training Bay crawler: said before the confirm.
+    expect(screen.getByText(/Home/)).toBeTruthy()
+    await confirmAndSettle(/confirm mech assignment/i)
+
+    expect(useUnits.getState().pilots.find((p) => p.id === nia.id)?.gameId).toBe('g1')
+    expect(live()).toEqual([`mech-to-pilot:${fist.id}>${nia.id}`])
+  })
+
   test('docking a mech leaves its pilot and its pilot’s crawler alone', async () => {
     const store = useUnits.getState()
     const pilot = await store.create('pilot', pilotInput)

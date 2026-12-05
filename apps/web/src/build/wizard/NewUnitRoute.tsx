@@ -13,6 +13,7 @@ import { buildWizardCopy } from '../../messages/build-wizard'
 import { useUnits } from '../../replica/units'
 import { DraftGate } from './DraftGate'
 import { NewEntityScreen } from './NewEntityScreen'
+import { offerNewMechToPilot } from './offerNewMech.model'
 import { useWizardReturn } from './useWizardReturn'
 
 const NEW_PATH = {
@@ -86,32 +87,11 @@ export function NewUnitRoute({
           // Your one pilot there already flies a Mech (a premade, say): the new
           // one is not swapped in unasked, but giving it to them is one press.
           const only = solePilotIn(ownPilots, gameId)
-          if (only === null) return
-          toast.message(
-            buildWizardCopy('mechHasNoPilotYet', {
-              mech: mech?.name ?? buildWizardCopy('theMech'),
-            }),
-            {
-              action: {
-                label: buildWizardCopy('giveToPilot', { pilot: pilotLabel(only) }),
-                onClick: () =>
-                  void assignLink(
-                    { type: 'mech', id: mechId },
-                    { type: 'pilot', id: only.id }
-                  ).then(
-                    () =>
-                      toast.success(
-                        buildWizardCopy('mechAssignedTo', {
-                          mech: mech?.name ?? buildWizardCopy('theMech'),
-                          pilot: pilotLabel(only),
-                        })
-                      ),
-                    (err: unknown) =>
-                      toast.error(failureMessage(err, buildWizardCopy('mechNotPaired')))
-                  ),
-              },
-            }
-          )
+          if (only !== null)
+            offerNewMechToPilot(
+              { id: mechId, name: mech?.name ?? buildWizardCopy('theMech') },
+              only
+            )
           return
         }
         toast.success(
