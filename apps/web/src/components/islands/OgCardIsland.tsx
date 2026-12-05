@@ -12,17 +12,18 @@ import { GameDataGate } from '../GameDataGate'
 import { BrandCard, OgCard } from '../index'
 
 /**
- * Build-only OG-card surface.
+ * The OG-card render surface.
  *
  * Renders the entity's link preview, `OgCard`: the same
  * ChapterBand, stat boxes and Union bar the pages are built from, at its own
- * 1200 × 630, so `scripts/og-screenshots.ts` photographs it 1:1. It replaced
+ * 1200 × 630, so the Worker's Browser Rendering screenshot
+ * (`src/worker/referenceOgImage.ts`) and the gallery photograph it 1:1. It replaced
  * the screenshot of the Catalog tile: the card keeps that pipeline's reason
  * (the preview is drawn by the page's own parts, so it cannot drift from
  * them) at the size a link preview is drawn.
  *
  * The entity is swappable from outside via `window.__ogSetEntity(schema, item)`,
- * so the screenshot tool loads this page ONCE per worker (game-data corpus +
+ * so the gallery loads this page ONCE per worker (game-data corpus +
  * island loaded a single time) and re-renders each entity in place instead of a
  * full navigation per entity — far faster and lighter, and it avoids the
  * under-load dynamic-import failures that per-navigation rendering hit.
@@ -80,7 +81,7 @@ function OgCardResolved() {
       return all.find((candidate) => getEntitySlug(candidate) === target.item) ?? null
     } catch {
       // An unknown schema in the query string: render no card, as for an
-      // unknown item. This page only exists for the OG screenshot script.
+      // unknown item. This page only exists to be screenshotted.
       return null
     }
   }, [target])
@@ -125,7 +126,7 @@ const SRD_KICKER = islandsCopy('referenceAndCharacterManager')
 
 /**
  * Deliberately NOT wrapped in `IslandErrorBoundary`: this is rendered by the
- * build-time screenshot script, never hydrated in a user's browser, so a
+ * Worker's screenshot and the gallery, never hydrated in a user's browser, so a
  * boundary would have no one to protect. The boundary is for islands that
  * resolve reference data at runtime.
  */

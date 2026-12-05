@@ -2,11 +2,8 @@ name: Deploy (Cloudflare)
 
 # Builds and deploys the site, the artwork Worker and the bot to Cloudflare Workers (ADR-033).
 #
-# WHY THE BUILD RUNS HERE AND NOT IN WORKERS BUILDS (ADR-033 §4). The site's build
-# provisions a headless Chromium to render ~850 per-entity OG images, which is a
-# poor fit for Cloudflare's build environment. Rather than split the build across
-# two systems — one surface here, two there — everything builds in Actions and
-# deploys with `wrangler`. One build path, and one place path-filtering lives.
+# Builds in Actions and deploys with `wrangler` (ADR-033 §4) until the move to
+# Workers Builds retires this workflow.
 #
 # THE GATE IS THE RULESET. A push to `main` is a merged PR, and the `main`
 # ruleset (strict, no bypass actors) merges only a branch that is up to date
@@ -23,9 +20,7 @@ name: Deploy (Cloudflare)
 #   build-web  the site's one build (the reference pages, then the app
 #              into `dist/build/`, ADR-050) (.github/actions/build-site).
 #              It uploads the exact `dist`
-#              it produced and pushes nothing anywhere. It also renders the
-#              OG images into that `dist`, best-effort: a failed render keeps
-#              the default og:image.
+#              it produced and pushes nothing anywhere.
 #   deploy     a matrix leg per surface in the deploy set, in parallel. NO
 #              leg starts until EVERY build job has finished green. The site's leg
 #              ships the artifact its build job uploaded — nothing is rebuilt
@@ -38,7 +33,7 @@ name: Deploy (Cloudflare)
 # chose.
 #
 # ARTIFACTS ARE BUILT HERE, NOT TAKEN FROM CI. CI's build has no release
-# SHA or OG images, and may carry the test sign-in seam; and CI path-filters per PR while this deploys
+# SHA, and may carry the test sign-in seam; and CI path-filters per PR while this deploys
 # per last recorded deploy, so a surface can need shipping on a commit where CI
 # skipped its build.
 #
@@ -221,8 +216,7 @@ jobs:
   # The bot has no build: wrangler bundles its Worker source
   # at deploy time, as CI's bundle-workers does.
 
-  # The site — the static reference pages, with their OG images rendered into
-  # the same `dist`, and the app in its `dist/build/`.
+  # The site — the static reference pages, and the app in its `dist/build/`.
   build-web:
     needs: plan
     if: contains(fromJSON(needs.plan.outputs.deploy), 'web')
@@ -241,11 +235,7 @@ jobs:
           # would render one commit of it.
           fetch-depth: 0
 
-      # The OG render runs inside it rather than in a job of its own, which
-      # paid a second checkout, install and artifact round trip on the
-      # deploy's critical path. Best-effort: a failed render (or browser
-      # install) keeps the default og:image and never stops the deploy.
-      - name: Build the site, render its OG images and upload it
+      - name: Build the site and upload it
         uses: ./.github/actions/build-site
         with:
           commit-ref: ${{ needs.plan.outputs.sha }}

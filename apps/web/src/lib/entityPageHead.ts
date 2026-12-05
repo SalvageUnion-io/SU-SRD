@@ -31,6 +31,12 @@ type EntityPageHead = {
   additional?: StructuredData
   /** The entity's art: the page's hero, which the head preloads. */
   assetUrl: string | undefined
+  /**
+   * The entity's own link-preview card, absolute (`ogImagePath`): its
+   * `og:image` when it has no art, rendered on request by the Worker
+   * (`src/worker/referenceOgImage.ts`).
+   */
+  cardImage: string
   /** The link preview's words and colour (`ogMetaFor`). */
   og: ReturnType<typeof ogMetaFor>
   /**
@@ -108,12 +114,9 @@ export function entityPageHead(head: EntityPageHead): DocumentMeta {
   }
 
   // An entity with art previews as its art (r4 F7): the artwork CDN's own
-  // rendered width of it, never the print-scan master. For one without, the
-  // og:image is NOT set here: the page emits the site-wide default
-  // (BaseLayout's DEFAULT_OG_IMAGE), and `scripts/og-screenshots.ts` rewrites
-  // the meta afterwards for each entity whose card PNG rendered, so a skipped,
-  // budget-capped or failed generation leaves a working default rather than an
-  // og:image that 404s.
+  // rendered width of it, never the print-scan master. One without previews as
+  // its own card, which the Worker renders on its first request and which
+  // falls back to the site-wide default when it cannot be drawn.
   //
   // The preload MUST carry the same srcset/sizes as the <img>, or it selects a
   // different candidate and the page downloads both files. See `cardImageSizes`.
@@ -126,7 +129,7 @@ export function entityPageHead(head: EntityPageHead): DocumentMeta {
     ...(head.previewDescription ? { ogDescription: head.previewDescription } : {}),
     ...(assetUrl
       ? { ogImage: assetDerivativeUrl(assetUrl, PREVIEW_ART_WIDTH), ogImageArt: true }
-      : {}),
+      : { ogImage: head.cardImage }),
     componentEmbed: head.componentEmbed,
     canonical,
     ogType: 'article',
