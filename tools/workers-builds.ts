@@ -68,9 +68,44 @@ export function previewOrigin(name: string): string {
 
 type Env = Record<string, string | undefined>
 
+/** What the commands touch outside themselves, so the tests can stand in for it. */
+export type Shell = {
+  /** Run a command with the build's output; throws when it fails. */
+  run(cmd: string[], opts?: { cwd?: string; env?: Env }): void
+  /** A command's output, or null when it fails. */
+  read(cmd: string[], cwd?: string): string | null
+  /** A file's text. */
+  file(path: string): string
+}
+
+/** The real one: Bun's processes, from the repo root. */
+export const SHELL: Shell = {
+  run(cmd, opts = {}) {
+    console.log(`$ ${cmd.join(' ')}`)
+    const proc = Bun.spawnSync(cmd, {
+      cwd: opts.cwd ?? ROOT,
+      env: { ...process.env, ...opts.env },
+      stdout: 'inherit',
+      stderr: 'inherit',
+    })
+    if (proc.exitCode !== 0) throw new Error(`${cmd.join(' ')} exited ${proc.exitCode}`)
+  },
+  read(cmd, cwd = ROOT) {
+    const proc = Bun.spawnSync(cmd, { cwd, stdout: 'pipe', stderr: 'pipe' })
+    return proc.exitCode === 0 ? proc.stdout.toString() : null
+  },
+  file: (path) => readFileSync(path, 'utf8'),
+}
+
+function git(sh: Shell, args: string[]): string {
+  const out = sh.read(['git', ...args])
+  if (out === null) throw new Error(`git ${args.join(' ')} failed`)
+  return out.trim()
+}
+
 /** The branch being built: Workers Builds names it, else git does. */
-function branchOf(env: Env): string {
-  return env.WORKERS_CI_BRANCH || git(['rev-parse', '--abbrev-ref', 'HEAD'])
+function branchOf(env: Env, sh: Shell): string {
+  return env.WORKERS_CI_BRANCH || git(sh, ['rev-parse', '--abbrev-ref', 'HEAD'])
 }
 
 /** The variables the site's build reads: its commit, and off `main` its Preview's origin. */
@@ -81,44 +116,17 @@ export function buildEnv(env: Env, branch: string, sha: string): Record<string, 
   }
 }
 
-function git(args: string[]): string {
-  const proc = Bun.spawnSync(['git', ...args], { cwd: ROOT, stdout: 'pipe', stderr: 'inherit' })
-  if (proc.exitCode !== 0) throw new Error(`git ${args.join(' ')} failed`)
-  return proc.stdout.toString().trim()
-}
-
-/** Run a command with the build's output, failing the build when it fails. */
-function run(cmd: string[], opts: { cwd?: string; env?: Env } = {}): void {
-  console.log(`$ ${cmd.join(' ')}`)
-  const proc = Bun.spawnSync(cmd, {
-    cwd: opts.cwd ?? ROOT,
-    env: { ...process.env, ...opts.env },
-    stdout: 'inherit',
-    stderr: 'inherit',
-  })
-  if (proc.exitCode !== 0) throw new Error(`${cmd.join(' ')} exited ${proc.exitCode}`)
-}
-
-/** The output of a command, or null when it fails. */
-function read(cmd: string[], cwd: string): string | null {
-  const proc = Bun.spawnSync(cmd, { cwd, stdout: 'pipe', stderr: 'pipe' })
-  return proc.exitCode === 0 ? proc.stdout.toString() : null
-}
-
-/** The whole history, for the changelog page: a shallow clone renders only its last commits. */
-function deepen(): void {
-  if (git(['rev-parse', '--is-shallow-repository']) !== 'true') return
-  run(['git', 'fetch', '--unshallow', '--no-tags', 'origin'])
-}
-
-function build(env: Env): void {
-  deepen()
-  const branch = branchOf(env)
-  const vars = buildEnv(env, branch, git(['rev-parse', 'HEAD']))
+function build(env: Env, sh: Shell): void {
+  // The whole history, for the changelog page: a shallow clone renders only its last commits.
+  if (git(sh, ['rev-parse', '--is-shallow-repository']) === 'true') {
+    sh.run(['git', 'fetch', '--unshallow', '--no-tags', 'origin'])
+  }
+  const branch = branchOf(env, sh)
+  const vars = buildEnv(env, branch, git(sh, ['rev-parse', 'HEAD']))
   console.log(
     `Building ${branch} at ${vars.VITE_COMMIT_REF} for ${vars.VITE_SITE_ORIGIN || 'production'}`
   )
-  run(['bun', '--filter', 'web', 'build'], { env: vars })
+  sh.run(['bun', '--filter', 'web', 'build'], { env: vars })
 }
 
 function refuseOff(branch: string, want: boolean, what: string): void {
@@ -129,11 +137,11 @@ function refuseOff(branch: string, want: boolean, what: string): void {
   }
 }
 
-function deploy(env: Env): void {
-  refuseOff(branchOf(env), true, 'deploy')
-  run(['bun', 'tools/d1-migrate.ts', 'su-shared'])
-  run(['bunx', 'wrangler', 'deploy'], { cwd: WEB })
-  run(['bash', 'tools/smoke-production.sh'])
+function deploy(env: Env, sh: Shell): void {
+  refuseOff(branchOf(env, sh), true, 'deploy')
+  sh.run(['bun', 'tools/d1-migrate.ts', 'su-shared'])
+  sh.run(['bunx', 'wrangler', 'deploy'], { cwd: WEB })
+  sh.run(['bash', 'tools/smoke-production.sh'])
 }
 
 /** The names in `wrangler … secret list --json` output. */
@@ -153,17 +161,20 @@ export function previewUrlOf(ndjson: string): string | null {
   return url
 }
 
-function preview(env: Env): void {
-  const branch = branchOf(env)
+function preview(env: Env, sh: Shell): void {
+  const branch = branchOf(env, sh)
   refuseOff(branch, false, 'preview')
   const name = previewName(branch)
-  run(['bun', 'tools/d1-migrate.ts', 'su-shared-preview'])
+  sh.run(['bun', 'tools/d1-migrate.ts', 'su-shared-preview'])
 
   // A Preview copies the base config's secrets when it is made, never after:
   // one made before a secret was added lacks it until it is made again.
-  const own = read(['bunx', 'wrangler', 'preview', 'secret', 'list', '--name', name, '--json'], WEB)
+  const own = sh.read(
+    ['bunx', 'wrangler', 'preview', 'secret', 'list', '--name', name, '--json'],
+    WEB
+  )
   if (own !== null) {
-    const base = read(
+    const base = sh.read(
       ['bunx', 'wrangler', 'preview', 'base-config', 'secret', 'list', '--json'],
       WEB
     )
@@ -171,40 +182,38 @@ function preview(env: Env): void {
     const missing = base === null ? [] : secretNames(base).filter((s) => !have.has(s))
     if (missing.length > 0) {
       console.log(`${name} lacks ${missing.join(' ')}: recreating it.`)
-      run(['bunx', 'wrangler', 'preview', 'delete', '--name', name, '-y'], { cwd: WEB })
+      sh.run(['bunx', 'wrangler', 'preview', 'delete', '--name', name, '-y'], { cwd: WEB })
     }
   }
 
   const out = join(mkdtempSync(join(tmpdir(), 'preview-')), 'preview.ndjson')
-  const sha = (env.WORKERS_CI_COMMIT_SHA || git(['rev-parse', 'HEAD'])).slice(0, 12)
-  run(['bunx', 'wrangler', 'preview', '--name', name, '--message', `${name}@${sha}`], {
+  const sha = (env.WORKERS_CI_COMMIT_SHA || git(sh, ['rev-parse', 'HEAD'])).slice(0, 12)
+  sh.run(['bunx', 'wrangler', 'preview', '--name', name, '--message', `${name}@${sha}`], {
     cwd: WEB,
     env: { WRANGLER_OUTPUT_FILE_PATH: out },
   })
-  const url = previewUrlOf(readFileSync(out, 'utf8'))
+  const url = previewUrlOf(sh.file(out))
   if (url !== previewOrigin(name)) {
     throw new Error(`the Preview is at ${url}, but its links were built for ${previewOrigin(name)}`)
   }
   console.log(`Preview: ${url} (the app: ${url}/build)`)
 }
 
-function deployBot(env: Env): void {
-  refuseOff(branchOf(env), true, 'deploy-bot')
+function deployBot(env: Env, sh: Shell): void {
+  refuseOff(branchOf(env, sh), true, 'deploy-bot')
   if (!env.DISCORD_TOKEN) {
     throw new Error(
       'no DISCORD_TOKEN build variable, so the slash commands could not be registered'
     )
   }
-  run(['bunx', 'wrangler', 'deploy'], { cwd: BOT })
+  sh.run(['bunx', 'wrangler', 'deploy'], { cwd: BOT })
   // The application id is public, written once in the bot's wrangler.jsonc.
-  const id = readFileSync(join(BOT, 'wrangler.jsonc'), 'utf8').match(
-    /"DISCORD_APPLICATION_ID":\s*"(\d+)"/
-  )?.[1]
+  const id = sh.file(join(BOT, 'wrangler.jsonc')).match(/"DISCORD_APPLICATION_ID":\s*"(\d+)"/)?.[1]
   if (!id) throw new Error('no DISCORD_APPLICATION_ID in apps/discord-bot/wrangler.jsonc')
-  run(['bun', 'run', 'deploy-commands:global'], { cwd: BOT, env: { DISCORD_CLIENT_ID: id } })
+  sh.run(['bun', 'run', 'deploy-commands:global'], { cwd: BOT, env: { DISCORD_CLIENT_ID: id } })
 }
 
-const COMMANDS: Record<string, (env: Env) => void> = {
+const COMMANDS: Record<string, (env: Env, sh: Shell) => void> = {
   build,
   deploy,
   preview,
@@ -213,7 +222,8 @@ const COMMANDS: Record<string, (env: Env) => void> = {
 
 export function cli(
   argv: readonly string[] = process.argv.slice(2),
-  env: Env = process.env
+  env: Env = process.env,
+  sh: Shell = SHELL
 ): number {
   const command = COMMANDS[argv[0] ?? '']
   if (!command) {
@@ -221,7 +231,7 @@ export function cli(
     return 2
   }
   try {
-    command(env)
+    command(env, sh)
     return 0
   } catch (error) {
     console.error(`FATAL: ${(error as Error).message}`)
