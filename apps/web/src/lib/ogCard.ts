@@ -1,9 +1,9 @@
 /**
  * The per-entity link preview: one `OgCard` per entity page,
- * screenshotted at build.
+ * screenshotted on request by the Worker (`src/worker/referenceOgImage.ts`).
  *
  * One module so the render surface (`OgCardIsland` on `/og-card/`), the
- * generator (`scripts/og-screenshots.ts`) and the pages that reference the
+ * Worker and the pages that reference the
  * output can never disagree about what the card says or where its PNG lives.
  */
 

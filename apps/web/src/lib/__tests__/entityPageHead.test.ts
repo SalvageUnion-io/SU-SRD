@@ -21,6 +21,7 @@ const head = (assetUrl: string | undefined, preview?: string) =>
     },
     source: 'Salvage Union Workshop Manual',
     assetUrl,
+    cardImage: 'https://salvageunion.io/chassis/mule.og.png',
     og: { ogTitle: 'Mule', ogDescription: 'Chassis · Workshop Manual · p.100', themeColor: '#000' },
     previewDescription: preview,
     componentEmbed: '{}',
@@ -72,9 +73,9 @@ describe('an entity page’s preview', () => {
     expect(meta.ogDescription).toBe('Chassis · SP 12.')
   })
 
-  it('without art: the card stays (the generator points the page at it)', () => {
+  it('without art: the image is its own card, which the Worker renders', () => {
     const meta = head(undefined, 'Chassis · SP 12.')
-    expect(meta.ogImage).toBeUndefined()
+    expect(meta.ogImage).toBe('https://salvageunion.io/chassis/mule.og.png')
     expect(meta.ogImageArt).toBeUndefined()
   })
 

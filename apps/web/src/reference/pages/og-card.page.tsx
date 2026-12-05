@@ -1,10 +1,11 @@
 /**
- * `/og-card` — the build-only OG-card render surface.
+ * `/og-card` — the OG-card render surface.
  *
  * A single static page that renders the link preview (`OgCard`)
- * for the entity named by `?schema=&item=`. `scripts/og-screenshots.ts` drives
- * chromium across every entity here after the build, screenshots the 1200 ×
- * 630 frame, and writes it to `dist/{schemaId}/{itemId}.og.png`.
+ * for the entity named by `?schema=&item=`. The Worker screenshots
+ * the 1200 × 630 frame through Browser Rendering when
+ * `/{schemaId}/{itemId}.og.png` is first asked for
+ * (`src/worker/referenceOgImage.ts`).
  *
  * Resolving the entity client-side (OgCardIsland) keeps the build to ONE page
  * instead of ~1,000. Excluded from the sitemap and noindexed.

@@ -24,7 +24,9 @@
  *     (`./photos.ts`).
  *   - `homebrew`: `GET /homebrew/patterns.json` → the players' shared
  *     patterns for the SRD's pages (`./homebrew.ts`).
- *   - `miss`: anything else → the site's miss (`./miss.ts`).
+ *   - `miss`: a reference page's `*.og.png` → its link-preview card, rendered
+ *     on request (`./referenceOgImage.ts`); anything else → the site's miss
+ *     (`./miss.ts`).
  */
 
 import {
@@ -41,8 +43,10 @@ import type { Env } from './env'
 import { handleErrorReport } from './errorReports'
 import { serveGameCall } from './gameCalls'
 import { serveHomebrew } from './homebrew'
+import type { ImageCache } from './linkPreview'
 import { serveMiss } from './miss'
 import { isPhotosPath, servePhotos } from './photos'
+import { referenceOgImage } from './referenceOgImage'
 import { serveAccountSocket, serveGameSocket, serveRoomsHealth } from './roomRoutes'
 import type { GameRoomStub } from './roomStubs'
 import { rooms } from './roomStubs'
@@ -86,6 +90,16 @@ function roomsRoute(request: Request, env: Env): Promise<Response> {
   return serveMiss(request, env)
 }
 
+/** A reference card's picture, or else the site's miss. */
+async function miss(request: Request, env: Env): Promise<Response> {
+  if (request.method === 'GET' || request.method === 'HEAD') {
+    const cache = (globalThis as { caches?: { default?: ImageCache } }).caches?.default
+    const card = await referenceOgImage(request, env, { cache })
+    if (card !== null) return card
+  }
+  return serveMiss(request, env)
+}
+
 /** Each route by its name in `WORKER_ROUTES`. */
 export const SERVE: Record<WorkerRouteName, Serve> = {
   errors: (request, env) =>
@@ -103,5 +117,5 @@ export const SERVE: Record<WorkerRouteName, Serve> = {
       : serveMiss(request, env),
   homebrew: (request, env) =>
     request.method === 'GET' ? serveHomebrew(new URL(request.url), env) : serveMiss(request, env),
-  miss: serveMiss,
+  miss,
 }
