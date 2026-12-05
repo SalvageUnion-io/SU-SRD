@@ -97,9 +97,7 @@ https://su-srd.alxjrvs.workers.dev/*
 # `/assets/*` is the ONLY content-hashed path the reference site emits — every image an
 # import references (eldridge-coast-map) lands there with a hash in its name.
 # Every other image is a FIXED name replaced in place when it changes: the
-# og:image and manifest icons, the favicons, the header logos, and the
-# per-entity `*.og.png` unfurls that `og:generate` rewrites whenever the card
-# rendering changes. Marking them `immutable` would mean a changed icon never
+# og:image and manifest icons, the favicons and the header logos. Marking them `immutable` would mean a changed icon never
 # reaches a returning visitor; the app's `_headers` makes the same call.
 #
 # One hour, then a day of stale-while-revalidate: a change arrives within the
@@ -125,12 +123,6 @@ https://su-srd.alxjrvs.workers.dev/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
 /logos/*
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
-
-# The unfurls sit beside their pages (`/chassis/mule.og.png`), one per schema
-# directory, so this one rule is a root splat on the `.og.png` suffix. Nothing
-# under `/assets/` carries that suffix: a hashed name ends in its hash.
-/*.og.png
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
 # HTML is the one thing that must never be cached: a deploy rotates the hashed
