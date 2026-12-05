@@ -164,6 +164,31 @@ describe('AssignPicker — through the store', () => {
     expect(live()).toEqual([`mech-to-pilot:${fist.id}>${yara.id}`])
   })
 
+  test('a Training Bay mech follows the Game pilot it is given to, and takes their seat', async () => {
+    const store = useUnits.getState()
+    const yara = await store.create('pilot', pilotInput)
+    const premade = await store.create('mech', mechInput)
+    await store.create('softLink', {
+      from: { type: 'mech', id: premade.id },
+      to: { type: 'pilot', id: yara.id },
+      type: 'mech-to-pilot',
+    })
+    const built = await store.create('mech', { ...mechInput, name: 'Hangar Queen', gameId: null })
+
+    connected(
+      <AssignPicker
+        subject={{ type: 'mech', id: built.id }}
+        container={{ kind: 'shelf' }}
+        pick="pilot"
+      />
+    )
+    await pick(/assign pilot to mech/i, 'Ghost', /confirm pilot assignment/i)
+
+    // The mech moved into the pilot's Game, and replaced the one they flew.
+    expect(useUnits.getState().mechs.find((m) => m.id === built.id)?.gameId).toBe('g1')
+    expect(live()).toEqual([`mech-to-pilot:${built.id}>${yara.id}`])
+  })
+
   test('docking a mech leaves its pilot and its pilot’s crawler alone', async () => {
     const store = useUnits.getState()
     const pilot = await store.create('pilot', pilotInput)

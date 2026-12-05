@@ -7,6 +7,10 @@ export const wiringCopy = messages({
   fromYourTrainingBay: 'From your Training Bay',
   movesIntoThisGame: '{name} moves into this Game, then is assigned.',
   moveInAndAssign: 'Move into this Game and assign',
+  inYourTrainingBay: 'In your Training Bay',
+  inYourGames: 'In your Games',
+  followsIntoTheirGame: '{name} moves into their Game, then is assigned.',
+  moveIntoTheirGameAndAssign: 'Move into their Game and assign',
   assignMechToPilot: 'Assign Mech to Pilot',
   aPilotFliesOneMech:
     'A Pilot flies one Mech and a Mech carries one Pilot — picking a Mech already flown moves it to this Pilot.',

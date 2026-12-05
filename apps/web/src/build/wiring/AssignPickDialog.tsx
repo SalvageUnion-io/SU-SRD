@@ -203,11 +203,49 @@ export function AssignPickDialog({
       : []
   const shelfIds = new Set(shelf.map((row) => row.id))
   const movesIn = shelfIds.has(selectedId) && scope?.kind === 'game' ? scope : null
-  const movingName = shelf.find((row) => row.id === selectedId)?.name ?? ''
-  const cleared =
-    movesIn === null
-      ? []
-      : assignmentsClearedByMove(useUnits.getState(), { type: pick, id: selectedId }, movesIn)
+
+  // In the Training Bay, a Pilot or Mech is offered your own of the other kind
+  // in your Games too: picked, this sheet's unit moves into that Game first, so
+  // a Mech built here is never cut off from the Pilot it was built for.
+  const pairsUp =
+    scope?.kind === 'shelf' &&
+    (subject.type === 'pilot' || subject.type === 'mech') &&
+    (pick === 'pilot' || pick === 'mech') &&
+    pick !== subject.type
+  const mineInAGame = (kind: 'pilot' | 'mech', e: ContainerFields & { id: string }) => {
+    if (containerOf(e).kind !== 'game' || excluded.has(e.id)) return false
+    const holder = holders.of(kind, e.id)
+    return holder === undefined || holder === holders.me
+  }
+  const abroad = !pairsUp
+    ? []
+    : pick === 'pilot'
+      ? (store?.pilots ?? livePilots)
+          .filter((e) => mineInAGame('pilot', e))
+          .map((e) => [containerOf(e), pilotCandidate(e)] as const)
+      : (store?.mechs ?? liveMechs)
+          .filter((e) => mineInAGame('mech', e))
+          .map((e) => [containerOf(e), mechCandidate(e)] as const)
+  /** The Game this sheet's unit follows the picked one into, or null. */
+  const follows = abroad.find(([, row]) => row.id === selectedId)?.[0] ?? null
+
+  const moving =
+    movesIn !== null
+      ? { ref: { type: pick, id: selectedId }, to: movesIn }
+      : follows !== null
+        ? { ref: { type: subject.type, id: subject.id }, to: follows }
+        : null
+  const held = useUnits.getState()
+  const movingName =
+    moving === null
+      ? ''
+      : (shelf.find((row) => row.id === moving.ref.id)?.name ??
+        (moving.ref.type === 'pilot'
+          ? held.pilots.find((p) => p.id === moving.ref.id)
+          : held.mechs.find((m) => m.id === moving.ref.id)
+        )?.name ??
+        '')
+  const cleared = moving === null ? [] : assignmentsClearedByMove(held, moving.ref, moving.to)
 
   function closeDialog() {
     onClose()
@@ -227,6 +265,11 @@ export function AssignPickDialog({
       // link never crosses containers), then is assigned.
       if (shelfIds.has(pickedId) && scope?.kind === 'game') {
         await useUnits.getState().update(pick, pickedId, moveTo(scope), CONTAINER_MOVE)
+      }
+      // From a Game: this sheet's unit follows the picked one into it.
+      const into = abroad.find(([, row]) => row.id === pickedId)?.[0]
+      if (into !== undefined && (subject.type === 'pilot' || subject.type === 'mech')) {
+        await useUnits.getState().update(subject.type, subject.id, moveTo(into), CONTAINER_MOVE)
       }
       await assignLink(from, to, store ?? useUnits.getState())
       onClose()
@@ -258,7 +301,11 @@ export function AssignPickDialog({
       groups={[
         {
           key: pick,
-          ...(shelf.length > 0 ? { title: wiringCopy('inThisGame') } : {}),
+          ...(shelf.length > 0
+            ? { title: wiringCopy('inThisGame') }
+            : abroad.length > 0
+              ? { title: wiringCopy('inYourTrainingBay') }
+              : {}),
           choices: candidates.map((c) => ({
             id: c.id,
             label: c.name,
@@ -274,27 +321,44 @@ export function AssignPickDialog({
             model: unitRowModel({ kind: pick, name: c.name, note: c.note, readings: c.readings }),
           })),
         },
+        {
+          key: 'abroad',
+          title: wiringCopy('inYourGames'),
+          choices: abroad.map(([, c]) => ({
+            id: c.id,
+            label: c.name,
+            model: unitRowModel({ kind: pick, name: c.name, note: c.note, readings: c.readings }),
+          })),
+        },
       ]}
       empty={emptyCopy(pick, scope, inScope > 0)}
       selected={selectedId || null}
       onSelect={setSelectedId}
       note={
-        movesIn === null
+        moving === null
           ? scope?.kind === 'game' && subject.type === 'mech' && pick === 'pilot'
             ? wiringCopy('aMechCarriesOnePilotHere')
             : copy.note
           : cleared.length > 0
             ? ROW_ACTION_COPY.enterGame({
                 name: movingName,
-                kind: pick,
+                kind: moving.ref.type as 'pilot' | 'mech',
                 game: null,
                 cleared,
               }).body.join(' ')
-            : wiringCopy('movesIntoThisGame', { name: movingName })
+            : movesIn !== null
+              ? wiringCopy('movesIntoThisGame', { name: movingName })
+              : wiringCopy('followsIntoTheirGame', { name: movingName })
       }
       error={error}
       confirmLabel={
-        pending ? copy.pending : movesIn === null ? copy.confirm : wiringCopy('moveInAndAssign')
+        pending
+          ? copy.pending
+          : movesIn !== null
+            ? wiringCopy('moveInAndAssign')
+            : follows !== null
+              ? wiringCopy('moveIntoTheirGameAndAssign')
+              : copy.confirm
       }
       confirmAria={copy.confirmAria}
       confirm={selectedId ? () => void handleConfirm(selectedId) : undefined}

@@ -110,7 +110,7 @@ export function RelatedUnits({
                     </Cluster>
                   ) : undefined,
                 }}
-                {...(editable && unit.kind !== 'companion' && (unit.change || unit.onUnassign)
+                {...(writes && unit.kind !== 'companion' && (unit.change || unit.onUnassign)
                   ? {
                       // R62: a unit's acts ride its ⋯, so its head stays one line (C2b).
                       controls: (
@@ -147,7 +147,7 @@ export function RelatedUnits({
                     }
                   : {})}
               />
-              {editable &&
+              {writes &&
                 unit.change?.({ open: changing === unit.key, onClose: () => setChanging(null) })}
             </li>
           ))}

@@ -4,8 +4,9 @@ import { pilotLabel } from 'game-domain/pilotLabel'
 import type { ReactNode } from 'react'
 import { toast } from '../../components/index'
 import { failureMessage } from '../../lib/connection/useServerAction'
+import { useOwnUnits } from '../../lib/entities'
 import { assignLink } from '../../lib/links/assignLink'
-import { pairNewMechInGame } from '../../lib/links/mechlessPilot'
+import { pairNewMechInGame, solePilotIn } from '../../lib/links/mechlessPilot'
 import { crewNewCrawler } from '../../lib/links/newCrawlerCrew'
 import type { NewUnitSearch } from '../../lib/newUnitRoute'
 import { buildWizardCopy } from '../../messages/build-wizard'
@@ -61,6 +62,7 @@ export function NewUnitRoute({
     mechId === undefined ? undefined : s.mechs.find((m) => m.id === mechId)
   )
   const paired = pilot ?? mech
+  const ownPilots = useOwnUnits('pilot')
   const game = search.game ?? (typeof paired?.gameId === 'string' ? paired.gameId : undefined)
   // Cancelling goes back to the page the build was started from: the Game's
   // page (`?game=`), or the Training Bay.
@@ -76,10 +78,42 @@ export function NewUnitRoute({
   // pilots and nobody can say whose, so the Crew's own "Assign" asks.
   const pairInGame = (mechId: string) => {
     if (kind !== 'mech' || search.game === undefined) return
-    pairNewMechInGame(mechId, search.game).then(
+    const gameId = search.game
+    pairNewMechInGame(mechId, gameId).then(
       (paired) => {
-        if (paired === null) return
         const mech = useUnits.getState().mechs.find((m) => m.id === mechId)
+        if (paired === null) {
+          // Your one pilot there already flies a Mech (a premade, say): the new
+          // one is not swapped in unasked, but giving it to them is one press.
+          const only = solePilotIn(ownPilots, gameId)
+          if (only === null) return
+          toast.message(
+            buildWizardCopy('mechHasNoPilotYet', {
+              mech: mech?.name ?? buildWizardCopy('theMech'),
+            }),
+            {
+              action: {
+                label: buildWizardCopy('giveToPilot', { pilot: pilotLabel(only) }),
+                onClick: () =>
+                  void assignLink(
+                    { type: 'mech', id: mechId },
+                    { type: 'pilot', id: only.id }
+                  ).then(
+                    () =>
+                      toast.success(
+                        buildWizardCopy('mechAssignedTo', {
+                          mech: mech?.name ?? buildWizardCopy('theMech'),
+                          pilot: pilotLabel(only),
+                        })
+                      ),
+                    (err: unknown) =>
+                      toast.error(failureMessage(err, buildWizardCopy('mechNotPaired')))
+                  ),
+              },
+            }
+          )
+          return
+        }
         toast.success(
           buildWizardCopy('mechAssignedTo', {
             mech: mech?.name ?? buildWizardCopy('theMech'),
