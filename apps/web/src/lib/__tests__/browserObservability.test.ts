@@ -283,8 +283,11 @@ describe('createBrowserObservability', () => {
     const { sent, transport } = recorder()
     const obs = createBrowserObservability({ transport })
     obs.init({ endpoint: ENDPOINT, target: new EventTarget() })
-    obs.captureException(10n)
-    expect(sent[0]?.report).toMatchObject({ name: 'NonError', message: '10' })
+    // A cycle, not a BigInt: the Discord SDK gives BigInt a toJSON once any file imports it.
+    const cycle: { self?: unknown; toString: () => string } = { toString: () => 'a cycle' }
+    cycle.self = cycle
+    obs.captureException(cycle)
+    expect(sent[0]?.report).toMatchObject({ name: 'NonError', message: 'a cycle' })
   })
 
   test('an oversized context is sent truncated, not dropped', () => {

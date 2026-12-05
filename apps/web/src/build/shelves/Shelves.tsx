@@ -84,6 +84,7 @@ import {
   pilotFact,
 } from '../../lib/shelves/shelfItems'
 import { VITAL } from '../../lib/units/readings'
+import { newMechForPilotHref } from '../../lib/wizard/fromGame'
 import { buildExportCopy } from '../../messages/build-export'
 import { buildShelvesCopy } from '../../messages/build-shelves'
 import { useEncounters, usePatterns, useTray } from '../../replica/collections'
@@ -285,6 +286,40 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
         {label}
       </Button>
     ) : undefined
+
+  // + New Mech asks who it is for while a pilot of yours is in a Game: built
+  // for them it lands in their Game, theirs to fly; built here it would stand
+  // in the Training Bay, a move away from them.
+  const gamePilots = pilots.filter((p) => typeof p.gameId === 'string')
+  const newMech =
+    gamePilots.length === 0 || !canWrite ? (
+      newLink('/mechs/new', buildShelvesCopy('newMech'))
+    ) : (
+      <HeaderMenu
+        variant="button"
+        size="compact"
+        trigger={buildShelvesCopy('newMech')}
+        label={buildShelvesCopy('newMech')}
+        chevron={false}
+        sections={[
+          gamePilots.map((p) => ({
+            id: p.id,
+            label: buildShelvesCopy('newMechForPilotInGame', {
+              pilot: pilotLabel(p),
+              game: games?.find((g) => g._id === p.gameId)?.name ?? buildShelvesCopy('aGame'),
+            }),
+            onSelect: () => go(newMechForPilotHref(p.id, p.gameId ?? null)),
+          })),
+          [
+            {
+              id: 'training-bay',
+              label: buildShelvesCopy('newMechForTheTrainingBay'),
+              onSelect: () => go('/mechs/new'),
+            },
+          ],
+        ]}
+      />
+    )
 
   const fromAMech: HeaderMenuItem[] =
     mechs.length === 0
@@ -513,7 +548,7 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
               <MechShelf
                 mechs={mechs}
                 readings={mechReadings}
-                action={newLink('/mechs/new', buildShelvesCopy('newMech'))}
+                action={newMech}
                 empty={buildShelvesCopy('noMechsYet')}
                 line={(m) => ({
                   under: underPilot(

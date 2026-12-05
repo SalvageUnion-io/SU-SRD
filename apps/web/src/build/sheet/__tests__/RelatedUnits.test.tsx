@@ -167,6 +167,25 @@ describe('RelatedUnits', () => {
     })
     expect(onUnassign).toHaveBeenCalledTimes(1)
   })
+
+  test('Read: a writer still has the ⋯ and its Change; a reader has none', async () => {
+    const change = mock(({ open }: { open: boolean }) => (open ? <p>Change picker open</p> : null))
+    const units = [{ key: 'mech', kind: 'mech' as const, name: 'Scrapper', change }]
+    const { unmount } = render(<RelatedUnits editable={false} units={units} />)
+    expect(screen.queryByRole('button', { name: 'Scrapper actions' })).toBeNull()
+    unmount()
+
+    render(<RelatedUnits editable={false} writes units={units} />)
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Scrapper actions' }))
+    })
+    await act(async () => {
+      fireEvent.click(
+        within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Change Mech' })
+      )
+    })
+    expect(screen.getByText('Change picker open')).toBeTruthy()
+  })
 })
 
 describe('LinkedUnitLink', () => {
