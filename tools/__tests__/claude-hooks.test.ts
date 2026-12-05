@@ -159,6 +159,26 @@ describe('settings.json deny rules', () => {
     expect(ask).toContain(rule)
   })
 
+  // `Bash(git *)` allows every other git command, so these still ask: global
+  // options (`git -C . push -f`) would slip past the push and reset rules, and
+  // the rest discard work with no undo.
+  test.each([
+    'Bash(git -*)',
+    'Bash(git clean*)',
+    'Bash(git checkout -- *)',
+    'Bash(git restore*)',
+    'Bash(git checkout -f*)',
+    'Bash(git checkout --force*)',
+    'Bash(git rm*)',
+    'Bash(git reset --keep*)',
+    'Bash(git tag -d*)',
+    'Bash(git update-ref -d*)',
+    'Bash(git reflog expire*)',
+    'Bash(git gc*)',
+  ])('asks before %s', (rule) => {
+    expect(ask).toContain(rule)
+  })
+
   test.each(['rebase', 'push --force-with-lease'])('never allows git %s outright', (cmd) => {
     expect(allow.filter((rule) => rule.startsWith(`Bash(git ${cmd}`))).toEqual([])
   })
