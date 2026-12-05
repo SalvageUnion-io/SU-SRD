@@ -46,7 +46,7 @@
     },
     "deepmerge": "file:./vendor/deepmerge",
     "filelist": {
-      "minimatch": "11.0.8"
+      "minimatch": "11.0.10"
     },
     "workbox-build": {
       "glob": "14.0.6"

@@ -3,7 +3,8 @@
 // pitch with the two ways most visits go (build, look something up), then
 // each a line and one action named for the slide, on a cut-out over the
 // footer, then the tagline's slide. Every slide has a way forward. A
-// signed-in reader also gets the doors to their own Training Bay and Games.
+// signed-in reader gets the doors to their own Training Bay and Games in
+// place of the name and its two actions.
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { assetUrl } from 'salvageunion-reference'
@@ -260,7 +261,8 @@ export function HomeHero() {
         </div>
         {/* A returning reader's own doors, served hidden and shown while
             somebody is signed in (`html[data-srd-signed-in]`, as Sign in
-            hides): the page is one HTML for every reader. */}
+            hides): the page is one HTML for every reader. Shown, they take
+            the place of the name and its two actions (§1.8, front.css). */}
         <nav
           className="su-front__show-yours su-grain--paper"
           aria-label={referenceCopy('showWelcomeBack')}
