@@ -292,8 +292,15 @@ describe('your own sheet', () => {
     await view('pilot', MY_PILOT.id)
 
     expect(screen.getByRole('link', { name: /Iron Mongrel$/ })).toBeTruthy()
-    // A mech link is undrawn from the mech, which is not yours.
-    expect(screen.queryByRole('button', { name: /^Iron Mongrel actions$/ })).toBeNull()
+    // Its ⋯ changes your pilot's Mech (in Read too); the link itself is undrawn
+    // from the mech, which is not yours, so it offers no Unassign.
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /^Iron Mongrel actions$/ }))
+    })
+    const acts = within(screen.getByRole('menu'))
+      .getAllByRole('menuitem')
+      .map((item) => item.textContent)
+    expect(acts).toEqual(['Change Mech'])
   })
 
   test("the Mediator's crawler lists crewmates' pilots as read-only rows to their live view", async () => {
