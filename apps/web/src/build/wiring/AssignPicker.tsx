@@ -28,6 +28,11 @@
  * Bay's move, ADR-037) and then assigns it, so an empty Game is never a dead
  * end. What the move clears is said before the player commits.
  *
+ * And the other way round: in the Training Bay, a pilot or mech is offered
+ * your own of the other kind in your Games ("In your Games"); picking one moves
+ * this sheet's unit into that Game and then assigns it, so a mech built in the
+ * Training Bay is never cut off from the pilot it was built for.
+ *
  * ## Which way the link points
  *
  * Fixed by the schema, not by which sheet you are on (`linkTypeFor`): a mech is

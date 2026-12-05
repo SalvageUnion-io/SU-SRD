@@ -3,7 +3,7 @@ import { mechFixture, pilotFixture, softLinkFixture } from '../../../components/
 import { resetStores } from '../../../replica/__tests__/resetStores'
 import { withSignedInBackend } from '../../../replica/__tests__/signedInBackend'
 import { useUnits } from '../../../replica/units'
-import { pairNewMechInGame, soleMechlessPilot } from '../mechlessPilot'
+import { pairNewMechInGame, soleMechlessPilot, solePilotIn } from '../mechlessPilot'
 
 // Assigning is a write: these run signed in.
 withSignedInBackend()
@@ -29,6 +29,17 @@ describe('soleMechlessPilot (LG-07)', () => {
 
   test('a pilot in another Game, or in the Training Bay, is not this Game’s', () => {
     expect(soleMechlessPilot([pilot('razor', 'g2'), pilot('solo', null)], [], 'g1')).toBeNull()
+  })
+})
+
+describe('solePilotIn', () => {
+  test('your one pilot in the Game, whether or not they fly a mech', () => {
+    expect(solePilotIn([pilot('razor', 'g1'), pilot('solo', null)], 'g1')?.id).toBe('razor')
+  })
+
+  test('none with two there, or with none', () => {
+    expect(solePilotIn([pilot('razor', 'g1'), pilot('mara', 'g1')], 'g1')).toBeNull()
+    expect(solePilotIn([pilot('razor', 'g2')], 'g1')).toBeNull()
   })
 })
 

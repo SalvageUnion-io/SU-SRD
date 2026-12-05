@@ -78,6 +78,8 @@ export const playGamesCopy = messages({
     'The same unit moves into this Game; nothing is copied. A Pilot brings their Mech, still assigned. You can move them back later.',
   moveIn: 'Move in',
   assignToAPilot: 'Assign to a Pilot…',
+  changeMech: 'Change Mech…',
+  assignAMech: 'Assign a Mech…',
   assignMechToAPilot: 'Assign {name} to a Pilot',
   yourPilotsHere: 'Your Pilots in this Game',
   noPilotOfYoursHere:

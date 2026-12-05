@@ -32,6 +32,16 @@ export function soleMechlessPilot<P extends Held>(
 }
 
 /**
+ * Your one pilot in the Game, mech or no mech: who a new mech there is offered
+ * to (never given unasked) when `soleMechlessPilot` names nobody because they
+ * already fly one, a premade say. `pilots` are your own alone.
+ */
+export function solePilotIn<P extends Held>(pilots: readonly P[], gameId: string): P | null {
+  const [only, ...rest] = pilots.filter((p) => p.gameId === gameId)
+  return only !== undefined && rest.length === 0 ? only : null
+}
+
+/**
  * Give a mech just made in a Game to the pilot it is plainly for. Resolves to
  * that pilot and the way back (the link deleted again), or null when nobody
  * is (`soleMechlessPilot`) and nothing was assigned.

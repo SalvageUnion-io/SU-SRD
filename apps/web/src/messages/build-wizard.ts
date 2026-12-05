@@ -107,6 +107,8 @@ export const buildWizardCopy = messages({
   mechNotGivenTo: 'The Mech could not be given to {name}.',
   pilotNotGivenTo: 'The Pilot could not be assigned to {name}.',
   mechAssignedTo: 'Assigned {mech} to {pilot}.',
+  mechHasNoPilotYet: '{mech} is in the Game with no Pilot.',
+  giveToPilot: 'Give to {pilot}',
   mechNotPaired:
     'The Mech was made, but could not be assigned to your Pilot. Assign it from the Crew.',
   theMech: 'the Mech',
