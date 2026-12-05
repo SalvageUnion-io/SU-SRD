@@ -37,6 +37,7 @@ import type { Crawler } from 'game-domain/schemas/crawler'
 import type { Mech } from 'game-domain/schemas/mech'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import { useState } from 'react'
+import { AssignPicker } from '../../build/wiring/AssignPicker'
 import { FieldError, RosterSkeleton } from '../../components/app'
 import { UnitDown } from '../../components/entity/UnitDown'
 import type { HeaderMenuItem, LedgerColumn, LedgerRow } from '../../components/index'
@@ -71,6 +72,7 @@ import { newInGameHref } from '../../lib/wizard/fromGame'
 import { playGamesCopy } from '../../messages/play-games'
 import { useGameListing } from '../../replica/gameListing'
 import { useGamesCall, useViewerId } from '../../replica/roomCalls'
+import { useUnits } from '../../replica/units'
 import { useTableRead } from '../../replica/useTable'
 import { AddFromTrainingBay } from './AddFromTrainingBay'
 import { AssignToPilot } from './AssignToPilot'
@@ -101,6 +103,9 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
   const rowActions = useRowActions(confirm, gameId)
   // The mech "Assign to a Pilot…" is open for.
   const [pairing, setPairing] = useState<{ id: string; name: string } | null>(null)
+  // The pilot "Change Mech…" is open for, and the Mech they fly now.
+  const [meching, setMeching] = useState<{ id: string; flies: string | undefined } | null>(null)
+  const softLinks = useUnits((s) => s.softLinks)
   const go = useGo()
 
   const members = useTableRead('games.members', { gameId })
@@ -271,6 +276,17 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
     }
     // Pair your mech with a pilot of yours here: the link is the mech's to
     // draw, so only on one this browser holds (ADR-037).
+    // And from the pilot's side: the Mech they fly, changed without opening
+    // their sheet (`AssignPicker`, which also offers your Training Bay's).
+    if (row.kind === 'pilot' && row.owner?.mine === true && row.localId !== null) {
+      const pilotId = row.localId
+      const flies = softLinks.find((l) => l.type === 'mech-to-pilot' && l.to.id === pilotId)
+      verbs.push({
+        id: 'change-mech',
+        label: playGamesCopy(flies === undefined ? 'assignAMech' : 'changeMech'),
+        onSelect: act(() => setMeching({ id: pilotId, flies: flies?.from.id })),
+      })
+    }
     if (row.kind === 'mech' && row.owner?.mine === true && row.localId !== null) {
       const mech = { id: row.localId, name: row.name }
       verbs.push({
@@ -529,6 +545,16 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
       )}
 
       <AssignToPilot gameId={gameId} mech={pairing} onClose={() => setPairing(null)} />
+      {meching !== null && (
+        <AssignPicker
+          subject={{ type: 'pilot', id: meching.id }}
+          container={{ kind: 'game', gameId }}
+          pick="mech"
+          filled={meching.flies !== undefined}
+          exclude={meching.flies === undefined ? [] : [meching.flies]}
+          control={{ open: true, onClose: () => setMeching(null) }}
+        />
+      )}
       {confirmDialog}
     </>
   )

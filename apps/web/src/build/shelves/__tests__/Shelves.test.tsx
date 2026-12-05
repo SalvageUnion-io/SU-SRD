@@ -308,6 +308,21 @@ describe('What a shelf says of a unit (L9)', () => {
   })
 })
 
+describe('+ New Mech', () => {
+  test('asks who it is for while a pilot of yours is in a Game', async () => {
+    await renderShelves()
+    const mechs = screen.getByRole('region', { name: 'Mechs' })
+    await act(async () => {
+      fireEvent.click(within(mechs).getByRole('button', { name: '+ New Mech' }))
+    })
+    const items = within(screen.getByRole('menu'))
+      .getAllByRole('menuitem')
+      .map((item) => item.textContent)
+    // Rook is in Tenacity: built for them it lands there, theirs to fly.
+    expect(items).toEqual(['For Rook in Tenacity', 'For the Training Bay'])
+  })
+})
+
 describe('+ Add a Mech', () => {
   test('offers your unassigned mechs first, and assigns the one picked', async () => {
     await renderShelves()

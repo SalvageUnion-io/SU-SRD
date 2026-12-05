@@ -927,6 +927,40 @@ describe('units in from Build (ADR-052 §3, §5)', () => {
     await forgetHeld(['mech', 'a-mech'], ['pilot', 'a-mine'])
   })
 
+  test('a pilot of yours changes their Mech from their row: Change Mech…', async () => {
+    setSyncStatus('live')
+    await emptyBay()
+    const store = useUnits.getState()
+    await store.adopt('pilot', pilotFixture({ id: 'a-mine', name: 'Roach-Boy', gameId: 'g1' }))
+    await store.adopt('mech', mechFixture({ id: 'a-mech', name: 'Iron Mongrel', gameId: 'g1' }))
+    await renderAs(ME, listing({ pilots: [MY_PILOT, THEIR_PILOT], mechs: [MY_MECH] }))
+    // The pilot's own verb, only on yours; with no Mech yet it reads Assign.
+    expect(await rowsOffering(['Roach-Boy', 'Ash', 'Iron Mongrel'], 'Assign a Mech…')).toEqual([
+      'Roach-Boy',
+    ])
+
+    const menu = await openMenu('Roach-Boy')
+    await act(async () => {
+      fireEvent.click(within(menu).getByRole('menuitem', { name: 'Assign a Mech…' }))
+    })
+    const dialog = await screen.findByRole('dialog', { name: 'Assign Mech to Pilot' })
+    await act(async () => {
+      fireEvent.click(await within(dialog).findByRole('radio', { name: 'Iron Mongrel' }))
+    })
+    await act(async () => {
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm Mech assignment' }))
+    })
+    const paired = () =>
+      useUnits
+        .getState()
+        .softLinks.some(
+          (l) => l.type === 'mech-to-pilot' && l.from.id === 'a-mech' && l.to.id === 'a-mine'
+        )
+    await settle(paired)
+    expect(paired()).toBe(true)
+    await forgetHeld(['mech', 'a-mech'], ['pilot', 'a-mine'])
+  })
+
   test('with nothing built it says so, and offers the ways to have one (LG-10)', async () => {
     setSyncStatus('live')
     await emptyBay()
