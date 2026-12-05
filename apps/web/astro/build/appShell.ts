@@ -3,7 +3,7 @@
  * (`astro/pages/build/index.astro`): the base stylesheet and the site's
  * manifest after the title, and the link-preview tags named for the
  * deployment's origin, so a Worker Preview's pasted link unfurls with its own
- * address (`VITE_SITE_ORIGIN`, `deploy-preview.yml`). The Worker's per-route
+ * address (`VITE_SITE_ORIGIN`, `tools/workers-builds.ts`). The Worker's per-route
  * tags already use the request's origin (`linkPreview.ts`).
  */
 

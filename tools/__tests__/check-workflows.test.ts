@@ -3,7 +3,6 @@ import { join } from 'node:path'
 import type { WorkflowContext, WorkflowFile } from '../check-workflows'
 import {
   checkAggregator,
-  checkDeployOrder,
   checkPathFilters,
   checkPinning,
   checkSecretsEnv,
@@ -79,84 +78,8 @@ jobs:
       - run: echo ok
 `
 
-const DEPLOY_TEXT = `
-on: workflow_dispatch
-jobs:
-  plan:
-    runs-on: ubuntu-latest
-    outputs:
-      stale: \${{ steps.surfaces.outputs.stale }}
-      deploy: \${{ steps.surfaces.outputs.deploy }}
-    steps:
-      - uses: ./.github/actions/setup-bun
-      - name: Decide which surfaces to deploy
-        id: surfaces
-        run: bun tools/deploy-surfaces.ts
-  build-srd:
-    needs: plan
-    if: contains(fromJSON(needs.plan.outputs.deploy), 'srd')
-    runs-on: ubuntu-latest
-    steps:
-      - run: bun --filter web build
-      - uses: actions/upload-artifact@v7
-        with:
-          name: srd-build
-  og-srd:
-    needs: [plan, build-srd]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: srd-build
-      - uses: actions/upload-artifact@v7
-        with:
-          name: srd-dist
-  build-app:
-    needs: plan
-    if: contains(fromJSON(needs.plan.outputs.deploy), 'app')
-    runs-on: ubuntu-latest
-    steps:
-      - run: bun run build
-      - uses: actions/upload-artifact@v7
-        with:
-          name: app-dist
-  deploy:
-    needs: [plan, build-srd, og-srd, build-app]
-    if: \${{ !cancelled() && !failure() && needs.plan.outputs.deploy != '[]' }}
-    strategy:
-      fail-fast: false
-      matrix:
-        app: \${{ fromJSON(needs.plan.outputs.deploy) }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v8
-        if: matrix.app == 'srd'
-        with:
-          name: srd-dist
-      - uses: actions/download-artifact@v8
-        if: matrix.app == 'app'
-        with:
-          name: app-dist
-      - run: bun run deploy
-  smoke:
-    needs: [plan, deploy]
-    if: \${{ !cancelled() && !failure() && needs.plan.outputs.stale != 'true' }}
-    runs-on: ubuntu-latest
-    steps:
-      - run: bash tools/smoke-production.sh
-  record:
-    needs: [plan, smoke]
-    if: \${{ !cancelled() && !failure() && needs.smoke.result == 'success' }}
-    permissions:
-      contents: write
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/github-script@v9
-`
-
 function ctx(overrides: {
   ci?: string
-  deploy?: string | null
   extra?: WorkflowFile[]
   manifests?: Record<string, object>
   missing?: string[]
@@ -185,9 +108,6 @@ function ctx(overrides: {
     ),
     ...(overrides.extra ?? []),
   ]
-  if (overrides.deploy !== null) {
-    files.push(yaml('.github/workflows/deploy-cloudflare.yml', overrides.deploy ?? DEPLOY_TEXT))
-  }
   const manifests = new Map<string, object>(
     Object.entries(
       overrides.manifests ?? {
@@ -337,17 +257,6 @@ describe('path-filters', () => {
     )
   })
 
-  test('a path the deploy treats as shared but ci.yml does not fails', () => {
-    const c = ctx({ ci: CI_TEXT.replace("              - 'bun.lock'\n", '') })
-    expect(checkPathFilters(c).failures).toContainEqual(
-      expect.stringContaining('ships every surface on a change to `bun.lock`')
-    )
-    const globbed = ctx({ ci: CI_TEXT.replace("              - 'tsconfig*.json'\n", '') })
-    expect(checkPathFilters(globbed).failures).toContainEqual(
-      expect.stringContaining('a change to `tsconfig*`, but')
-    )
-  })
-
   /** CI_TEXT with the root manifest read by a `manifest` step instead of `shared`. */
   const withManifestStep = (outputs: string) =>
     CI_TEXT.replace("              - 'package.json'\n", '').replace(
@@ -370,7 +279,7 @@ describe('path-filters', () => {
     )
   })
 
-  test("a file: override's directory must be shared in ci.yml and the deploy", () => {
+  test("a file: override's directory must be in ci.yml's shared group", () => {
     const manifests = {
       'package.json': { overrides: { deepmerge: 'file:./vendor/deepmerge', zod: '4.0.0' } },
       'packages/ref/package.json': { name: 'ref' },
@@ -460,156 +369,6 @@ describe('pinning', () => {
   })
 })
 
-/** A job-level `if:` line as the fixture writes it, `\${{ … }}` and all. */
-const jobIf = (expr: string) => `    if: \${{ ${expr} }}`
-
-/** The matrix deploy job's header and `needs:`, as the fixture writes them. */
-const NEEDS = '  deploy:\n    needs: [plan, build-srd, og-srd, build-app]'
-
-describe('deploy-order', () => {
-  test('passes when builds precede deploys, deploys precede smoke, smoke precedes record', () => {
-    expect(checkDeployOrder(ctx({})).failures).toEqual([])
-  })
-
-  test('a deploy job that does not wait for EVERY build fails', () => {
-    const deploy = DEPLOY_TEXT.replace(NEEDS, '  deploy:\n    needs: [plan, build-srd, og-srd]')
-    expect(checkDeployOrder(ctx({ deploy })).failures).toEqual([
-      expect.stringContaining('`deploy` does not need `build-app` — every build must finish'),
-      expect.stringContaining('`deploy` does not need `build-app` — it downloads `app-dist`'),
-    ])
-  })
-
-  test('transitive needs count — waiting on a job that waits is waiting', () => {
-    const deploy = DEPLOY_TEXT.replace(
-      '  record:\n    needs: [plan, smoke]',
-      '  record:\n    needs: [smoke]'
-    )
-    expect(checkDeployOrder(ctx({ deploy })).failures).toEqual([])
-  })
-
-  test('smoke that can run before a deploy, or a record before smoke, fails', () => {
-    const early = DEPLOY_TEXT.replace(
-      '  smoke:\n    needs: [plan, deploy]',
-      '  smoke:\n    needs: [plan]'
-    )
-    expect(checkDeployOrder(ctx({ deploy: early })).failures[0]).toContain(
-      '`smoke` does not need `deploy`'
-    )
-    const record = DEPLOY_TEXT.replace(
-      '  record:\n    needs: [plan, smoke]',
-      '  record:\n    needs: [plan]'
-    )
-    expect(checkDeployOrder(ctx({ deploy: record })).failures[0]).toContain(
-      '`record` does not need `smoke`'
-    )
-  })
-
-  test('a step inside a local composite action counts as the calling job’s', () => {
-    const deploy = DEPLOY_TEXT.replace(
-      '      - run: bun run build\n      - uses: actions/upload-artifact@v7\n        with:\n          name: app-dist\n',
-      '      - uses: ./.github/actions/build/\n'
-    )
-    const actions = [
-      yaml(
-        '.github/actions/build/action.yml',
-        'runs:\n  using: composite\n  steps:\n    - run: bun run build\n      shell: bash\n' +
-          '    - uses: actions/upload-artifact@v7\n      with:\n        name: app-dist\n'
-      ),
-    ]
-    expect(checkDeployOrder(ctx({ deploy, extra: actions })).failures).toEqual([])
-    // The action read through, not merely named: without it there is no build.
-    expect(checkDeployOrder(ctx({ deploy })).failures).toEqual([
-      expect.stringContaining('downloads `app-dist`, which no job uploads'),
-    ])
-  })
-
-  test('a post-build pass is not a build: only the job shipping its output waits for it', () => {
-    expect(DEPLOY_TEXT).toContain('  deploy:\n    needs: [plan, build-srd, og-srd, build-app]\n')
-    expect(checkDeployOrder(ctx({})).failures).toEqual([])
-  })
-
-  test('split deploy jobs: only the one shipping the post-build output waits for it', () => {
-    const srdLeg = `  deploy-web:
-    needs: [plan, build-srd, og-srd, build-app]
-    if: \${{ !cancelled() && !failure() && contains(fromJSON(needs.plan.outputs.deploy), 'srd') }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: srd-dist
-      - run: bun run deploy
-`
-    const split = DEPLOY_TEXT.replace(
-      `${NEEDS}\n`,
-      `${srdLeg}  deploy:\n    needs: [plan, build-srd, build-app]\n`
-    )
-      .replace(
-        "      - uses: actions/download-artifact@v8\n        if: matrix.app == 'srd'\n        with:\n          name: srd-dist\n",
-        ''
-      )
-      .replace('    needs: [plan, deploy]', '    needs: [plan, deploy-web, deploy]')
-    expect(checkDeployOrder(ctx({ deploy: split })).failures).toEqual([])
-
-    const early = split.replace(
-      '  deploy-web:\n    needs: [plan, build-srd, og-srd, build-app]',
-      '  deploy-web:\n    needs: [plan, og-srd]'
-    )
-    expect(checkDeployOrder(ctx({ deploy: early })).failures).toContainEqual(
-      expect.stringContaining('`deploy-web` does not need `build-app`')
-    )
-    const unsmoked = split.replace(
-      '    needs: [plan, deploy-web, deploy]',
-      '    needs: [plan, deploy]'
-    )
-    expect(checkDeployOrder(ctx({ deploy: unsmoked })).failures).toEqual([
-      expect.stringContaining('`smoke` does not need `deploy-web`'),
-    ])
-  })
-
-  test('a deploy that does not wait for the job uploading what it ships fails', () => {
-    const deploy = DEPLOY_TEXT.replace(NEEDS, '  deploy:\n    needs: [plan, build-srd, build-app]')
-    expect(checkDeployOrder(ctx({ deploy })).failures).toEqual([
-      expect.stringContaining('`deploy` does not need `og-srd` — it downloads `srd-dist`'),
-    ])
-  })
-
-  test('a download that no job uploads fails', () => {
-    const deploy = DEPLOY_TEXT.replace(
-      "        if: matrix.app == 'srd'\n        with:\n          name: srd-dist\n",
-      "        if: matrix.app == 'srd'\n        with:\n          name: srd-typo\n"
-    )
-    expect(checkDeployOrder(ctx({ deploy })).failures).toEqual([
-      expect.stringContaining('downloads `srd-typo`, which no job uploads'),
-    ])
-  })
-
-  test('a job behind a skippable job with only the implicit success() fails', () => {
-    const deploy = DEPLOY_TEXT.replace(
-      jobIf("!cancelled() && !failure() && needs.smoke.result == 'success'"),
-      "    if: needs.smoke.result == 'success'"
-    )
-    expect(checkDeployOrder(ctx({ deploy })).failures).toEqual([
-      expect.stringContaining('`record` has no explicit status function'),
-    ])
-  })
-
-  test('a record that does not require smoke to have succeeded fails', () => {
-    const deploy = DEPLOY_TEXT.replace(
-      jobIf("!cancelled() && !failure() && needs.smoke.result == 'success'"),
-      jobIf('!cancelled() && !failure()')
-    )
-    expect(checkDeployOrder(ctx({ deploy })).failures).toEqual([
-      expect.stringContaining("does not require `needs.smoke.result == 'success'`"),
-    ])
-  })
-
-  test('a workflow with no builds, deploys, smoke or record fails rather than passing empty', () => {
-    const deploy = 'on: workflow_dispatch\njobs:\n  a:\n    steps:\n      - run: echo hi\n'
-    expect(checkDeployOrder(ctx({ deploy })).failures).toHaveLength(4)
-    expect(checkDeployOrder(ctx({ deploy: null })).failures[0]).toContain('is missing')
-  })
-})
-
 describe('secrets-env', () => {
   /** A workflow with one job reading `secret`; `env` is its `environment:`, if any. */
   const job = (
@@ -640,6 +399,7 @@ describe('secrets-env', () => {
         secrets: ['CONVEX_DEPLOY_KEY', 'DISCORD_TOKEN'],
       },
     ],
+    retired: [],
     sentinel: null,
   }
   const run = (...extra: WorkflowFile[]) => checkSecretsEnv(ctx({ extra }), decl).failures
@@ -670,6 +430,7 @@ describe('secrets-env', () => {
         ...decl.environments,
         { name: 'preview', branches: ['**/*'], secrets: ['DISCORD_TOKEN'], reviewers: ['o'] },
       ],
+      retired: [],
       sentinel: null,
     }
     const runShared = (...extra: WorkflowFile[]) => checkSecretsEnv(ctx({ extra }), shared).failures
@@ -687,14 +448,19 @@ describe('secrets-env', () => {
     expect(run(job('GITHUB_TOKEN'), job('DISCORD_TOKEN', 'production'))).toEqual([])
   })
 
-  test('with no secret declared, no job reads one, so it fails as passing empty', () => {
-    const bare = {
-      environments: [{ name: 'production', branches: ['main'], secrets: [] }],
+  test('a retired deploy credential may be read by no job, inside an Environment or not', () => {
+    const moved = {
+      environments: [{ name: 'github-pages', branches: ['main'], secrets: [] }],
+      retired: ['CLOUDFLARE_API_TOKEN'],
       sentinel: null,
     }
-    expect(checkSecretsEnv(ctx({ extra: [job('DISCORD_TOKEN')] }), bare).failures[0]).toContain(
-      'would pass by doing nothing'
-    )
+    const runMoved = (...extra: WorkflowFile[]) => checkSecretsEnv(ctx({ extra }), moved).failures
+    expect(runMoved(job('GITHUB_TOKEN'))).toEqual([])
+    expect(runMoved(job('CLOUDFLARE_API_TOKEN', 'github-pages'))).toEqual([
+      expect.stringContaining(
+        "reads secrets.CLOUDFLARE_API_TOKEN, a deploy credential that lives in Cloudflare's"
+      ),
+    ])
   })
 
   test('no job reading a production secret fails rather than passing empty', () => {
@@ -743,9 +509,16 @@ describe('secrets-env', () => {
       ])
     })
 
-    test('a secret it does not map is named', () => {
+    test('a secret it does not map is named, a retired one too', () => {
       expect(withSentinel(sentinel(undefined, ['CONVEX_DEPLOY_KEY']))).toEqual([
         expect.stringContaining('does not map secrets.DISCORD_TOKEN'),
+      ])
+      const retiredToo = checkSecretsEnv(
+        ctx({ extra: [job('DISCORD_TOKEN', 'production'), sentinel()] }),
+        { ...decl, retired: ['CLOUDFLARE_API_TOKEN'], sentinel: SENTINEL }
+      ).failures
+      expect(retiredToo).toEqual([
+        expect.stringContaining('does not map secrets.CLOUDFLARE_API_TOKEN'),
       ])
     })
 

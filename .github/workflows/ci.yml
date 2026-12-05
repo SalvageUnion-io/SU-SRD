@@ -32,7 +32,7 @@ jobs:
     timeout-minutes: 15
     # The root package.json moves `shared` only beyond its `version`: every PR
     # into main bumps that (version-bump below), and a bump alone builds and
-    # ships nothing (tools/deploy-surfaces.ts reads it the same way).
+    # ships nothing.
     outputs:
       web: ${{ steps.filter.outputs.web == 'true' || steps.manifest.outputs.changed == 'true' }}
       workers: ${{ steps.filter.outputs.workers == 'true' || steps.manifest.outputs.changed == 'true' }}
@@ -62,8 +62,8 @@ jobs:
         id: filter
         with:
           filters: |
-            # tools/check-workflows.ts (path-filters) holds this list and
-            # tools/deploy-surfaces.ts SHARED_PATHS to each other.
+            # tools/check-workflows.ts (path-filters) holds this list against
+            # every app's workspace dependencies and `file:` overrides.
             shared: &shared
               - 'packages/salvageunion-reference/**'
               - 'bun.lock'
@@ -195,9 +195,9 @@ jobs:
   # shared database local to the runner: a PR gate makes no production calls.
   #
   # The build carries the test sign-in seam (`test-auth`), so Play's signed-in
-  # flows gate merges (#1632). That ships nothing: deploy-cloudflare.yml builds
-  # its own artifact against production ("ARTIFACTS ARE BUILT HERE, NOT TAKEN
-  # FROM CI"), never this `dist`, and the seam's server half is only this
+  # flows gate merges (#1632). That ships nothing: Workers Builds builds its
+  # own from the merged commit (tools/workers-builds.ts, ADR-033 §4), never
+  # this `dist`, and the seam's server half is only this
   # runner's `.dev.vars`. The seam renders nothing, so the
   # signed-out scans see the UI players get; the bundle budgets carry its few
   # hundred bytes inside their ~20% headroom.

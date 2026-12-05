@@ -49,7 +49,6 @@ export const OVER_BUDGET: Readonly<Record<string, number>> = {
   'packages/gates/rules/stylingOwnership.ts': 610,
   'tools/check-doc-drift.ts': 840,
   'tools/check-rules-fidelity.ts': 992,
-  'tools/check-workflows.ts': 628,
 }
 
 const SOURCE = /\.(tsx?|m?js)$/

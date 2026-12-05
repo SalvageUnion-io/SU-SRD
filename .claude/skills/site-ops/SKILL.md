@@ -55,7 +55,7 @@ bunx wrangler secret put DISCORD_CLIENT_SECRET   # the OAuth client, on stdin
 The Discord application lists `<origin>/auth/callback` as a redirect for
 every origin that signs in. A Preview with `AUTH_CALLBACK_ORIGIN` in its vars
 (`wrangler.jsonc`'s `previews`) comes back through that origin's callback,
-which hands the code to `pr-<n>-su-srd.alxjrvs.workers.dev`, so Discord lists
+which hands the code to `<branch>-su-srd.alxjrvs.workers.dev`, so Discord lists
 production's alone. Without the Discord pair `/auth/sign-in` answers 503.
 
 ## 2. Wire the Discord bot

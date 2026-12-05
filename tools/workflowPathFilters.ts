@@ -7,7 +7,6 @@ import type { Yaml } from 'gates/lib/workflowYaml'
 import { isObject, stepsOf } from 'gates/lib/workflowYaml'
 import { WORKERS } from './check-workers'
 import type { CheckResult, WorkflowContext } from './check-workflows'
-import { isShared, SHARED_PATHS } from './deploy-surfaces'
 
 const CI = '.github/workflows/ci.yml'
 
@@ -22,12 +21,6 @@ const APP_TO_FILTER: Record<string, string> = Object.fromEntries(
 
 /** Apps with no filter group, each with a reason and an exit condition. Empty. */
 const NO_FILTER_GROUP: Record<string, string> = {}
-
-/**
- * `SHARED_PATHS` entries ci.yml's `shared` group need not carry, each with a
- * reason. `packages/` is filtered per app: the dependency edges above.
- */
-const SHARED_BY_APP = new Set(['packages/'])
 
 /**
  * The `changes` job step that reads the root manifest beyond its `version`
@@ -61,10 +54,6 @@ function fileOverrideDirs(manifests: WorkflowContext['manifests']): string[] {
     .filter((spec): spec is string => typeof spec === 'string' && spec.startsWith('file:'))
     .map((spec) => spec.slice('file:'.length).replace(/^\.\//, '').replace(/\/$/, ''))
 }
-
-/** A path that falls under a deploy `SHARED_PATHS` entry, to match ci.yml's globs against. */
-const probeFor = (entry: string): string =>
-  entry.endsWith('/') ? `${entry}x` : entry.replace(/\*$/, '.json')
 
 /** The `dorny/paths-filter` groups in ci.yml's `changes` job, aliases expanded. */
 function filterGroups(ci: Yaml): Map<string, string[]> {
@@ -160,36 +149,21 @@ export function checkPathFilters(ctx: WorkflowContext): CheckResult {
 
   const shared = groups.get('shared') ?? []
   if (shared.length === 0) failures.push(`${CI} has no \`shared\` filter group.`)
-  const sharedPaths = shared.map((p) => new Bun.Glob(p))
-  const deployShared = sharedPaths.length
-    ? SHARED_PATHS.filter((entry) => !SHARED_BY_APP.has(entry))
-    : []
   const manifestStep = manifestStepProblems(ci, groups)
   if (manifestStep) failures.push(...manifestStep)
-  for (const entry of deployShared) {
-    if (entry === 'package.json' && manifestStep) continue
-    const probe = probeFor(entry)
-    if (!sharedPaths.some((glob) => glob.match(probe))) {
-      failures.push(
-        `tools/deploy-surfaces.ts ships every surface on a change to \`${entry}\`, but ${CI}'s ` +
-          `\`shared\` group does not cover it (\`${probe}\`) — such a change could deploy an app ` +
-          'whose build CI skipped. Add it to `shared`, or drop it from SHARED_PATHS.'
-      )
-    }
-  }
-  for (const dir of fileOverrideDirs(ctx.manifests)) {
-    if (!covers(shared, dir) || !isShared(`${dir}/x`)) {
+  const overrides = fileOverrideDirs(ctx.manifests)
+  for (const dir of overrides) {
+    if (!covers(shared, dir)) {
       failures.push(
         `package.json overrides a dependency with \`file:${dir}\`, but ${CI}'s \`shared\` group ` +
-          `or tools/deploy-surfaces.ts SHARED_PATHS does not cover it — a change there would ` +
-          `skip the build or the deploy. Add '${dir}/**' to \`shared\` and '${dir}/' to SHARED_PATHS.`
+          `does not cover it — a change there would skip every build. Add '${dir}/**' to \`shared\`.`
       )
     }
   }
   return {
     ok:
       `${edges} workspace dependency edge(s) across ${apps.length} app(s) covered by their ` +
-      `filter groups; ${deployShared.length} deploy-shared path(s) in \`shared\``,
+      `filter groups; ${overrides.length} \`file:\` override(s) in \`shared\``,
     failures,
   }
 }

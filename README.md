@@ -1,7 +1,6 @@
 # SUSRD
 
 [![CI](https://github.com/SalvageUnion-io/SU-SRD/actions/workflows/ci.yml/badge.svg)](https://github.com/SalvageUnion-io/SU-SRD/actions/workflows/ci.yml)
-[![Deploy](https://github.com/SalvageUnion-io/SU-SRD/actions/workflows/deploy-cloudflare.yml/badge.svg?branch=main)](https://github.com/SalvageUnion-io/SU-SRD/actions/workflows/deploy-cloudflare.yml)
 [![E2E (nightly)](https://github.com/SalvageUnion-io/SU-SRD/actions/workflows/e2e-nightly.yml/badge.svg?branch=main)](https://github.com/SalvageUnion-io/SU-SRD/actions/workflows/e2e-nightly.yml)
 [![CodeQL](https://github.com/SalvageUnion-io/SU-SRD/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/SalvageUnion-io/SU-SRD/actions/workflows/codeql.yml)
 
