@@ -87,11 +87,11 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
     `main` ruleset (`MAIN_RULESET` in `tools/environments.ts`): no deletion or force-push, PR only, strict `CI Success` + PR-title checks, CodeQL.
     Actions are allowlisted and SHA-pinned (zizmor); ruleset and Environments drift-checked nightly; no merge queue.
 28. **Deploy** <a id="deploy"></a>
-    `deploy-cloudflare.yml` on `main` push: plan → build → deploy → smoke → record (tag `deployed/cloudflare`); `tools/deploy-surfaces.ts` picks what ships, fails safe to everything; a dispatched `sha` rolls back.
+    Cloudflare Workers Builds on `main` push, per Worker (ADR-033 §4): `tools/workers-builds.ts` builds, migrates D1, deploys, smokes. Roll back in the dashboard.
     D1 migrates before the Worker ships and never back, so a migration is expand-only: a drop or rename lands once no deployed Worker reads it (`check-migrations.ts`).
 29. **Preview deploys** <a id="previews"></a>
-    A PR into `main` or a `su-io-*` release branch labelled `preview` gets a su-srd Preview `pr-<n>` (its own rooms) per push, linked in a comment, deleted on close.
-    The label is the approval (no Environment reviewer); Previews share the D1 `su-shared-preview`.
+    Every pushed branch gets a su-srd Preview named for it (its own rooms), rebuilt per push, linked on its PR.
+    Previews share the D1 `su-shared-preview`.
 30. **Dependencies** <a id="dependencies"></a>
     Dependabot updates Actions only; Bun deps by hand, pinned exactly, with a 3-day `bunfig.toml` cooldown.
     Declare every import; a shared runtime package is a root `catalog:` entry, a shared dev tool a root devDependency.

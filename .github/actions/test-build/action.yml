@@ -13,7 +13,7 @@ description: Build the site for a CI job that serves it locally, its shared data
 # both halves the seam needs to line up, `TEST_AUTH` in the Worker's
 # `.dev.vars` and `VITE_TEST_AUTH` in the build. Left off, the build is the
 # signed-out production variant. `build-web` and the nightly `e2e` set it;
-# neither `dist` ever deploys (deploy-cloudflare.yml builds its own).
+# neither `dist` ever deploys (Workers Builds builds its own, tools/workers-builds.ts).
 inputs:
   test-auth:
     description: "'true' to open the Worker's test sign-in and build the app with its seam"

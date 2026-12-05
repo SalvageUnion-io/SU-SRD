@@ -10,7 +10,7 @@ name: E2E (nightly)
 # failure and closed on the next green run — GitHub-native, no external
 # notification service or webhook secret.
 #
-# `production-smoke` re-runs deploy-cloudflare.yml's post-deploy smoke list
+# `production-smoke` re-runs the production deploy's smoke list
 # (tools/smoke-production.sh) against the live hostnames, so drift between
 # deploys opens the same tracking issue. `audit` runs `bun run audit` against
 # the unchanged tree, so a newly published advisory does too. `nightly-checks`
@@ -102,7 +102,7 @@ jobs:
           retention-days: 7
 
   production-smoke:
-    # The post-deploy smoke list from deploy-cloudflare.yml, re-run daily. A
+    # The production deploy's smoke list (tools/workers-builds.ts), daily. A
     # deploy only proves production answered at the moment it shipped; a DNS
     # record, a Redirect Rule or a rotated bot token can break it between
     # deploys with nothing in the repo changing.
@@ -161,9 +161,9 @@ jobs:
     #
     # GITHUB_TOKEN can read Environments and branch policies but cannot list
     # secrets, so this job is also the SENTINEL for that half: it maps the
-    # Environment secrets while declaring NO environment, and a job outside an
-    # Environment can only read a repository- or organisation-level copy. Any
-    # non-empty value is drift; the tool never prints one. `secrets-env`
+    # deploy credentials, which live only in Cloudflare (`RETIRED_SECRETS`,
+    # ADR-033 §4), while declaring NO environment. Any non-empty value is a
+    # GitHub copy, so drift; the tool never prints one. `secrets-env`
     # exempts this job alone and fails if it ever gains an `environment:`.
     runs-on: ubuntu-latest
     timeout-minutes: 5

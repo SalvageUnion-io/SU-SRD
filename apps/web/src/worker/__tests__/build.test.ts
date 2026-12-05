@@ -74,8 +74,6 @@ describe('wrangler.jsonc agrees with the Worker', () => {
     }
     d1_databases: { binding: string; database_name: string }[]
   }
-  const workflow = (name: string) =>
-    readFileSync(join(import.meta.dir, `../../../../../.github/workflows/${name}`), 'utf8')
 
   it('runs the script first for /build and below, and nothing else', () => {
     expect(config.assets.run_worker_first).toEqual(RUN_WORKER_FIRST)
@@ -86,8 +84,13 @@ describe('wrangler.jsonc agrees with the Worker', () => {
       dbs.find((db) => db.binding === 'SHARED')?.database_name
     expect(name(config.d1_databases)).toBe('su-shared')
     expect(name(config.previews.d1_databases)).toBe('su-shared-preview')
-    expect(workflow('deploy-cloudflare.yml')).toContain('bun tools/d1-migrate.ts su-shared\n')
-    expect(workflow('deploy-preview.yml')).toContain('bun tools/d1-migrate.ts su-shared-preview\n')
+    // The commands Workers Builds runs (ADR-033 §4).
+    const builds = readFileSync(
+      join(import.meta.dir, '../../../../../tools/workers-builds.ts'),
+      'utf8'
+    )
+    expect(builds).toContain("sh.run(['bun', 'tools/d1-migrate.ts', 'su-shared'])")
+    expect(builds).toContain("sh.run(['bun', 'tools/d1-migrate.ts', 'su-shared-preview'])")
   })
 
   it('sets one CSP for the whole app, connecting to its own origin', () => {

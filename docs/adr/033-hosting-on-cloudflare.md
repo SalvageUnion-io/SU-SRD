@@ -15,9 +15,16 @@ security headers, `cache-control` immutable on 200 and `no-store` otherwise);
 a cache rule; and a WAF block on `raw.http.request.uri.path` starting
 `/cdn-cgi/`, so only the two widths ever bill.
 
-**4. Builds run in GitHub Actions; deploys use `wrangler`.** Not Workers
-Builds: the build provisions Chromium for OG images, and one build path keeps
-one place for path filters and the gates in front of every deploy.
+**4. Cloudflare Workers Builds builds and deploys both Workers** (amended
+2026-12-05; it was GitHub Actions with `wrangler`). Each Worker is connected to
+this repository, and its dashboard commands each call
+`tools/workers-builds.ts`, so what a build does is reviewed in git: `build`,
+then `deploy` on `main` (D1 migrations, `wrangler deploy`, the smoke list), or
+`preview` on any other branch. The earlier reason for Actions, a build that ran
+Chromium for the reference pages' OG cards, is gone: the Worker draws those on
+request (`referenceOgImage.ts`). GitHub keeps CI, the review, the release and
+the nightly; CI's gates still stand in front of every deploy through the
+`main` ruleset.
 
 **5. Convex stays, and nothing here may foreclose moving it.** The
 Worker↔Convex boundary stays plain HTTP with a bearer token.
@@ -45,25 +52,28 @@ retried with different parameters to obtain a pass.
 
 ## Credentials
 
-- The Cloudflare API token is scoped to *Workers Scripts: Edit* and R2
-  **narrowed to the named buckets**. Workers cannot be scoped per script, so it
-  can edit any Worker on the account: do not describe it as contained.
-- It is a secret of the `production` Environment (restricted to `main`, no
-  reviewers), never repository-level, in a `wrangler.jsonc` or a tracked
-  `.env`. That Environment also holds `DISCORD_TOKEN`; `plan` refuses a bot
-  deploy without it.
-- The `preview` Environment admits every branch and holds a copy of the token,
-  with no reviewer: the `preview` label on a same-repository PR is the gate.
-- Every deploy follows a merge of an up-to-date branch that passed `CI Success`.
+- Builds use a Cloudflare build token, `workers-builds-su`: the *Edit
+  Cloudflare Workers* template plus *D1: Edit*. Workers cannot be scoped per
+  script, so it can edit any Worker on the account: do not describe it as
+  contained. It lives in Cloudflare's build settings, never in GitHub, a
+  `wrangler.jsonc` or a tracked `.env`.
+- The bot's build holds `DISCORD_TOKEN` as a build secret, to register its
+  slash commands after each deploy; `deploy-bot` refuses to ship without it.
+- GitHub holds no deploy credential: `RETIRED_SECRETS` in
+  `tools/environments.ts` keeps a copy red in the gate and nightly.
+- Every production deploy follows a merge to `main` of an up-to-date branch
+  that passed `CI Success`.
 
 ## Accepted risks
 
-- **No automatic rollback:** recovery is a dispatched deploy of a known-good
-  `sha` ([deploy](../ARCHITECTURE.md#deploy)).
-- **The CI token reaches the whole account**, RANDSUM's Workers included; with
-  an agent PAT and no required human review, merging reaches production.
-- **A labelled preview hands its branch the token**; only triage access can
-  label, forks never ship, later pushes to a labelled PR ship too.
+- **No automatic rollback:** recovery is a rollback to an earlier deployment
+  in the Cloudflare dashboard, or a revert merged to `main`.
+- **The build token reaches the whole account**, RANDSUM's Workers included;
+  with an agent PAT and no required human review, merging reaches production.
+- **Every branch pushed to this repository builds a Preview** with that token;
+  only collaborators can push, and forks never build.
+- **The site and the bot deploy independently:** the site binds the bot's
+  `Relay` entrypoint, so a change across both is live once both builds finish.
 
 ## Configuration outside the repo
 

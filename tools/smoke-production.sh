@@ -3,7 +3,7 @@
 #
 #   bash tools/smoke-production.sh
 #
-# Run by `.github/workflows/deploy-cloudflare.yml` after each deploy and by
+# Run by `tools/workers-builds.ts deploy` after each deploy and by
 # `.github/workflows/e2e-nightly.yml` on its daily schedule, so one list covers
 # both "did what we just shipped come up" and "did something drift since". Reads
 # nothing from the repo and needs no credentials — only curl and open egress.

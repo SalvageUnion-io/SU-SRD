@@ -16,7 +16,9 @@
  * `production` existed with no branch policy and no secrets, all four deploy
  * secrets were repository-wide (readable by a workflow copy dispatched from any
  * branch), and the gate was green. Settings changed by hand drift silently;
- * this makes the drift red.
+ * this makes the drift red. Since deploys moved to Workers Builds (ADR-033 §4)
+ * the deploy credentials live in Cloudflare, and the same checks keep any
+ * GitHub copy of them red (`RETIRED_SECRETS`).
  *
  * ## What it checks
  *
@@ -29,8 +31,8 @@
  *   - no secret exists at repository level beyond `REPOSITORY_SECRETS` — a
  *     repo-level copy is readable outside the Environment, which is the whole
  *     hole;
- *   - with `--secrets-from-env`: none of the Environment secrets is readable
- *     in this process (CI maps them into a job that has NO environment, so a
+ *   - with `--secrets-from-env`: none of the Environment secrets, nor any
+ *     `RETIRED_SECRETS` deploy credential, is readable in this process (CI maps them into a job that has NO environment, so a
  *     non-empty value can only be a repository- or organisation-level copy);
  *   - the `main` branch ruleset carries exactly `MAIN_RULESET` (tools/mainRuleset.ts): its target,
  *     its bypass actors, its rule types, its required status contexts (strict,
@@ -85,26 +87,6 @@ export type EnvironmentSpec = {
 
 export const ENVIRONMENTS: readonly EnvironmentSpec[] = [
   {
-    // Every job that can act on production. No reviewers: every deploy follows
-    // a merge, and the strict `main` ruleset merges only a branch that is up to
-    // date with `main` and passed `CI Success` (ADR-033 §Credentials).
-    name: 'production',
-    branches: ['main'],
-    secrets: ['CLOUDFLARE_API_TOKEN', 'DISCORD_TOKEN'],
-  },
-  {
-    // `deploy-preview.yml`: ships each PR into `main` that carries the
-    // `preview` label as Worker Previews `pr-<n>`. It runs from ANY branch (`**/*`),
-    // and the label is the gate: no required reviewer. Accepted risk
-    // (ADR-033 §Credentials): the Cloudflare token
-    // cannot be narrowed to the previews (Workers Scripts: Edit reaches every
-    // Worker on the account), so a labelled branch's code holds a credential
-    // that can deploy production.
-    name: 'preview',
-    branches: ['**/*'],
-    secrets: ['CLOUDFLARE_API_TOKEN'],
-  },
-  {
     // `gallery-pages.yml`: deploys the screenshot galleries to GitHub
     // Pages. A `workflow_run` job runs main's code, so the main-only policy
     // holds; it needs no secret (the job's own token deploys).
@@ -113,6 +95,15 @@ export const ENVIRONMENTS: readonly EnvironmentSpec[] = [
     secrets: [],
   },
 ]
+
+/**
+ * The deploy credentials, which live in Cloudflare's build settings since
+ * deploys moved to Workers Builds (ADR-033 §4): the build token Cloudflare
+ * holds, and the bot's `DISCORD_TOKEN` build variable. GitHub holds no copy,
+ * so no job may read one (`secrets-env`) and the nightly sentinel fails on any
+ * it can.
+ */
+export const RETIRED_SECRETS: readonly string[] = ['CLOUDFLARE_API_TOKEN', 'DISCORD_TOKEN']
 
 /**
  * Secrets allowed at repository level, readable from any branch. Only a
@@ -161,7 +152,8 @@ const same = (a: readonly string[], b: readonly string[]) =>
 export function compare(
   spec: readonly EnvironmentSpec[],
   allowedRepoSecrets: readonly string[],
-  live: LiveState
+  live: LiveState,
+  retired: readonly string[] = []
 ): Verdict {
   const failures: string[] = []
   const notRun: string[] = []
@@ -236,21 +228,33 @@ export function compare(
     ran.push('repository secrets')
     for (const name of live.repositorySecrets.filter((s) => !allowedRepoSecrets.includes(s))) {
       failures.push(
-        envSecrets.has(name)
-          ? `${name} is still a repository secret, readable from any branch — once the Environment ` +
+        retired.includes(name)
+          ? `${name} is a deploy credential that lives in Cloudflare now — ` +
+              `\`gh secret delete ${name} --repo ${REPO}\``
+          : envSecrets.has(name)
+            ? `${name} is still a repository secret, readable from any branch — once the Environment ` +
               `holds it: \`gh secret delete ${name} --repo ${REPO}\``
-          : `${name} is an undeclared repository secret — add it to REPOSITORY_SECRETS or ` +
+            : `${name} is an undeclared repository secret — add it to REPOSITORY_SECRETS or ` +
               `\`gh secret delete ${name} --repo ${REPO}\``
       )
     }
   }
 
   if (live.readableOutside !== null) {
-    ran.push(`${envSecrets.size} Environment secret(s) unreadable outside their Environment`)
+    ran.push(
+      `${envSecrets.size} Environment secret(s) unreadable outside their Environment, ` +
+        `${retired.length} deploy credential(s) unreadable in GitHub`
+    )
     for (const name of live.readableOutside.filter((s) => envSecrets.has(s))) {
       failures.push(
         `${name} is readable by a job with no Environment, so a repository- or organisation-level ` +
           'copy exists — delete that copy; the Environment keeps its own'
+      )
+    }
+    for (const name of live.readableOutside.filter((s) => retired.includes(s))) {
+      failures.push(
+        `${name} is readable in GitHub Actions, so a repository- or organisation-level copy ` +
+          "exists — delete it; the credential lives in Cloudflare's build settings"
       )
     }
   }
@@ -425,7 +429,7 @@ export function readLive(
       reviewers: tracked ? reviewerLogins(e) : null,
     }
   })
-  const envSecrets = ENVIRONMENTS.flatMap((e) => e.secrets)
+  const envSecrets = [...ENVIRONMENTS.flatMap((e) => e.secrets), ...RETIRED_SECRETS]
   return {
     environments,
     repositorySecrets: secretNames(api, `repos/${REPO}/actions/secrets`),
@@ -536,7 +540,12 @@ export function main(
     for (const line of apply(api)) log(`applied  ${line}`)
   }
   const verdicts = [
-    compare(ENVIRONMENTS, REPOSITORY_SECRETS, readLive(args.has('--secrets-from-env'), api, env)),
+    compare(
+      ENVIRONMENTS,
+      REPOSITORY_SECRETS,
+      readLive(args.has('--secrets-from-env'), api, env),
+      RETIRED_SECRETS
+    ),
     compareRuleset(MAIN_RULESET, readRuleset(MAIN_RULESET.name, api)),
   ]
   const notRun = verdicts.flatMap((v) => v.notRun)

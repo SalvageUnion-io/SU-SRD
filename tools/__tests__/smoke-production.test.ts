@@ -6,7 +6,7 @@ import { join } from 'node:path'
 /**
  * `tools/smoke-production.sh` — the one production smoke list.
  *
- * Two properties are asserted. The WIRING: both the post-deploy step and the
+ * Two properties are asserted. The WIRING: both the production deploy and the
  * nightly job run this script, and the nightly notifier judges that job, so a
  * regression between deploys opens the tracking issue. The FAILURE REPORTING:
  * with every request failing, the script runs all checks, reports each one with
@@ -20,17 +20,13 @@ const WORKFLOWS = join(ROOT, '.github', 'workflows')
 const workflow = (name: string) => readFileSync(join(WORKFLOWS, name), 'utf-8')
 
 describe('smoke-production wiring', () => {
-  test('the deploy workflow runs the script after deploying', () => {
-    // From the workflow's own commit, so a rollback to a tree that predates the
-    // script still smokes and still moves the deploy record.
-    const deploy = Bun.YAML.parse(workflow('deploy-cloudflare.yml')) as {
-      jobs: Record<string, { steps: { uses?: string; run?: string; with?: { ref?: string } }[] }>
-    }
-    const smoke = deploy.jobs.smoke
-    expect(smoke).toBeDefined()
-    const checkout = smoke?.steps.find((step) => step.uses?.startsWith('actions/checkout@'))
-    expect(checkout?.with?.ref).toMatch(/^\$\{\{ github\.workflow_sha \}\}$/)
-    expect(smoke?.steps.some((step) => step.run === 'bash tools/smoke-production.sh')).toBe(true)
+  test('the production deploy runs the script after the Worker ships', () => {
+    // Workers Builds runs `bun tools/workers-builds.ts deploy` (ADR-033 §4).
+    const deploy = readFileSync(join(ROOT, 'tools', 'workers-builds.ts'), 'utf-8')
+    const ship = deploy.indexOf("sh.run(['bunx', 'wrangler', 'deploy'], { cwd: WEB })")
+    const smoke = deploy.indexOf("sh.run(['bash', 'tools/smoke-production.sh'])")
+    expect(ship).toBeGreaterThan(-1)
+    expect(smoke).toBeGreaterThan(ship)
   })
 
   test('the nightly workflow runs it unconditionally and its notifier judges it', () => {

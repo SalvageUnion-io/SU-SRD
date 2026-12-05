@@ -2,7 +2,7 @@
 /**
  * Workflow invariants — `bun run check workflows`.
  *
- * Five properties of `.github/` that no linter holds, checked from one parse
+ * Four properties of `.github/` that no linter holds, checked from one parse
  * of every workflow and composite action, with `Bun.YAML.parse`: a hand-written
  * YAML state machine can be fooled by a `run: |` body shaped like YAML; a real
  * parse cannot be. What actionlint and zizmor (`bun run check actionlint`) do
@@ -19,36 +19,21 @@
  *   path-filters  every `workspace:*` dependency of an app is covered by the
  *                 ci.yml filter group gating that app's build job. `CI Success`
  *                 treats a skipped job as a pass, so an uncovered dependency
- *                 merges with its build never having run. And every path the
- *                 deploy treats as shared (`SHARED_PATHS` in
- *                 tools/deploy-surfaces.ts) is in ci.yml's `shared` group, so
- *                 a change that redeploys every surface was built for each.
- *                 The root `package.json` may instead reach every `*shared`
- *                 group through the `manifest` step's output, and a `file:`
- *                 override's directory must be shared in both.
+ *                 merges with its build never having run. The root
+ *                 `package.json` reaches every `*shared` group through the
+ *                 `manifest` step's output, and a `file:` override's
+ *                 directory is in the `shared` group.
  *   pinning       every `bunx`/`npx` tool with no manifest entry carries an
  *                 exact version: it runs in jobs holding deploy credentials.
  *                 zizmor's `unpinned-uses` covers action SHAs only.
- *   deploy-order  in `deploy-cloudflare.yml` (read through the local composite
- *                 actions its jobs use), every deploy job needs every build
- *                 job, the smoke job needs every deploy job, and the deploy record
- *                 needs the smoke job to have SUCCEEDED.
- *                 A build job uploads an artifact built from source; a pass
- *                 that downloads one and re-uploads it is not a build, and
- *                 only what ships its output waits for it.
- *                 Every one of those jobs sits downstream of a job that is
- *                 skipped by design, so each must carry an explicit status
- *                 function in its `if:` — the implicit `success()` is false
- *                 whenever any ancestor was skipped.
- *   secrets-env   every job that reads an Environment secret declared in
- *                 `tools/environments.ts` (`production`: Cloudflare and
- *                 Discord; `preview`: Cloudflare) declares an Environment holding it, and every
- *                 Environment a job names is declared there. The secrets live
- *                 only in Environments: `production` admits `main` alone, and
- *                 `preview` admits any branch, but only from a job that names
- *                 it, on a PR someone labelled `preview`. The nightly
- *                 repository-secret sentinel is the
- *                 one exemption, and it must stay outside every Environment.
+ *   secrets-env   no job reads a deploy credential: they live in Cloudflare's
+ *                 build settings (`RETIRED_SECRETS` in `tools/environments.ts`,
+ *                 ADR-033 §4), so a GitHub copy is only a leak. Every job that
+ *                 reads an Environment secret declared there declares an
+ *                 Environment holding it, and every Environment a job names is
+ *                 declared there. The nightly repository-secret sentinel maps
+ *                 every one of those names from outside every Environment, so
+ *                 a value it can read proves a copy exists.
  *                 zizmor's `secrets-outside-env` runs only under
  *                 `--persona=auditor`, which `lint-workflows.sh` does not use.
  *
@@ -56,24 +41,16 @@
  * filter groups or no workflow files is a failure, not a clean result.
  *
  * Usage:
- *   bun tools/check-workflows.ts                       # all five
- *   bun tools/check-workflows.ts --only=deploy-order   # one (comma-separate for more)
+ *   bun tools/check-workflows.ts                       # all four
+ *   bun tools/check-workflows.ts --only=secrets-env    # one (comma-separate for more)
  */
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { WorkflowFile, Yaml } from 'gates/lib/workflowYaml'
-import {
-  ancestorsOf,
-  executable,
-  expandedStepsOf,
-  isObject,
-  jobOf,
-  needsOf,
-  stepsOf,
-} from 'gates/lib/workflowYaml'
+import { executable, isObject, needsOf, stepsOf } from 'gates/lib/workflowYaml'
 import { readManifests } from 'gates/lib/workspaceGraph'
-import { ENVIRONMENTS, SECRET_SENTINEL } from './environments'
+import { ENVIRONMENTS, RETIRED_SECRETS, SECRET_SENTINEL } from './environments'
 import { MAIN_RULESET } from './mainRuleset'
 import { checkPathFilters } from './workflowPathFilters'
 
@@ -108,7 +85,6 @@ export type WorkflowCheck = {
 // ─── shared helpers ─────────────────────────────────────────────────────────
 
 const CI = '.github/workflows/ci.yml'
-const DEPLOY = '.github/workflows/deploy-cloudflare.yml'
 
 function file(ctx: WorkflowContext, path: string): Yaml | undefined {
   return ctx.files.find((f) => f.path === path)?.doc
@@ -294,137 +270,21 @@ export function checkPinning(ctx: WorkflowContext): CheckResult {
   }
 }
 
-// ─── deploy-order ───────────────────────────────────────────────────────────
-
-const SMOKE_SCRIPT = 'tools/smoke-production.sh'
-
-/** A status-check function other than the implicit `success()`. */
-const EXPLICIT_STATUS = /\b(?:always|cancelled|failure)\(\)/
-
-/**
- * The deploy workflow's job graph keeps its orderings:
- *
- *   1. every job that ships (`bun run deploy`) needs every build job (one
- *      that uploads an artifact and downloads none) — all builds finish
- *      before any traffic moves, so a failed build of ANY surface stops every
- *      surface shipping;
- *   2. the job that runs the smoke list needs every job that ships;
- *   3. the job holding `contents: write` (the deploy record) needs the smoke
- *      job and requires `needs.<smoke>.result == 'success'` — the record moves
- *      only once what shipped has answered;
- *   4. a job that downloads an artifact needs every job that uploads it — a
- *      deploy cannot race the post-build pass whose output it ships.
- *
- * And every job from the first deploy onwards whose ancestors include a job with its
- * own `if:` (other than the root gate) carries an explicit status function.
- * A bare `if:` is prefixed with `success()`, which at job level is false when
- * ANY ancestor was skipped — so a record behind a skipped per-surface job
- * stopped moving on every partial deploy, and an out-of-order CI run then
- * shipped an older tree over a newer one with every job green.
- *
- * Each is one missing `needs:` entry or status function away from silently
- * breaking, and nothing else would notice until a partial deploy was recorded
- * as whole.
- */
-export function checkDeployOrder(ctx: WorkflowContext): CheckResult {
-  const doc = file(ctx, DEPLOY)
-  if (!doc) return { ok: '', failures: [`${DEPLOY} is missing`] }
-  const jobs = isObject(doc.jobs) ? doc.jobs : {}
-  const steps = expandedStepsOf(ctx.files, { path: DEPLOY, doc })
-  const runs = (step: Yaml) => (typeof step.run === 'string' ? executable(step.run) : '')
-  const jobsWhere = (pred: (step: Yaml) => boolean) =>
-    [...new Set(steps.filter(({ step }) => pred(step)).map(({ where }) => jobOf(where)))].sort()
-
-  const uses = (step: Yaml, action: string) =>
-    typeof step.uses === 'string' && step.uses.startsWith(`actions/${action}@`)
-  const downloaders = new Set(jobsWhere((step) => uses(step, 'download-artifact')))
-  const builders = jobsWhere((step) => uses(step, 'upload-artifact')).filter(
-    (job) => !downloaders.has(job)
-  )
-  const shippers = jobsWhere((step) => /\bbun run deploy\b/.test(runs(step)))
-  const smokers = jobsWhere((step) => runs(step).includes(SMOKE_SCRIPT))
-  const recorders = Object.keys(jobs)
-    .filter((id) => {
-      const job = jobs[id]
-      return isObject(job) && isObject(job.permissions) && job.permissions.contents === 'write'
-    })
-    .sort()
-
-  const failures: string[] = []
-  if (builders.length === 0)
-    failures.push(`${DEPLOY} has no job that builds an artifact from source.`)
-  if (shippers.length === 0) failures.push(`${DEPLOY} has no job that runs \`bun run deploy\`.`)
-  if (smokers.length === 0) failures.push(`${DEPLOY} has no job that runs ${SMOKE_SCRIPT}.`)
-  if (recorders.length === 0)
-    failures.push(`${DEPLOY} has no job with \`contents: write\` to move the deploy record.`)
-
-  const requireBefore = (later: string[], earlier: string[], why: string) => {
-    for (const job of later) {
-      const ancestors = ancestorsOf(jobs, job)
-      for (const dep of earlier) {
-        if (dep !== job && !ancestors.has(dep))
-          failures.push(`${DEPLOY} job \`${job}\` does not need \`${dep}\` — ${why}`)
-      }
-    }
-  }
-  requireBefore(shippers, builders, 'every build must finish before any surface ships.')
-  requireBefore(smokers, shippers, 'the smoke list must run after every deploy.')
-  requireBefore(recorders, smokers, 'the deploy record must move only after the smoke list passed.')
-
-  const artifact = (step: Yaml) =>
-    isObject(step.with) && typeof step.with.name === 'string' ? step.with.name : ''
-  for (const { where, step } of steps.filter(({ step }) => uses(step, 'download-artifact'))) {
-    const name = artifact(step)
-    const producers = jobsWhere((s) => uses(s, 'upload-artifact') && artifact(s) === name)
-    if (producers.length === 0)
-      failures.push(`${DEPLOY} ${where} downloads \`${name}\`, which no job uploads.`)
-    requireBefore([jobOf(where)], producers, `it downloads \`${name}\`, which that job uploads.`)
-  }
-
-  const ifOf = (id: string): string => {
-    const job = jobs[id]
-    return isObject(job) && typeof job.if === 'string' ? job.if : ''
-  }
-  const gated = [...new Set([...shippers, ...smokers, ...recorders])].sort()
-  for (const job of gated) {
-    const skippable = [...ancestorsOf(jobs, job)]
-      .filter((a) => needsOf(jobs[a]).length > 0 && ifOf(a) !== '')
-      .sort()
-    if (skippable.length > 0 && !EXPLICIT_STATUS.test(ifOf(job))) {
-      failures.push(
-        `${DEPLOY} job \`${job}\` has no explicit status function (e.g. \`!cancelled() && ` +
-          `!failure()\`) in its \`if:\`, but depends on \`${skippable.join('`, `')}\`, which can be ` +
-          'skipped — the implicit `success()` would then skip it too.'
-      )
-    }
-  }
-  for (const job of recorders) {
-    for (const smoke of smokers) {
-      if (!ifOf(job).replace(/\s+/g, ' ').includes(`needs.${smoke}.result == 'success'`)) {
-        failures.push(
-          `${DEPLOY} job \`${job}\` does not require \`needs.${smoke}.result == 'success'\` — ` +
-            'the deploy record must move only when the smoke list actually ran and passed.'
-        )
-      }
-    }
-  }
-  return {
-    ok:
-      `${builders.length} build job(s) before ${shippers.length} deploy job(s), then ` +
-      `${smokers.join(', ')}, then ${recorders.join(', ')}`,
-    failures,
-  }
-}
-
 // ─── secrets-env ────────────────────────────────────────────────────────────
 
 export type SecretsDeclaration = {
   environments: typeof ENVIRONMENTS
+  /** Secret names no job may read: they live outside GitHub. */
+  retired: readonly string[]
   /** The one job that maps Environment secrets with NO environment; null skips it (tests). */
   sentinel: { file: string; job: string } | null
 }
 
-const DECLARED: SecretsDeclaration = { environments: ENVIRONMENTS, sentinel: SECRET_SENTINEL }
+const DECLARED: SecretsDeclaration = {
+  environments: ENVIRONMENTS,
+  retired: RETIRED_SECRETS,
+  sentinel: SECRET_SENTINEL,
+}
 
 /** `environment: production` and `environment: { name: production }` both count. */
 function environmentOf(job: Yaml): string | undefined {
@@ -461,7 +321,8 @@ export function checkSecretsEnv(
     for (const s of e.secrets) owner.set(s, [...(owner.get(s) ?? []), e.name])
   }
   const declaredEnvs = new Set(decl.environments.map((e) => e.name))
-  const secretRef = new RegExp(`\\$\\{\\{\\s*secrets\\.(${[...owner.keys()].join('|')})\\b`, 'g')
+  const watched = [...owner.keys(), ...decl.retired]
+  const secretRef = new RegExp(`\\$\\{\\{\\s*secrets\\.(${watched.join('|')})\\b`, 'g')
   let readers = 0
   let sentinelSeen = false
   for (const f of workflowsOnly(ctx)) {
@@ -475,12 +336,12 @@ export function checkSecretsEnv(
             'declare — declare it there (branches and secrets), then `bun tools/environments.ts --apply`.'
         )
       }
-      const names = owner.size
+      const names = watched.length
         ? [...new Set([...JSON.stringify(job).matchAll(secretRef)].map((m) => m[1] as string))]
         : []
       if (decl.sentinel && f.path === decl.sentinel.file && id === decl.sentinel.job) {
         sentinelSeen = true
-        const missing = [...owner.keys()].filter((s) => !names.includes(s))
+        const missing = watched.filter((s) => !names.includes(s))
         if (env !== undefined) {
           failures.push(
             `${f.path} job \`${id}\` is the repository-secret sentinel and must declare no environment — ` +
@@ -495,10 +356,17 @@ export function checkSecretsEnv(
         }
         continue
       }
-      if (names.length === 0) continue
+      for (const name of names.filter((n) => decl.retired.includes(n))) {
+        failures.push(
+          `${f.path} job \`${id}\` reads secrets.${name}, a deploy credential that lives in ` +
+            "Cloudflare's build settings (ADR-033 §4) — GitHub holds no copy. Deploy through Workers Builds."
+        )
+      }
+      const owned = names.filter((n) => owner.has(n))
+      if (owned.length === 0) continue
       readers++
       workflows.add(f.path)
-      for (const name of names) {
+      for (const name of owned) {
         const want = owner.get(name) ?? []
         if (env !== undefined && want.includes(env)) continue
         const admits = want
@@ -511,7 +379,7 @@ export function checkSecretsEnv(
       }
     }
   }
-  if (readers === 0) {
+  if (owner.size > 0 && readers === 0) {
     failures.push(
       `no job reads ${[...owner.keys()].join(', ') || 'a declared Environment secret'} — this would pass by ` +
         'doing nothing. If the secrets were renamed, update tools/environments.ts.'
@@ -537,7 +405,6 @@ export const WORKFLOW_CHECKS: readonly WorkflowCheck[] = [
   { id: 'aggregator', label: 'CI aggregate gate', run: (ctx) => checkAggregator(ctx) },
   { id: 'path-filters', label: 'path filters', run: checkPathFilters },
   { id: 'pinning', label: 'runner pinning', run: checkPinning },
-  { id: 'deploy-order', label: 'deploy job order', run: checkDeployOrder },
   { id: 'secrets-env', label: 'Environment secrets', run: (ctx) => checkSecretsEnv(ctx) },
 ]
 

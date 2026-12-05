@@ -12,7 +12,7 @@
   // and `wrangler preview` at it, so they ship the build, never this source.
   "name": "su-srd",
   "main": "src/worker/index.ts",
-  // At or below the workerd the wrangler devDependency bundles (deploy-cloudflare.yml).
+  // At or below the workerd the wrangler devDependency bundles (tools/workers-builds.ts).
   "compatibility_date": "2026-07-13",
 
   // `www` is attached so the zone's Redirect Rule can act on it; the redirect
@@ -79,7 +79,7 @@
   // backup (src/worker/crons.ts, which names each schedule).
   "triggers": { "crons": ["23 * * * *", "43 4 * * *"] },
 
-  // A Worker Preview (deploy-preview.yml) inherits none of the vars and
+  // A Worker Preview (tools/workers-builds.ts preview) inherits none of the vars and
   // bindings above: its own shared database and photos, so a Preview never
   // reads or writes production's.
   // Its error endpoints run without the rate limits, which the Worker allows.

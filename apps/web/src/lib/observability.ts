@@ -9,7 +9,7 @@
  * in `browserObservability.ts`. Both entries start it: the islands'
  * (`islands.client.ts`) and the app's (`main.tsx`).
  *
- * `deploy-cloudflare.yml` sets `VITE_COMMIT_REF` to the deployed SHA, which
+ * `tools/workers-builds.ts` sets `VITE_COMMIT_REF` to the deployed SHA, which
  * each report carries as its release.
  */
 

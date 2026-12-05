@@ -15,6 +15,7 @@ import {
   main,
   REPO,
   REPOSITORY_SECRETS,
+  RETIRED_SECRETS,
   readLive,
   readRuleset,
 } from '../environments'
@@ -153,7 +154,24 @@ describe('compare', () => {
     expect(v.failures).toEqual([
       expect.stringContaining('B_KEY is readable by a job with no Environment'),
     ])
-    expect(v.ran).toContain('2 Environment secret(s) unreadable outside their Environment')
+    expect(v.ran).toContain(
+      '2 Environment secret(s) unreadable outside their Environment, 0 deploy credential(s) unreadable in GitHub'
+    )
+  })
+
+  test('a deploy credential readable in GitHub, or kept as a repository secret, fails', () => {
+    const v = compare(
+      SPEC,
+      [],
+      live({ readableOutside: ['DISCORD_TOKEN'], repositorySecrets: ['CLOUDFLARE_API_TOKEN'] }),
+      ['CLOUDFLARE_API_TOKEN', 'DISCORD_TOKEN']
+    )
+    expect(v.failures).toEqual([
+      expect.stringContaining(
+        'CLOUDFLARE_API_TOKEN is a deploy credential that lives in Cloudflare'
+      ),
+      expect.stringContaining('DISCORD_TOKEN is readable in GitHub Actions'),
+    ])
   })
 
   test('declaring nothing fails rather than passing empty', () => {
@@ -164,25 +182,14 @@ describe('compare', () => {
 })
 
 describe('the declaration', () => {
-  test('production admits main alone, unreviewed, and holds the two deploy secrets', () => {
-    expect(ENVIRONMENTS[0]).toEqual({
-      name: 'production',
-      branches: ['main'],
-      secrets: ['CLOUDFLARE_API_TOKEN', 'DISCORD_TOKEN'],
-    })
-  })
-
-  test('preview admits every branch with no reviewer: dispatching it is the gate', () => {
-    expect(ENVIRONMENTS[1]).toEqual({
-      name: 'preview',
-      branches: ['**/*'],
-      secrets: ['CLOUDFLARE_API_TOKEN'],
-    })
+  test('no Environment holds a deploy credential: they live in Cloudflare (ADR-033 §4)', () => {
+    expect(RETIRED_SECRETS).toEqual(['CLOUDFLARE_API_TOKEN', 'DISCORD_TOKEN'])
+    for (const env of ENVIRONMENTS)
+      for (const name of RETIRED_SECRETS) expect(env.secrets).not.toContain(name)
   })
 
   test("github-pages admits main alone and holds no secret: its job runs main's code", () => {
-    expect(ENVIRONMENTS[2]).toEqual({ name: 'github-pages', branches: ['main'], secrets: [] })
-    expect(ENVIRONMENTS).toHaveLength(3)
+    expect(ENVIRONMENTS).toEqual([{ name: 'github-pages', branches: ['main'], secrets: [] }])
   })
 
   test('only the review token and the settings reader are allowed at repository level, and no Environment holds them', () => {
@@ -217,17 +224,17 @@ const E = `repos/${REPO}/environments`
 describe('readLive', () => {
   test('reads policy, branches and secret names of declared Environments only', () => {
     const { api } = fakeGh({
-      [`${E}/production/deployment-branch-policies`]: ok({
+      [`${E}/github-pages/deployment-branch-policies`]: ok({
         branch_policies: [
           { id: 1, name: 'main', type: 'branch' },
           { id: 2, name: 'v*', type: 'tag' },
         ],
       }),
-      [`${E}/production/secrets`]: ok({ secrets: [{ name: 'DISCORD_TOKEN' }] }),
+      [`${E}/github-pages/secrets`]: ok({ secrets: [{ name: 'DISCORD_TOKEN' }] }),
       [`${E}?`]: ok({
         environments: [
           {
-            name: 'production',
+            name: 'github-pages',
             deployment_branch_policy: { protected_branches: false, custom_branch_policies: true },
             protection_rules: [
               { type: 'wait_timer' },
@@ -252,7 +259,7 @@ describe('readLive', () => {
     expect(readLive(false, api, {})).toEqual({
       environments: [
         {
-          name: 'production',
+          name: 'github-pages',
           policy: 'custom',
           branches: ['main'],
           secrets: ['DISCORD_TOKEN'],
@@ -274,8 +281,8 @@ describe('readLive', () => {
 
   test('a token that cannot list secrets yields null, and the sentinel reads only non-empty values', () => {
     const { api } = fakeGh({
-      [`${E}/production/secrets`]: forbidden,
-      [`${E}?`]: ok({ environments: [{ name: 'production', deployment_branch_policy: null }] }),
+      [`${E}/github-pages/secrets`]: forbidden,
+      [`${E}?`]: ok({ environments: [{ name: 'github-pages', deployment_branch_policy: null }] }),
       [`repos/${REPO}/actions/secrets`]: forbidden,
     })
     const state = readLive(true, api, { DISCORD_TOKEN: 'x', CLOUDFLARE_API_TOKEN: '' })
@@ -297,53 +304,33 @@ describe('apply', () => {
 
   test('sets the policy and reviewers, adds the missing branch, removes a stale one, never touches secrets', () => {
     const { api, calls } = fakeGh({
-      [`${E}/production/deployment-branch-policies`]: ok({
+      [`${E}/github-pages/deployment-branch-policies`]: ok({
         branch_policies: [{ id: 7, name: 'release', type: 'branch' }],
       }),
-      [`${E}/preview/deployment-branch-policies`]: ok({ branch_policies: [] }),
-      [`${E}/github-pages/deployment-branch-policies`]: ok({ branch_policies: [] }),
     })
     expect(apply(api)).toEqual([
-      'production: custom deployment branch policy',
-      'production: admits main',
-      'production: no longer admits release',
-      'preview: custom deployment branch policy',
-      'preview: admits **/*',
       'github-pages: custom deployment branch policy',
       'github-pages: admits main',
+      'github-pages: no longer admits release',
     ])
     const writes = calls
       .filter((c) => c.args[0] === '-X')
       .map((c) => [c.args[1], c.args[2], c.input])
     expect(writes).toEqual([
-      ['PUT', `${E}/production`, { deployment_branch_policy: policy, reviewers: [] }],
-      ['POST', `${E}/production/deployment-branch-policies`, { name: 'main', type: 'branch' }],
-      ['DELETE', `${E}/production/deployment-branch-policies/7`, undefined],
-      ['PUT', `${E}/preview`, { deployment_branch_policy: policy, reviewers: [] }],
-      ['POST', `${E}/preview/deployment-branch-policies`, { name: '**/*', type: 'branch' }],
       ['PUT', `${E}/github-pages`, { deployment_branch_policy: policy, reviewers: [] }],
       ['POST', `${E}/github-pages/deployment-branch-policies`, { name: 'main', type: 'branch' }],
+      ['DELETE', `${E}/github-pages/deployment-branch-policies/7`, undefined],
     ])
     expect(calls.some((c) => c.args.some((a) => a.includes('secrets')))).toBe(false)
   })
 
   test('is idempotent: matching Environments only re-assert the policy and reviewers', () => {
     const { api } = fakeGh({
-      [`${E}/production/deployment-branch-policies`]: ok({
-        branch_policies: [{ id: 1, name: 'main', type: 'branch' }],
-      }),
-      [`${E}/preview/deployment-branch-policies`]: ok({
-        branch_policies: [{ id: 2, name: '**/*', type: 'branch' }],
-      }),
       [`${E}/github-pages/deployment-branch-policies`]: ok({
         branch_policies: [{ id: 3, name: 'main', type: 'branch' }],
       }),
     })
-    expect(apply(api)).toEqual([
-      'production: custom deployment branch policy',
-      'preview: custom deployment branch policy',
-      'github-pages: custom deployment branch policy',
-    ])
+    expect(apply(api)).toEqual(['github-pages: custom deployment branch policy'])
   })
 })
 
@@ -507,7 +494,7 @@ describe('the default gh api runner', () => {
       'api',
       '-X',
       'PUT',
-      `repos/${REPO}/environments/production`,
+      `repos/${REPO}/environments/github-pages`,
       '--input',
       '-',
     ])
@@ -590,7 +577,7 @@ describe('main', () => {
 
   test('--apply writes first and reports each change; --secrets-from-env runs the sentinel', () => {
     const r = run(['--apply', '--secrets-from-env'], declared(), { DISCORD_TOKEN: 'leak' })
-    expect(r.out[0]).toBe('applied  production: custom deployment branch policy')
+    expect(r.out[0]).toBe('applied  github-pages: custom deployment branch policy')
     expect(r.calls.some((c) => c.args[1] === 'PUT')).toBe(true)
     expect(r.code).toBe(1)
     expect(r.err[0]).toBe('\n1 drift(s) from tools/environments.ts:')
