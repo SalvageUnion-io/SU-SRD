@@ -286,6 +286,29 @@ html[data-srd-signed-in] .su-front__show-yours {
   display: flex;
 }
 
+/* Signed in, the doors take the name's place (§1.8): the name's cut-out and
+   Start building and Look something up leave the head, and the name stays
+   the page's one h1, announced but unseen. Its column steps aside
+   (`display: contents`) so the doors sit where the name stood, no gap
+   before them. */
+html[data-srd-signed-in] .su-front__show-brand {
+  display: contents;
+}
+
+html[data-srd-signed-in] .su-front__show-fixed {
+  display: none;
+}
+
+html[data-srd-signed-in] .su-front__show-name {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
 /* The Game last opened: out of the strip until the script names one. */
 .su-front__show-game[hidden] {
   display: none;

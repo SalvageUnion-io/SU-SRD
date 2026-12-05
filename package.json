@@ -1,7 +1,7 @@
 {
   "name": "susrd",
   "private": true,
-  "version": "4.11.1",
+  "version": "4.12.1",
   "type": "module",
   "packageManager": "bun@1.4.2",
   "license": "https://leyline.press/pages/salvage-union-open-game-licence-1-0b",
@@ -46,7 +46,7 @@
     },
     "deepmerge": "file:./vendor/deepmerge",
     "filelist": {
-      "minimatch": "11.0.8"
+      "minimatch": "11.0.10"
     },
     "workbox-build": {
       "glob": "14.0.6"

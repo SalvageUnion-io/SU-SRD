@@ -22,7 +22,7 @@ import { entityTitle, META_DESCRIPTION_MAX, SITE_URL } from '../../../../../lib/
 import { itemHref, patternHref, schemaHref } from '../../../../../lib/entityHref'
 import { entityPageHead, previewDescriptionFor } from '../../../../../lib/entityPageHead'
 import { getReferenceEntityData } from '../../../../../lib/gameData'
-import { ogCardFor, ogMetaFor } from '../../../../../lib/ogCard'
+import { ogCardFor, ogImagePath, ogMetaFor } from '../../../../../lib/ogCard'
 import { pageTitle } from '../../../../../lib/pageTitle'
 import { patternStaticSummary } from '../../../../../lib/patternSummary'
 import { getPatternStaticPaths } from '../../../../../lib/staticPaths'
@@ -70,6 +70,7 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
       name: summary.name,
       description: metaDescription,
       canonical: canonicalUrl,
+      cardImage: `${SITE_URL}${ogImagePath(schemaId, itemId, patternId)}`,
       keywords: ['Pattern', hostName, patternName],
       parentPage: { type: 'ItemPage', name: pageTitle(hostName), url: hostUrl },
       source: summary.source,

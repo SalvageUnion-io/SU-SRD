@@ -32,7 +32,7 @@ import { entityTitle, META_DESCRIPTION_MAX, SITE_URL, titleName } from '../../..
 import { itemHref, schemaHref } from '../../../lib/entityHref'
 import { entityPageHead, previewDescriptionFor } from '../../../lib/entityPageHead'
 import { extractStaticEntitySummary, getReferenceEntityData } from '../../../lib/gameData'
-import { ogCardFor, ogMetaFor } from '../../../lib/ogCard'
+import { ogCardFor, ogImagePath, ogMetaFor } from '../../../lib/ogCard'
 import { relationsFor, sideLinksOf } from '../../../lib/pageRelations'
 import { pageTitle } from '../../../lib/pageTitle'
 import { columnsTablePageData, rollTablePageData } from '../../../lib/rollTablePageData'
@@ -154,6 +154,7 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
       name: itemName,
       description: metaDescription,
       canonical: canonicalUrl,
+      cardImage: `${SITE_URL}${ogImagePath(schemaId, itemId)}`,
       keywords: [schemaName, itemName],
       parentPage: { type: 'CollectionPage', name: pageTitle(schemaName), url: listingUrl },
       source: displayData?.source,

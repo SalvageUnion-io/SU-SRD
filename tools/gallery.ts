@@ -13,8 +13,8 @@
  * app built with the test sign-in, its Worker local to the runner), and
  * `gallery-pages.yml` publishes the result to GitHub Pages.
  *
- * - A link preview is rendered the way `apps/web/scripts/og-screenshots.ts`
- *   renders it (`/og-card/`, `window.__ogSetEntity`), so the gallery shows the
+ * - A link preview is rendered the way the Worker renders it
+ *   (`apps/web/src/worker/referenceOgImage.ts`) (`/og-card/`, `window.__ogSetEntity`), so the gallery shows the
  *   PR's cards, not whatever production last generated. A page whose og:image
  *   is the site default fetches that file from the same build.
  * - `--signed-in` signs a fresh account up through the test seam
@@ -97,10 +97,10 @@ export function parseGalleryArgs(argv: readonly string[]): GalleryArgs {
 }
 
 /**
- * The entity a reference page shows, when it has a card of its own. A plain
- * build emits the DEFAULT og:image on every page (.claude/rules/srd-og-images.md);
- * the deploy's OG render (`.github/actions/build-site`) rewrites it only for
- * the cards it rendered, so the gallery reads the entity off the page's own path.
+ * The entity a reference page shows, when it has a card of its own. Its
+ * og:image file is only drawn by the deployed Worker
+ * (.claude/rules/srd-og-images.md), so the gallery reads the entity off the
+ * page's own path and renders its card itself.
  */
 export function pageEntity(
   path: string

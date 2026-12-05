@@ -112,7 +112,7 @@ export function previewRouteOf(path: string): PreviewRoute | null {
   return null
 }
 
-type Fetch = (input: Request | string, init?: RequestInit) => Promise<Response>
+export type Fetch = (input: Request | string, init?: RequestInit) => Promise<Response>
 
 /** The public answer behind a route: what the card and its version are made of. */
 type Resolved =
@@ -238,11 +238,16 @@ export type ImageCache = {
 const NOT_FOUND = () =>
   new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } })
 
-/** One screenshot of a render surface, through Browser Rendering's REST API. */
-async function screenshot(
-  env: PreviewEnv,
+/**
+ * One screenshot of a render surface, through Browser Rendering's REST API.
+ * `ready` is the selector the surface sets once its card, data and fonts are
+ * in. Also renders the reference cards (`./referenceOgImage.ts`).
+ */
+export async function screenshot(
+  env: Pick<PreviewEnv, 'CF_ACCOUNT_ID' | 'BROWSER_RENDERING_TOKEN'>,
   url: string,
-  fetchImpl: Fetch
+  fetchImpl: Fetch,
+  ready = '[data-og-ready]'
 ): Promise<ArrayBuffer | null> {
   const res = await fetchImpl(
     `https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/browser-rendering/screenshot`,
@@ -256,8 +261,7 @@ async function screenshot(
         url,
         viewport: { width: 1200, height: 630 },
         gotoOptions: { waitUntil: 'networkidle0', timeout: 30_000 },
-        // The surface sets it once the card, its data and its fonts are in.
-        waitForSelector: { selector: '[data-og-ready]', timeout: 20_000 },
+        waitForSelector: { selector: ready, timeout: 20_000 },
         screenshotOptions: { type: 'png' },
       }),
     }

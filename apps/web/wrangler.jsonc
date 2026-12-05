@@ -162,7 +162,6 @@
   "upload_source_maps": true,
 
   // `bun run preview` (`wrangler dev`) serves the build exactly as
-  // above on the dev server's port: the e2e suite's CI server, and the one
-  // `scripts/og-screenshots.ts` renders through.
+  // above on the dev server's port: the e2e suite's CI server.
   "dev": { "port": 4321 }
 }

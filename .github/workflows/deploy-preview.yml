@@ -81,9 +81,7 @@ jobs:
           # would render one commit of it.
           fetch-depth: 0
 
-      # The OG render inside it is best-effort, as in production: a failed
-      # render keeps the default og:image.
-      - name: Build the site, render its OG images and upload it
+      - name: Build the site and upload it
         uses: ./.github/actions/build-site
         with:
           commit-ref: ${{ github.event.pull_request.head.sha }}
