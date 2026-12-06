@@ -17,7 +17,7 @@ HTTP-interactions Cloudflare Worker (`src/worker/index.ts`): no gateway, no
 ```bash
 bun --filter discord-bot test      # unit tests plus the signed replay harness
 bun run deploy-commands            # a test guild
-bun run deploy-commands:global     # production; a bot deploy runs it too. Credentials: op run
+bun run deploy-commands:global     # production (op run); every Workers Builds deploy-bot runs it
 ```
 
 ## The Game client (`src/play/`)
