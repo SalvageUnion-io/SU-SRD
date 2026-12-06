@@ -1,6 +1,6 @@
 # The Hard Rules
 
-Every canon law ([ruleset](ruleset.md), [EDL](entity-display-language.md), chips-and-actions, ledger, here) names the gate that fails when it breaks: `CANON`, held by `bun run check canon`. A law lands with its gate.
+Every canon law names the gate that fails when it breaks (`CANON`, `bun run check canon`). A law lands with its gate.
 A gate fails the build unless its rule is **pending** (`e2e/_pendingRules.ts`): it reports under a ceiling; at zero, delete it.
 
 ## Coverage
@@ -71,4 +71,5 @@ A gate fails the build unless its rule is **pending** (`e2e/_pendingRules.ts`): 
 - **K16 Rules beside the board** — from `lg` Play's Rules are a pane, never a dialog.
 - **K17 A filter moves only its results** — a filter, sort or find keeps its controls, all above them and its columns within 1px.
 - **K18 Quiet by default** (K5, R58) — a stamp or status line marks an exception (offline, solo, who is here), never the normal state: no Online, Live or Connected. No sparkle, sign or emoji character.
+- **K19 A notice weighs its rank** — `severityOf`: act, heed (Got it), note (Dismiss); `toneOf`.
 - **R52 One muted note** — a lede, hint or note is `Text variant="note"`; no style object pairs a muted ink with a font size.

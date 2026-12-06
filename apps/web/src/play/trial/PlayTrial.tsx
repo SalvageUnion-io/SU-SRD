@@ -82,8 +82,6 @@ function KeepThisLine({ pilotId }: { pilotId: string }) {
         kind: 'event',
         rank: 'news',
         ts: 0,
-        dismissible: true,
-        tone: 'pilot',
         title,
         body: playTrialCopy('keepThisBody'),
         actions: (

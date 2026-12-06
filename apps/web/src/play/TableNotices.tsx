@@ -117,8 +117,6 @@ export function TableNotices({ pathname }: { pathname: string }) {
       kind: 'removed',
       rank: 'news',
       ts: game.at,
-      dismissible: true,
-      tone: 'ink',
       title,
       body: playCopy('noLongerInBody'),
       dismiss: () => setGone((prev) => prev.filter((g) => g._id !== game._id)),

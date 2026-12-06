@@ -446,6 +446,8 @@ export const playCopy = messages({
   dismiss: 'Dismiss',
   dismissWhat: 'Dismiss: {what}',
   dismissAll: 'Dismiss all',
+  gotIt: 'Got it',
+  gotItWhat: 'Got it: {what}',
   moreNotices: '{count} more',
   showMoreNotices: 'Show {count} more notices',
   showFewer: 'Show fewer',

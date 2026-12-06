@@ -179,7 +179,7 @@ describe('the pinned notices', () => {
     expect(mutations).toEqual([{ name: 'ops.accept', args: { opId: 's-1', picked: ['module:0'] } }])
   })
 
-  test('the Mediator’s alert pins until dismissed', async () => {
+  test('Got it quiets the Mediator’s alert: it stays, unframed, while it is pinned (K19)', async () => {
     const alert = {
       _id: 'a-1',
       ts: Date.now() - 1000,
@@ -189,10 +189,15 @@ describe('the pinned notices', () => {
     }
     await renderNotices({ 'changeLog.events': [alert] })
     expect(notice('alert')?.textContent).toContain('Raiders close in. Static is up next.')
+    expect(notice('alert')?.getAttribute('data-severity')).toBe('heed')
+    // A heed is heard, never dismissed (K19).
+    expect(screen.queryByRole('button', { name: /^Dismiss/ })).toBeNull()
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /^Dismiss/ }))
+      fireEvent.click(screen.getByRole('button', { name: /^Got it: From Mediator/ }))
     })
-    expect(notice('alert')).toBeNull()
+    expect(notice('alert')?.hasAttribute('data-acknowledged')).toBe(true)
+    expect(notice('alert')?.textContent).toContain('Raiders close in. Static is up next.')
+    expect(screen.queryByRole('button', { name: /^Got it/ })).toBeNull()
   })
 
   test('a hand over pins "You now mediate" for the new Mediator until dismissed (r2 B3)', async () => {
@@ -439,11 +444,12 @@ describe('the pinned notices', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Dismiss all' }))
     })
-    expect(strips()).toEqual([])
-    expect(screen.getByRole('region', { name: 'Table notices' }).childElementCount).toBe(0)
+    // The notes go; the Mediator's word stays, heard and quiet, while it holds (K19).
+    expect(strips().map((el) => el.getAttribute('data-table-notice'))).toEqual(['alert'])
+    expect(strips()[0]?.hasAttribute('data-acknowledged')).toBe(true)
   })
 
-  test('a proposal leads the strip, and dismissing the rest leaves it waiting (r6 A1)', async () => {
+  test('a proposal leads the strip, and hearing the rest leaves it leading (r6 A1, K19)', async () => {
     const proposal = {
       _id: 'p-1',
       entityId: 'bonesaw',
@@ -473,10 +479,10 @@ describe('the pinned notices', () => {
     })
     await act(async () => {
       // The Mediator is named, as everywhere (r8 A4).
-      fireEvent.click(screen.getByRole('button', { name: /^Dismiss: From Mara · Tenacity/ }))
+      fireEvent.click(screen.getByRole('button', { name: /^Got it: From Mara · Tenacity/ }))
     })
-    expect(strips()).toEqual(['proposal'])
-    expect(screen.queryByRole('button', { name: /^Dismiss/ })).toBeNull()
+    expect(strips()).toEqual(['proposal', 'alert'])
+    expect(screen.queryByRole('button', { name: /^(Dismiss|Got it)/ })).toBeNull()
   })
 
   test('Your turn leads the strip with End my turn beside it, a proposal under it (r4 B1, r8 A2)', async () => {
@@ -808,8 +814,6 @@ describe('a notice on a Play screen (r8 A1)', () => {
       kind: 'proposal' as const,
       rank: 'answer' as const,
       ts: 1,
-      dismissible: false,
-      tone: 'pilot' as const,
       title: 'Proposal · Tenacity',
       body: 'Mara proposes Crawler Scrap → + 3 TL2 Scrap and a long reason that runs on',
       sig: 'x',

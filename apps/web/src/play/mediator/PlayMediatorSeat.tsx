@@ -1,8 +1,10 @@
 /**
  * PlayMediatorSeat — one seat at the Mediator's table (play.md §10): the pilot's Mini, one a line (ruleset §1.3: Play's lists are
  * Minis), its chips what the table needs at a glance: the mech as a relation
- * chip (C11), whether they are here ("Here", or "Away" once their seat
- * stops beating) and the vital needing the Mediator (▲, critical). Its body
+ * chip (C11), and only what is out of the ordinary (K19): "Away" once their
+ * seat stops beating (being here is the normal state, so it says nothing),
+ * the roll the Mediator asked of them and not yet rolled, and the vital
+ * needing the Mediator (▲, critical). Its body
  * (N3, plain content, no entity) is who plays them ("Played by Ada", r4 B8), the mount in words, every live vital as a
  * chip, and what they are doing now.
  *
@@ -70,6 +72,8 @@ type PlayMediatorSeatProps = {
   acted?: { acted: boolean; onToggle?: (() => void) | undefined } | undefined
   /** The Pilot's HP and the Mech's SP, each one press from a hit (r8 B1); absent, they read. */
   hits?: readonly SeatHit[] | undefined
+  /** The table the Mediator asked this seat to roll, while it is not yet rolled (ADR-068 §4). */
+  asked?: string | undefined
 }
 
 /**
@@ -95,6 +99,7 @@ export function PlayMediatorSeat({
   onUpNow,
   acted,
   hits = [],
+  asked,
 }: PlayMediatorSeatProps) {
   // The vital whose amount is being typed: one at a time.
   const [hitting, setHitting] = useState<SeatHit['label'] | null>(null)
@@ -144,7 +149,11 @@ export function PlayMediatorSeat({
         {...(pair.relations ? { relations: [...pair.relations] } : {})}
         state={
           <>
-            <Stat size="mini" label={away ? mediatorCopy('away') : mediatorCopy('here')} />
+            {/* Quiet by default (K18, K19): only the exception speaks. */}
+            {away ? <Stat size="mini" label={mediatorCopy('away')} /> : null}
+            {asked === undefined ? null : (
+              <Stat size="mini" label={mediatorCopy('rollAsked')} value={asked} />
+            )}
             {flagged ? (
               <Stat
                 size="mini"

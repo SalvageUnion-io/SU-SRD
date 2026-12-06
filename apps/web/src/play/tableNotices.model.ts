@@ -313,17 +313,63 @@ export function gameOfPage(
  * One pinned notice as the strip stacks it (r3 H1, r6 A1, r7 A1, r8 A2).
  * `stop` is the Stop Sign, which leads everything; `yours` the viewer's own
  * turn, with End my turn, which leads the rest; `role` the viewer's new
- * Mediator role; `down` the viewer's own unit Down, its Critical roll to make;
- * `answer` one waiting on the viewer (a proposal), `turn` whose turn it is.
- * `alert` is the Mediator's word to the table, `news` everything else.
+ * Mediator role; `down` the viewer's own unit in trouble (Down, its Critical
+ * roll to make, or at its Heat Capacity, the Heat Check due); `answer` one
+ * waiting on the viewer (a proposal, a roll asked, a turn to pass), `turn`
+ * whose turn it is. `alert` is the Mediator's word to the table (an alert, a
+ * hold), `news` everything else.
  */
 export type StackedNotice = {
   key: string
   rank: 'stop' | 'yours' | 'role' | 'down' | 'answer' | 'alert' | 'turn' | 'news'
   /** When it became news: the newest leads. */
   ts: number
-  /** Whether Dismiss, and so Dismiss all, clears it. */
-  dismissible: boolean
+  /** A `heed` notice the viewer pressed Got it on (K19): still so, said quietly. */
+  acknowledged?: boolean
+}
+
+/**
+ * How much a notice weighs (K19), read off its rank, never chosen per notice:
+ * `act` waits on the seat and goes when it is done (no Dismiss); `heed` is the
+ * Mediator's word, which holds a while: Got it quiets it, and it goes when it
+ * ends; `note` is news, and Dismiss takes it down.
+ */
+export type Severity = 'act' | 'heed' | 'note'
+
+const SEVERITY: Record<StackedNotice['rank'], Severity> = {
+  stop: 'act',
+  yours: 'act',
+  down: 'act',
+  answer: 'act',
+  alert: 'heed',
+  role: 'note',
+  turn: 'note',
+  news: 'note',
+}
+
+/** A notice's severity (K19). */
+export function severityOf(rank: StackedNotice['rank']): Severity {
+  return SEVERITY[rank]
+}
+
+/**
+ * The strip's frame for a rank (K19): the Stop Sign and a unit in trouble in
+ * the damage tone, what is the seat's own to do in the pilot's, the rest ink.
+ */
+const TONE: Record<StackedNotice['rank'], 'ink' | 'pilot' | 'bad'> = {
+  stop: 'bad',
+  down: 'bad',
+  yours: 'pilot',
+  answer: 'pilot',
+  alert: 'ink',
+  role: 'ink',
+  turn: 'ink',
+  news: 'ink',
+}
+
+/** A notice's frame (K19); an acknowledged one wears none (`quiet`). */
+export function toneOf(rank: StackedNotice['rank']): 'ink' | 'pilot' | 'bad' {
+  return TONE[rank]
 }
 
 /**
@@ -345,10 +391,11 @@ const lead = (notice: StackedNotice): number => FIRST[notice.rank] ?? 5
  * The notices in the order the strip shows them (r6 A1, r7 A1, r8 A2): the
  * Stop Sign, "Your turn", "You now mediate", the viewer's own unit Down, then
  * what waits on their answer, then the rest newest first, the Mediator's
- * alert among them.
+ * alert among them. One acknowledged (K19) never leads: it follows them all.
  */
 export function stackNotices<N extends StackedNotice>(notices: readonly N[]): N[] {
-  return [...notices].sort((a, b) => lead(a) - lead(b) || b.ts - a.ts)
+  const heard = (notice: StackedNotice) => (notice.acknowledged === true ? 1 : 0)
+  return [...notices].sort((a, b) => heard(a) - heard(b) || lead(a) - lead(b) || b.ts - a.ts)
 }
 
 /**
@@ -471,18 +518,22 @@ export function lostRole(before: boolean | null, now: boolean, gameId: string): 
 
 /**
  * The Mediator is holding the table (ADR-068 §4): a word on every seat's
- * strip, never dismissed, which blocks nothing: a beat in hand finishes.
+ * strip, never dismissed, which blocks nothing: a beat in hand finishes. Got
+ * it quiets it until the hold is let go (K19).
  */
-export function holdNotice(gameId: string): Notice {
+export function holdNotice(
+  gameId: string,
+  heard: { acknowledged: boolean; acknowledge: () => void }
+): Notice {
   return {
     key: `hold:${gameId}`,
     kind: 'hold',
     rank: 'alert',
     ts: 0,
-    dismissible: false,
-    tone: 'ink',
+    acknowledged: heard.acknowledged,
+    acknowledge: heard.acknowledge,
     title: momentCopy('tableHeld'),
-    sig: `hold:${gameId}`,
+    sig: `hold:${gameId}:${heard.acknowledged}`,
   }
 }
 
@@ -509,8 +560,6 @@ export function askNotice(
     kind: 'ask',
     rank: 'answer',
     ts: 0,
-    dismissible: false,
-    tone: 'pilot',
     title,
     actions: action,
     sig: `ask:${ask.pilotId}:${ask.table}:${'href' in to ? to.href : to.pending}`,
