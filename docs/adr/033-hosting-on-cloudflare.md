@@ -24,7 +24,9 @@ then `deploy` on `main` (D1 migrations, `wrangler deploy`, the smoke list), or
 Chromium for the reference pages' OG cards, is gone: the Worker draws those on
 request (`referenceOgImage.ts`). GitHub keeps CI, the review, the release and
 the nightly; CI's gates still stand in front of every deploy through the
-`main` ruleset.
+`main` ruleset. If the dashboard's *Connect to a repository* lists no
+branches (GitHub answers 401), the account's GitHub connection has lapsed:
+redo it from *Git account › New GitHub connection*.
 
 **5. Convex stays, and nothing here may foreclose moving it.** The
 Worker↔Convex boundary stays plain HTTP with a bearer token.
@@ -52,9 +54,9 @@ retried with different parameters to obtain a pass.
 
 ## Credentials
 
-- Builds use a Cloudflare build token, `workers-builds-su`: the *Edit
-  Cloudflare Workers* template plus *D1: Edit*. Workers cannot be scoped per
-  script, so it can edit any Worker on the account: do not describe it as
+- Builds use a Cloudflare build token, `workers-builds-su`: the user token
+  the dashboard creates when a Worker is connected (27 permissions, *D1: Edit*
+  among them). Workers cannot be scoped per script, so it can edit any Worker on the account: do not describe it as
   contained. It lives in Cloudflare's build settings, never in GitHub, a
   `wrangler.jsonc` or a tracked `.env`.
 - The bot's build holds `DISCORD_TOKEN` as a build secret, to register its
