@@ -108,7 +108,7 @@ describe('PilotWizard — happy path (book order, hard enforcement)', () => {
     await fillCallsign('Mira Voss', 'Sparks')
     await clickNext()
 
-    // --- Review → submit ('Create Pilot ✦'): the picks as lists, no soft banner ---
+    // --- Review → submit ('Create Pilot'): the picks as lists, no soft banner ---
     expect(screen.getByRole('table', { name: 'Abilities' }).textContent).toContain(
       'Engineering Expertise'
     )

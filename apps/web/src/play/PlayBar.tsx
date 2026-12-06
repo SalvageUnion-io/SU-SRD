@@ -122,9 +122,9 @@ export type PlayBarProps = {
   backLabel?: string
   /** Play reaches the server: the ONLINE stamp shows. */
   live: boolean
-  /** In a Game, how many seats are here (`hereCount`): the stamp reads "● Online · 4 here". */
+  /** In a Game, how many seats are here (`hereCount`): the stamp reads "4 here". */
   here?: number | null
-  /** Of how many seats: the stamp reads "● Online · 3 of 4 here" (the Mediator's screen). */
+  /** Of how many seats: the stamp reads "3 of 4 here" (the Mediator's screen). */
   of?: number | null
   /** A stamp after the title naming the viewer's role: "Mediator". */
   stamp?: string
@@ -132,8 +132,6 @@ export type PlayBarProps = {
   scene?: string | undefined
   /** The fight as a player reads it, "Round 2 · Pilots to act · Razor is up" (r8 A3); absent with none. */
   turn?: string | null
-  /** A phone's bar, kept to one line: the ONLINE stamp says its count alone (`liveLabel`). */
-  short?: boolean
   /**
    * Why Play is read-only (`playReadOnly`): its stamp takes the ONLINE stamp's
    * place, so the bar says so wherever the screen is read-only.
@@ -172,7 +170,6 @@ export function PlayBar({
   stamp,
   scene,
   turn = null,
-  short = false,
   readOnly = null,
   situation,
   mark,
@@ -184,6 +181,7 @@ export function PlayBar({
   line,
 }: PlayBarProps) {
   const band = paused ? pausedBand() : phaseBand(tone)
+  const presence = liveLabel(here, of)
   // The phone's one-line band, the title kept on its cut-out.
   if (line) {
     const lineTitle = callsignFirst(title)
@@ -274,9 +272,10 @@ export function PlayBar({
           {readOnly.stamp}
         </Badge>
       ) : (
-        live && (
+        live &&
+        presence !== null && (
           <Badge shape="stamp" size="compact" className={STAMP} style={ONLINE}>
-            {liveLabel(here, of, short)}
+            {presence}
           </Badge>
         )
       )}

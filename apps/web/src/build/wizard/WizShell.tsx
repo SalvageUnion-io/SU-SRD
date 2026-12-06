@@ -110,7 +110,7 @@ type WizShellProps = {
   nextDisabled?: boolean
   /** Disables all footer actions while a submit is in flight. */
   busy?: boolean
-  /** Final-step CTA label, e.g. 'Create Pilot ✦' / 'Save Pilot'. */
+  /** Final-step CTA label, e.g. 'Create Pilot' / 'Save Pilot'. */
   submitLabel: string
   /** Saving signed out: the sign-in ask over the kept draft (`useWizardFlow`). */
   signIn?: { open: boolean; onClose: () => void }

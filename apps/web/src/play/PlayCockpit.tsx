@@ -22,7 +22,7 @@
  * the panes give way to `PlayTableMode`, which draws those vitals itself at
  * the Full Size, and the screen stays awake (`useWakeLock`).
  *
- * The bar's ONLINE stamp counts who is here in a Game ("● Online · 4 here",
+ * The bar's presence stamp counts who is here in a Game ("4 here",
  * `hereCount` over the Game's room, `useGamePresence`, play.md §7);
  * a solo screen, which shares nothing, has none. Either
  * gives way to a read-only stamp when the connection drops or the tab is
@@ -371,9 +371,6 @@ export function PlayCockpit({ target, actions, trial = false }: PlayCockpitProps
               backLabel={activity !== null ? activityCopy('games') : playCopy('sheet')}
               live={status === 'live' && !solo}
               here={crew == null || here === null ? null : hereCount(crew.pilots, here)}
-              // A phone's bar is one line: with no channel button on it, the
-              // stamp has the room to say "Online" as the canvas's does.
-              short={!wide && channel.button !== null}
               readOnly={play.readOnly}
               situation={
                 wide ? (

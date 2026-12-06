@@ -1,5 +1,7 @@
+import type { LucideIcon } from 'lucide-react'
+import { Info, TriangleAlert } from 'lucide-react'
 import type { CSSProperties } from 'react'
-import { borderWidth, color, font, fontSize, radius, space } from '../../design/tokens'
+import { borderWidth, color, font, fontSize, iconSize, radius, space } from '../../design/tokens'
 
 type BannerSeverity = 'info' | 'warn'
 
@@ -48,13 +50,17 @@ const PILL = {
 const ICON = {
   marginTop: space[2],
   flexShrink: 0,
-  fontSize: fontSize.lede,
-  lineHeight: 1,
 } satisfies CSSProperties
 
-const SEVERITY_ICON: Record<BannerSeverity, string> = {
-  info: 'ℹ',
-  warn: '⚠',
+/** The severity's icon, from the one icon set at a Compact's Size (K11), never a character. */
+const SEVERITY_ICON: Record<BannerSeverity, LucideIcon> = {
+  info: Info,
+  warn: TriangleAlert,
+}
+
+function SeverityIcon({ severity }: { severity: BannerSeverity }) {
+  const Icon = SEVERITY_ICON[severity]
+  return <Icon size={iconSize.compact} aria-hidden="true" data-severity={severity} style={ICON} />
 }
 
 /**
@@ -79,9 +85,7 @@ export function Banner({ warnings }: BannerProps) {
             key={`${warning.severity}-${index}`}
             style={{ ...PILL, ...SEVERITY_PILL[warning.severity] }}
           >
-            <span aria-hidden="true" style={ICON}>
-              {SEVERITY_ICON[warning.severity]}
-            </span>
+            <SeverityIcon severity={warning.severity} />
             <span>{warning.message}</span>
           </li>
         ))}

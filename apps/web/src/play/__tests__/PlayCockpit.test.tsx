@@ -90,7 +90,7 @@ describe('the Cockpit frame', () => {
     expect(bar.getByRole('heading', { level: 1 }).textContent).toBe('Fixture')
     expect(bar.getByText('Solo')).toBeTruthy()
     // A solo screen shares nothing: no LIVE stamp.
-    expect(bar.queryByText(/● Online/)).toBeNull()
+    expect(bar.queryByText(/Online/)).toBeNull()
     expect(bar.getByRole('link', { name: 'Back to Sheet' }).getAttribute('href')).toMatch(
       /^\/pilots\/[^/]+$/
     )
@@ -133,8 +133,8 @@ describe('the Cockpit frame', () => {
   test('in a Game, the bar reads the Game’s name', async () => {
     await renderCockpit({ gameId: 'g1', gameName: 'Tenacity' })
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Tenacity')
-    expect(screen.getByText('Connected · changes reach the table live')).toBeTruthy()
-    expect(within(screen.getByRole('banner')).getByText(/● Online/)).toBeTruthy()
+    // Connected is the normal state: no line, no Online stamp says it (K18).
+    expect(screen.queryByText(/Connected|Online/)).toBeNull()
   })
 
   test('in a Game, “‹ Sheet” goes back to the pilot’s page and ⋯ › Game page opens the Game’s (ADR-066)', async () => {
@@ -220,7 +220,7 @@ describe('the Cockpit frame', () => {
     answerReads({ ...ANSWERS, 'safety.stopSign': { stop: null, mayLift: false } })
     try {
       await renderCockpit({ gameId: 'g1', gameName: 'Tenacity' }, 'offline')
-      expect(screen.queryByText(/● Online/)).toBeNull()
+      expect(screen.queryByText(/Online/)).toBeNull()
       const bar = within(screen.getByRole('banner'))
       expect(bar.getByRole('status').textContent).toBe('Offline · read-only')
       expect(within(screen.getByRole('contentinfo')).queryByRole('status')).toBeNull()

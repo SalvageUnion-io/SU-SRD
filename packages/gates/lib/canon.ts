@@ -179,6 +179,13 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
   K15: ['TableNotices.connected.test.tsx', 'PlayFrame.test.tsx'],
   K16: ['PlayPanes.test.tsx'],
   K17: ['_filterShift.ts', 'filter-shift.e2e.ts', 'filterShift.test.ts', 'Ledger.test.tsx'],
+  K18: [
+    'copy/glyph',
+    'play.model.test.ts',
+    'playSide.model.test.ts',
+    'PlayUnitsColumn.test.tsx',
+    'PlayCockpit.test.tsx',
+  ],
   // ── entity-display-language.md ──
   E1: ['R35'],
   E2: ['R35', 'listingView.test.tsx', 'L9'],

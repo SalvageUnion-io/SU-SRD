@@ -70,4 +70,5 @@ A gate fails the build unless its rule is **pending** (`e2e/_pendingRules.ts`): 
 - **K15 Table notices pin as one** (K5) — one strip of what a seat acts on: Stop Sign, Your turn, You now mediate, a Down, answers, alerts; the rest is the Feed's; a press opens it.
 - **K16 Rules beside the board** — from `lg` Play's Rules are a pane, never a dialog.
 - **K17 A filter moves only its results** — a filter, sort or find keeps its controls, all above them and its columns within 1px.
+- **K18 Quiet by default** (K5, R58) — a stamp or status line marks an exception (offline, solo, who is here), never the normal state: no Online, Live or Connected. No sparkle, sign or emoji character.
 - **R52 One muted note** — a lede, hint or note is `Text variant="note"`; no style object pairs a muted ink with a font size.

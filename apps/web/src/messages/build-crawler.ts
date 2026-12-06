@@ -53,7 +53,7 @@ export const crawlerCopy = messages({
   theSystemList: 'The System list',
   theCrawlerBayList: 'The Crawler Bay list',
   theCrawlerNamesTable: 'The Crawler Names Table',
-  createCrawler: 'Create Crawler ✦',
+  createCrawler: 'Create Crawler',
   crawlerType: 'Crawler Type',
   armamentBay: 'Armament Bay',
   nameCrew: 'Name & Crew Leads',

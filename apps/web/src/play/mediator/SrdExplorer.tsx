@@ -195,8 +195,8 @@ function SrdEntity({ entity, onBack }: { entity: RefEntity; onBack: () => void }
   return (
     <div>
       <div style={BACK_ROW}>
-        <Button size="mini" onClick={onBack}>
-          {mediatorCopy('back')}
+        <Button back size="mini" onClick={onBack}>
+          {mediatorCopy('searchResults')}
         </Button>
       </div>
       <ReferenceEntityCard data={entity} hide={HIDE_CHOICES} />
