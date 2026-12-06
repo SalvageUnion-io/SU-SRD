@@ -49,8 +49,8 @@ describe('PHASE_TONE', () => {
 })
 
 describe('connectionLine', () => {
-  test('says who play reaches while live, and nothing otherwise', () => {
-    expect(connectionLine('live', false)).toBe('Connected · changes reach the table live')
+  test('says only the exception: a connected solo screen shares nothing (K18)', () => {
+    expect(connectionLine('live', false)).toBeNull()
     expect(connectionLine('live', true)).toBe('Solo · nothing is shared')
     expect(connectionLine('syncing', true)).toBeNull()
     expect(connectionLine('offline', false)).toBeNull()

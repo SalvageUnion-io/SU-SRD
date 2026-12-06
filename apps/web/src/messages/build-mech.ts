@@ -59,7 +59,7 @@ export const mechCopy = messages({
   usesAndCosts: 'What it uses and costs',
   systemSlots: 'System Slots',
   moduleSlots: 'Module Slots',
-  createMech: 'Create Mech ✦',
+  createMech: 'Create Mech',
   quirk: 'Quirk',
   eGRattletrapSoundsLike: "e.g. Rattletrap — sounds like it's dying even when it's fine.",
   appearance: 'Appearance',

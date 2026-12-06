@@ -292,7 +292,7 @@ describe('CrawlerWizard — create mode', () => {
     fireEvent.change(screen.getByLabelText(/Scrap T2/i), { target: { value: '3' } })
     await clickNext()
 
-    // --- Review → submit ('Create Crawler ✦') ---
+    // --- Review → submit ('Create Crawler') ---
     await clickButton(/Create Crawler/i)
 
     await waitFor(() => {

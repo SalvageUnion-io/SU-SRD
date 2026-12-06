@@ -216,7 +216,7 @@ export function PlayPilotUnit({
       chips={<Stat label={playCopy('pilot2')} size="mini" />}
       controls={
         <>
-          {stamp(live ? playCopy('live') : playCopy('readOnlyWords'))}
+          {live ? null : stamp(playCopy('readOnlyWords'))}
           {onOpenSheet ? <SheetButton name={pilotLabel(pilot)} onOpen={onOpenSheet} /> : null}
         </>
       }

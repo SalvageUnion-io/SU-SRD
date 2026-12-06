@@ -262,7 +262,6 @@ export const mediatorCopy = messages({
   searchTheReference: 'Search the Reference',
   searchResults: 'Search results',
   referenceData: 'reference data',
-  back: '◀ Back',
   close: 'Close {label}',
   rulesOpen: 'Open the Rules',
   rulesShut: 'Close the Rules',

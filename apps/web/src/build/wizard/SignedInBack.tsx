@@ -9,7 +9,7 @@ import { signedInStyle } from './wizShellStyles.model'
 export function SignedInBack({ submitLabel }: { submitLabel: string }) {
   return (
     <p role="status" style={signedInStyle}>
-      {buildWizardCopy('signedInPressSave', { label: submitLabel.replace(/\s*✦$/, '') })}
+      {buildWizardCopy('signedInPressSave', { label: submitLabel })}
     </p>
   )
 }

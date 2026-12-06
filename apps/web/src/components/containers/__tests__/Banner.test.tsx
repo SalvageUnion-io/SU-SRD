@@ -41,16 +41,12 @@ describe('Banner', () => {
     expect(screen.getByText(infoWarning.message)).toBeTruthy()
   })
 
-  test('warn severity renders ⚠ icon', () => {
-    render(<Banner warnings={[warnWarning]} />)
+  test('each severity draws its icon from the icon set, never a character (K11, K18)', () => {
+    render(<Banner warnings={[warnWarning, infoWarning]} />)
     const list = screen.getByRole('list')
-    expect(list.textContent).toContain('⚠')
-  })
-
-  test('info severity renders ℹ icon', () => {
-    render(<Banner warnings={[infoWarning]} />)
-    const list = screen.getByRole('list')
-    expect(list.textContent).toContain('ℹ')
+    expect(list.querySelector('svg[data-severity="warn"]')).not.toBeNull()
+    expect(list.querySelector('svg[data-severity="info"]')).not.toBeNull()
+    expect(list.textContent).not.toMatch(/[⚠ℹ]/)
   })
 
   test('renders role=alert for accessibility', () => {

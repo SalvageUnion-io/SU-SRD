@@ -93,13 +93,12 @@ export function pausedBand() {
 }
 
 /**
- * The foot's connection line: connected, a Game's screen reaches its table
- * live and a solo one shares nothing. Otherwise none: the Play bar's
- * read-only stamp (`playReadOnly`) says why.
+ * The foot's connection line, only for the exception (K18): a connected solo
+ * screen shares nothing. A connected Game's screen is the normal state and says
+ * nothing; offline, the Play bar's read-only stamp (`playReadOnly`) says why.
  */
 export function connectionLine(status: SyncStatus, solo: boolean): string | null {
-  if (status !== 'live') return null
-  return solo ? playCopy('soloNothingIsShared') : playCopy('connectedChangesReachTheTable')
+  return status === 'live' && solo ? playCopy('soloNothingIsShared') : null
 }
 
 /**
@@ -178,15 +177,13 @@ export function playReadOnly(
 }
 
 /**
- * The ONLINE stamp: "● Online", and in a Game, how many seats are here ("● Online ·
- * 4 here"), or of how many, on the Mediator's screen ("● Online · 3 of 4 here").
- * `short` (a phone's bar, one line): the count alone after the dot ("● 3 of 4
- * here"), "● Online" while there is none.
+ * The bar's presence stamp, in a Game: how many seats are here ("4 here"), or
+ * of how many, on the Mediator's screen ("3 of 4 here"). Being online is the
+ * normal state and wears no stamp (K18): with no count there is none.
  */
-export function liveLabel(here: number | null, of: number | null = null, short = false): string {
-  if (here === null) return '● Online'
-  const count = of === null ? `${here} here` : `${here} of ${of} here`
-  return short ? `● ${count}` : `● Online · ${count}`
+export function liveLabel(here: number | null, of: number | null = null): string | null {
+  if (here === null) return null
+  return of === null ? `${here} here` : `${here} of ${of} here`
 }
 
 /** The viewer's own pilots in one Game: what its Play buttons open. */

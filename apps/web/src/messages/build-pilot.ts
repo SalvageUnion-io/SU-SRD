@@ -25,7 +25,7 @@ export const pilotCopy = messages({
   ability: 'Ability',
   picks: 'Picks',
   slots: 'Slots',
-  createPilot: 'Create Pilot ✦',
+  createPilot: 'Create Pilot',
   motto: 'Motto',
   aPhraseYourPilotLives: 'A phrase your Pilot lives by',
   keepsake: 'Keepsake',

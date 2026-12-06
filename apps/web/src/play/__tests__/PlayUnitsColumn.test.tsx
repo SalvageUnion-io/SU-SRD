@@ -212,7 +212,9 @@ describe('the Units column (play.md §4)', () => {
 
     const pilotBox = box('Pilot: Bonesaw')
     expect(isReference(pilotBox)).toBe(false)
-    expect(within(pilotBox).getByText('Live')).toBeTruthy()
+    // Live is the normal state and wears no stamp; only Read only would (K18).
+    expect(within(pilotBox).queryByText('Live')).toBeNull()
+    expect(within(pilotBox).queryByText('Read only')).toBeNull()
     expect(within(pilotBox).getByRole('button', { name: 'Decrease HP' })).toBeTruthy()
     expect(within(pilotBox).getByRole('button', { name: 'Increase AP' })).toBeTruthy()
     expect(within(pilotBox).getByRole('slider', { name: 'HP' })).toBeTruthy()

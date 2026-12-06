@@ -52,6 +52,7 @@ import { listFiles } from '../lib/ruleEngine'
 import { assertScanFloor } from '../lib/scanFloor'
 import { assertCoversWorkspaces } from '../lib/workspaceCoverage'
 import { notExempt } from './copyExemptions'
+import * as glyphs from './copyGlyphs'
 import { loneSignFindings } from './loneSign'
 import { CATALOGUE_DIR as CATALOGUE } from './uiStrings'
 
@@ -401,18 +402,6 @@ export function productBans(product: { build: string; play: string }): Banned[] 
 // ── glyphs that stand in for an icon (chrome K11) ────────────
 
 /**
- * Back is `ChevronLeft` and the place's name (`BackLabel`), never an arrow
- * character; ⋯ is lucide's `Ellipsis`, never the text character. Read from
- * the source as written, so an entity (`&larr;`) counts as its character.
- */
-const BACK_GLYPHS = /←|‹|&larr;|&lsaquo;|&#8592;|&#x2190;|&#8249;|&#x2039;/i
-const ELLIPSIS_GLYPH = /⋯|&#8943;|&#x22ef;/i
-/** Next is `NextLabel` (`ChevronRight` and the place), never a forward arrow drawn as text. */
-/** A sort or up-down mark drawn as a character: lucide's ChevronsUpDown, ChevronUp, ChevronDown (K11). */
-const SORT_GLYPHS = /↕|⇅|⇵|&#8597;|&#x2195;|&varr;/i
-const FORWARD_GLYPHS = /›|→|&rsaquo;|&rarr;|&#8250;|&#x203a;|&#8594;|&#x2192;/i
-
-/**
  * Every arrow-as-back in copy (JSX text, a string or template chunk), every
  * text ⋯ drawn in JSX (its text, or a string handed to a JSX attribute or
  * child) and every forward arrow drawn as JSX text (its text, or a string
@@ -425,28 +414,35 @@ export function glyphFindings(file: string, source: string): Finding[] {
   const out: Finding[] = []
   const raw = (v: Node) => source.slice(Number(v.start), Number(v.end))
   const check = (v: Node, text: string, inJsx: boolean, drawn = false) => {
-    if (BACK_GLYPHS.test(text)) {
+    if (glyphs.BACK_GLYPHS.test(text)) {
       out.push({
         file,
         line: lineOf(Number(v.start)),
         detail: `"${text.trim()}": back is ChevronLeft and the place's name (BackLabel), never an arrow character`,
       })
     }
-    if (inJsx && ELLIPSIS_GLYPH.test(text)) {
+    if (glyphs.DECORATIVE_GLYPHS.test(text.replace(glyphs.MEANING_MARKS, ''))) {
+      out.push({
+        file,
+        line: lineOf(Number(v.start)),
+        detail: `"${text.trim()}": no sparkle, warning or info sign or emoji in copy; an icon is lucide's at its Size, a state shows only as the exception`,
+      })
+    }
+    if (inJsx && glyphs.ELLIPSIS_GLYPH.test(text)) {
       out.push({
         file,
         line: lineOf(Number(v.start)),
         detail: `"${text.trim()}": ⋯ is lucide's Ellipsis at its Size, never a text character`,
       })
     }
-    if (drawn && SORT_GLYPHS.test(text)) {
+    if (drawn && glyphs.SORT_GLYPHS.test(text)) {
       out.push({
         file,
         line: lineOf(Number(v.start)),
         detail: `"${text.trim()}": a sort mark is lucide's ChevronsUpDown (or ChevronUp/Down) at its Size, never ↕ as text`,
       })
     }
-    if (drawn && FORWARD_GLYPHS.test(text)) {
+    if (drawn && glyphs.FORWARD_GLYPHS.test(text)) {
       out.push({
         file,
         line: lineOf(Number(v.start)),

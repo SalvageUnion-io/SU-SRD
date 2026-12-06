@@ -257,7 +257,6 @@ export function PlayMediatorCockpit({ gameId, gameName, rollFor }: PlayMediatorC
                 stamp={wide ? 'Mediator' : undefined}
                 // A phone's bar is one line: its pinned row carries the Scene.
                 scene={wide ? sceneOn : undefined}
-                short={!wide}
                 tone={PHASE_TONE[running ? 'downtime' : 'scene']}
                 paused={sign?.shown === true}
                 live={status === 'live'}

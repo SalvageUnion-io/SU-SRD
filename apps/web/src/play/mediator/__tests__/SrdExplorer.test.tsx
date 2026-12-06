@@ -51,10 +51,10 @@ function poolCards(container: HTMLElement): HTMLElement[] {
   return [...container.querySelectorAll<HTMLElement>('.su-searcher__list [data-searcher-open]')]
 }
 
-/** The ◀ Back button of the entity view. */
+/** The way back from the entity view: a chevron and the place's name (K11). */
 function back(container: HTMLElement): HTMLButtonElement {
   return mustButton(
-    [...container.querySelectorAll('button')].find((b) => b.textContent?.startsWith('◀'))
+    [...container.querySelectorAll('button')].find((b) => b.textContent?.includes('Search results'))
   )
 }
 

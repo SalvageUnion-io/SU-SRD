@@ -75,13 +75,27 @@ describe('copy glyph', () => {
       'export const A = () => <a>&larr; Back</a>',
       'export const B = () => <a>‹ Back</a>',
       "export const label = '← Load'",
+      "export const back = '◀ Back'",
       'export const C = () => <button>⋯</button>',
       'export const D = () => <Menu trigger="⋯" />',
       "export const note = 'the ⋯ menu'",
       '// a comment may say ← and ⋯',
       "export const E = () => <a>{'Next: Stats'}</a>",
     ].join('\n')
-    expect(lines(glyphFindings('a.tsx', source))).toEqual([1, 2, 3, 4, 5])
+    expect(lines(glyphFindings('a.tsx', source))).toEqual([1, 2, 3, 4, 5, 6])
+  })
+  test('a decorative character is banned in copy; a comment and a mark of meaning are not (K18)', () => {
+    const source = [
+      "export const create = 'Create Pilot ✦'",
+      "export const icon = { warn: '⚠', info: 'ℹ' }",
+      "export const sticker = '✨ New'",
+      'export const A = () => <b>Ready 🚀</b>',
+      '// a comment may say ✦ and ⚠',
+      "export const done = 'Done ✓'",
+      "export const primary = '★ Primary'",
+      "export const pips = '●●○'",
+    ].join('\n')
+    expect(lines(glyphFindings('a.tsx', source))).toEqual([1, 2, 2, 3, 4])
   })
   test('a forward arrow is banned where JSX draws it as text; a value change in a string is not', () => {
     const source = [

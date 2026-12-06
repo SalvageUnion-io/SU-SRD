@@ -36,7 +36,7 @@ describe('WizShell', () => {
         title="Review"
         onCancel={() => {}}
         onNext={() => {}}
-        submitLabel="Create Pilot ✦"
+        submitLabel="Create Pilot"
         signedInBack
       >
         <p>Step content</p>
