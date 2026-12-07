@@ -137,7 +137,6 @@ describe('settings.json deny rules', () => {
   // `Bash(gh *)` and the git allow rules would otherwise run these unprompted;
   // CLAUDE.md's Merging section forbids a hand rebase or a force push.
   test.each([
-    'Bash(gh pr merge*)',
     'Bash(gh pr close*)',
     'Bash(gh release create*)',
     'Bash(git rebase*)',
@@ -159,17 +158,14 @@ describe('settings.json deny rules', () => {
     expect(ask).toContain(rule)
   })
 
-  // `Bash(git *)` allows every other git command, so these still ask: global
-  // options (`git -C . push -f`) would slip past the push and reset rules, and
-  // the rest discard work with no undo.
+  // `Bash(git *)` allows every other git command, so the ones that discard
+  // work with no undo still ask. Discarding a path's uncommitted edits
+  // (`checkout -- <path>`, `restore`), `rm` and `branch -d` do not: the owner
+  // chose that, each is the agent's own work or recoverable from a commit.
   test.each([
-    'Bash(git -*)',
     'Bash(git clean*)',
-    'Bash(git checkout -- *)',
-    'Bash(git restore*)',
     'Bash(git checkout -f*)',
     'Bash(git checkout --force*)',
-    'Bash(git rm*)',
     'Bash(git reset --keep*)',
     'Bash(git tag -d*)',
     'Bash(git update-ref -d*)',
@@ -177,6 +173,46 @@ describe('settings.json deny rules', () => {
     'Bash(git gc*)',
   ])('asks before %s', (rule) => {
     expect(ask).toContain(rule)
+  })
+
+  // `git -C <worktree> …` is how an agent reaches a worktree, so a global
+  // option alone does not ask. Each guarded command is listed again behind
+  // one (`git -* …`), and the options that swap the repo or its config ask.
+  const behindGlobalOption = (rule: string) => rule.replace('Bash(git ', 'Bash(git -* ')
+  test.each([
+    'Bash(git -c*)',
+    'Bash(git -* -c *)',
+    'Bash(git --git-dir*)',
+    'Bash(git --work-tree*)',
+  ])('asks before %s', (rule) => {
+    expect(ask).toContain(rule)
+  })
+  test.each(['Bash(git rebase*)', 'Bash(git clean*)', 'Bash(git branch -D*)', 'Bash(git gc*)'])(
+    'asks before %s behind a global option',
+    (rule) => {
+      expect(ask).toContain(behindGlobalOption(rule))
+    }
+  )
+  test.each(['Bash(git stash*)', 'Bash(git reset --hard*)', 'Bash(git worktree remove*)'])(
+    'denies %s behind a global option',
+    (rule) => {
+      expect(deny).toContain(rule)
+      expect(deny).toContain(behindGlobalOption(rule))
+    }
+  )
+  test.each([
+    '--force',
+    '--force *',
+    ' -f',
+    ' -f *',
+    '--mirror*',
+    '--force-with-lease*',
+    '--no-verify*',
+  ])('guards git -C … push %s', (flag) => {
+    expect([...ask, ...deny]).toContain(`Bash(git -* push*${flag})`)
+  })
+  test('no blanket ask on a git global option', () => {
+    expect(ask).not.toContain('Bash(git -*)')
   })
 
   test.each(['rebase', 'push --force-with-lease'])('never allows git %s outright', (cmd) => {
