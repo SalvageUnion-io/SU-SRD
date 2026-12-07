@@ -89,10 +89,13 @@ function Meter({
 function StripVital({ vital }: { vital: PhoneVital }) {
   const { label, name, max, note, onChange, maxEdit } = vital
   const meaning = useContext(StatMeaningContext)
+  // The caption spells the stamp out (`SP`, Structure Points); one that only
+  // repeats it (Heat's name is Heat) is left off, so the label reads once.
+  const caption = max === undefined ? note : name
   const words = (
     <>
       {label}
-      <small>{max === undefined ? note : name}</small>
+      {caption !== label && <small>{caption}</small>}
     </>
   )
   const control = useVitalControl(vital)

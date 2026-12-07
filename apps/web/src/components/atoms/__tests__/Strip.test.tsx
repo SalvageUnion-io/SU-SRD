@@ -26,6 +26,22 @@ function renderVital(over: Partial<PhoneVital> = {}) {
   return { view, slider, onChange }
 }
 
+describe("a live vital's label", () => {
+  test('the caption spells the stamp out, and is left off where it only repeats it', () => {
+    const { view } = renderVital()
+    expect(view.container.querySelector('.su-strip__label')?.textContent).toBe('SPStructure Points')
+    view.rerender(
+      <Strip
+        label="Mazona vitals"
+        vitals={[{ key: 'heat', label: 'Heat', name: 'Heat', value: 0, max: 6 }]}
+      />
+    )
+    const label = view.container.querySelector('.su-strip__label')
+    expect(label?.textContent).toBe('Heat')
+    expect(label?.querySelector('small')).toBeNull()
+  })
+})
+
 describe("a live vital's meter", () => {
   test('arrow keys step it by one, Home and End run it to the ends', () => {
     const { slider, onChange } = renderVital()
