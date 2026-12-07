@@ -20,6 +20,7 @@ import { useConfirm } from '../../components/shared/useConfirm'
 import { useSoftLinkList } from '../../lib/entities'
 import { softLinkOf } from '../../lib/links/linkSync'
 import { crewLinkOf } from '../../lib/npcs/npcModel'
+import { useSync } from '../../replica/syncContext'
 import { useUnits } from '../../replica/units'
 import { CrewSheetBanner } from '../sheet/CrewSheetBanner'
 import { rowAppId } from '../sheet/readOnlySheetStore.model'
@@ -49,6 +50,7 @@ export function NpcSheetView({ id }: { id: string }) {
   const { confirm, dialog } = useConfirm()
   const links = useSoftLinkList()
   const crawlers = useUnits((s) => s.crawlers)
+  const { status: sync } = useSync()
   const { status, held, listing, listedRow, members, me, sheetMode, crew } = useLocatedSheet(
     'npc',
     id
@@ -85,6 +87,7 @@ export function NpcSheetView({ id }: { id: string }) {
         kind="npc"
         status={status === 'listed' || status === 'yours' ? 'loading' : status}
         back={crew}
+        signedOut={sync === 'signedOut'}
       />
     )
   }

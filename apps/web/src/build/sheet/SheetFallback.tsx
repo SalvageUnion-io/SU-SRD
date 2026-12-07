@@ -7,6 +7,7 @@
 import type { EntityKind } from 'game-domain/entityKinds'
 import { NotFoundPanel } from '../../components/shared/RouteFallbacks'
 import { buildSheetCopy } from '../../messages/build-sheet'
+import { SignInControl } from '../account/SignInControl'
 import { SheetSkeleton } from './SheetSkeleton'
 
 /** The kind as the panels name it. */
@@ -21,16 +22,33 @@ export function SheetFallback({
   kind,
   status,
   back,
+  signedOut = false,
 }: {
   kind: EntityKind
   status: 'loading' | 'missing' | 'offline' | 'unreadable'
   back?: { href: string; label: string } | undefined
+  /** The visitor has no session (`useSync`), so nothing kept on an account opens. */
+  signedOut?: boolean
 }) {
   const name = KIND_NAME[kind]
   switch (status) {
     case 'loading':
       return <SheetSkeleton />
     case 'missing':
+      // Signed out, nothing on an account opens, a visitor's own sheet
+      // included (a lapsed session, a bookmark on another device): "may have
+      // been deleted" would be wrong and alarming, so it says what would open
+      // it and comes back here once signed in.
+      if (signedOut) {
+        return (
+          <NotFoundPanel
+            title={buildSheetCopy('signInToOpenThis', { name })}
+            message={buildSheetCopy('thisIsKeptOnAn', { name })}
+            action={<SignInControl returnHere />}
+            back={back}
+          />
+        )
+      }
       // Styled, with an exit path: this is the most-visited surface in the
       // app, and a bare one-liner stranded the user.
       return (

@@ -410,6 +410,9 @@ export const buildSheetCopy = messages({
   deleteNow: 'Delete',
   notFound: '{name} not found',
   thisMayHaveBeenDeleted: 'This {name} may have been deleted, or the link may be stale.',
+  signInToOpenThis: 'Sign in to open this {name}',
+  thisIsKeptOnAn:
+    'This {name} is kept on its owner’s account. If it is yours, sign in and it opens here.',
   unavailableOffline: '{name} unavailable offline',
   thisWasNotLoadedBefore:
     'This {name} was not loaded before the connection dropped, and loading it needs a connection.',

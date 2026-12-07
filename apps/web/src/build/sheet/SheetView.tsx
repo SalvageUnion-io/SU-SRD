@@ -101,7 +101,12 @@ export function SheetView({ kind, id }: SheetViewProps) {
   }
   if (status !== 'listed' || store === null) {
     return (
-      <SheetFallback kind={kind} status={status === 'listed' ? 'loading' : status} back={crew} />
+      <SheetFallback
+        kind={kind}
+        status={status === 'listed' ? 'loading' : status}
+        back={crew}
+        signedOut={sync === 'signedOut'}
+      />
     )
   }
   if (store.getState().get(kind, id) === null) {

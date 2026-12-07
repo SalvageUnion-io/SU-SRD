@@ -56,16 +56,23 @@ type NotFoundPanelProps = {
   message: ReactNode
   /** The exit path. Defaults to the Shelves, which are always somewhere to go. */
   back?: { href: string; label: string }
+  /**
+   * The one act that could open it (a sign-in, for a record kept on an
+   * account), ahead of the exit. A record that is simply gone has none.
+   */
+  action?: ReactNode
 }
 
 /**
  * The app's 404 card: a `TitledBox` with the title on its cut-out, a muted
- * explanation, and one ghost-button exit link.
+ * explanation, and one ghost-button exit link, under the rust act when there
+ * is one that could open the record.
  */
 export function NotFoundPanel({
   title,
   message,
   back = { href: '/', label: sharedCopy('trainingBay') },
+  action,
 }: NotFoundPanelProps) {
   return (
     <FullPageShell>
@@ -77,6 +84,7 @@ export function NotFoundPanel({
           bodyStyle={PANEL_BODY}
         >
           <Text variant="note">{message}</Text>
+          {action}
           <Button href={back.href} back variant="ghost" size="compact">
             {back.label}
           </Button>
