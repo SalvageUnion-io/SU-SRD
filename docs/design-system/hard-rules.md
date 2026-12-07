@@ -75,4 +75,5 @@ A gate fails the build unless its rule is **pending** (`e2e/_pendingRules.ts`): 
 - **K20 A press is answered** — every `:hover` paint sits in `@media (hover: hover)`; a control's `:active` paint is colour only.
 - **K21 The browser's paint is the site's** — `::selection` is ink on `--color-caution`, `accent-color` ink; once each.
 - **K22 Install is never asked** — the browser's offer is held; the foot's "Install app" shows only while one is. A page with no saved copy, offline: the Offline page, at its address.
+- **K23 One apostrophe** — copy sets ’, never '.
 - **R52 One muted note** — a lede, hint or note is `Text variant="note"`; no style object pairs a muted ink with a font size.

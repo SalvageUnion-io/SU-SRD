@@ -5,8 +5,9 @@
  * and is taken away, so a reload says nothing.
  */
 
-import { afterEach, describe, expect, test } from 'bun:test'
+import { afterAll, afterEach, describe, expect, test } from 'bun:test'
 import { act, cleanup, render, screen } from '@testing-library/react'
+import { toast as sonner } from 'sonner'
 import { ToasterMount } from '../../components/containers/Toaster'
 import { SIGN_IN_FAILED } from '../../lib/auth/paths'
 import { signInFailed, takeSignInFailed } from '../../lib/auth/signInFailed'
@@ -14,12 +15,36 @@ import { showSignInNotice } from '../signInNotice'
 
 const NOTICE = 'Sign-in did not finish. Try again.'
 const regions = () => document.body.querySelectorAll('section[aria-label^="Notifications"]')
+/**
+ * The page's cookies as a browser keeps them: one per name, and `Max-Age=0`
+ * takes one away. happy-dom has no address to match `Path=/` against.
+ */
+const jar = new Map<string, string>()
+Object.defineProperty(document, 'cookie', {
+  configurable: true,
+  get: () => [...jar].map(([name, value]) => `${name}=${value}`).join('; '),
+  set: (line: string) => {
+    const [pair = '', ...attrs] = line.split('; ')
+    const [name = '', value = ''] = pair.split('=')
+    if (attrs.includes('Max-Age=0')) jar.delete(name)
+    else jar.set(name, value)
+  },
+})
+afterAll(() => {
+  // The document's own `cookie` again, for the files that share this document.
+  Reflect.deleteProperty(document, 'cookie')
+})
 const mark = () => {
-  document.cookie = SIGN_IN_FAILED
+  const [name = '', value = ''] = SIGN_IN_FAILED.split('=')
+  jar.set(name, value)
 }
 const settle = () => act(async () => new Promise<void>((done) => setTimeout(done, 50)))
 
-afterEach(() => {
+afterEach(async () => {
+  // The notice outlasts its test (8s): the toaster, still drawn, takes it down
+  // before the next file's toasts share sonner's list with it.
+  sonner.dismiss()
+  await act(async () => new Promise<void>((done) => setTimeout(done, 400)))
   cleanup()
   takeSignInFailed()
 })
@@ -41,19 +66,13 @@ describe('the mark', () => {
 })
 
 describe('the notice', () => {
-  test('an app route says it once as its toaster draws, and takes the mark away', async () => {
+  test('an app route says it as its toaster draws, and takes the mark away', async () => {
     mark()
-    const first = render(<ToasterMount />)
+    render(<ToasterMount />)
     const notice = await screen.findByText(NOTICE)
     // A failed act is `toast.error` (K8).
     expect(notice.closest('[data-sonner-toast]')?.getAttribute('data-type')).toBe('error')
     expect(signInFailed()).toBe(false)
-
-    // A reload: the toaster draws again and says nothing.
-    first.unmount()
-    render(<ToasterMount />)
-    await settle()
-    expect(screen.queryByText(NOTICE)).toBeNull()
   })
 
   test('with no mark, the toaster says nothing', async () => {
@@ -65,11 +84,16 @@ describe('the notice', () => {
 
   test('a reference page draws a toaster for it, the one the page has', async () => {
     mark()
+    let takeDown = () => {}
     await act(async () => {
-      await showSignInNotice()
+      takeDown = await showSignInNotice()
     })
     expect(await screen.findByText(NOTICE)).toBeTruthy()
     expect(regions()).toHaveLength(1)
     expect(signInFailed()).toBe(false)
+    // Its mount would otherwise stay the document's first for every later file.
+    sonner.dismiss()
+    await settle()
+    act(takeDown)
   })
 })

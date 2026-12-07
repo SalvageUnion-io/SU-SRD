@@ -10,7 +10,8 @@
  * names this one small chunk and nothing behind it.
  */
 
-export async function showSignInNotice(doc: Document = document): Promise<void> {
+/** Draws the toaster; the answer takes it down again (a test's use). */
+export async function showSignInNotice(doc: Document = document): Promise<() => void> {
   const [{ createElement }, { createRoot }, { ToasterMount }] = await Promise.all([
     import('react'),
     import('react-dom/client'),
@@ -18,5 +19,10 @@ export async function showSignInNotice(doc: Document = document): Promise<void> 
   ])
   // The toast region is fixed, so its host's place in the page does not show.
   const host = doc.body.appendChild(doc.createElement('div'))
-  createRoot(host).render(createElement(ToasterMount))
+  const root = createRoot(host)
+  root.render(createElement(ToasterMount))
+  return () => {
+    root.unmount()
+    host.remove()
+  }
 }

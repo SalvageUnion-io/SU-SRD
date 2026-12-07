@@ -174,7 +174,12 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
     'Pending.test.tsx',
   ],
   K7: ['chrome/dialog-width', 'ModalShell.test.tsx', 'biome.jsonc#K7'],
-  K8: ['chrome-tokens/raw-alert', 'copy/banned-variant', 'SheetFallback.test.tsx'],
+  K8: [
+    'chrome-tokens/raw-alert',
+    'copy/banned-variant',
+    'SheetFallback.test.tsx',
+    'signInNotice.test.tsx',
+  ],
   K9: ['chrome/focus-ring', 'focusRing.contrast.test.ts'],
   K10: ['controls/tab-role', 'controls/pressed', '_tabLabels.ts'],
   K11: ['controls/icon-size', 'copy/glyph'],
@@ -199,6 +204,7 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
   K20: ['pressAndHover.test.ts'],
   K21: ['globalDress.test.ts'],
   K22: ['installPrompt.test.ts', 'pwa.test.ts'],
+  K23: ['copy/straight-apostrophe'],
   // ── entity-display-language.md ──
   E1: ['R35'],
   E2: ['R35', 'listingView.test.tsx', 'L9'],
