@@ -43,6 +43,12 @@ export const componentsCopy = messages({
   pageNotFound: 'Page not found',
   n404SalvageOperationFailed: '404 · Salvage operation failed.',
   orOpenAChapter: 'Or open a chapter',
+  offline: 'Offline',
+  offlineYouAreOffline: 'You are offline.',
+  offlineNoSavedCopy:
+    'This page has not been opened on this device, so there is no saved copy of it. Pages you have opened before still open.',
+  offlineTryAgain: 'Try again',
+  offlineHome: 'Home',
   randsumDev: 'Randsum.dev',
   takeAbilitiesFromAnyOfThese: ': take Abilities from any of these.',
   upTo: 'Up to {count}',

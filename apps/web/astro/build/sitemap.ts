@@ -23,7 +23,7 @@ import { SITE_URL } from '../../src/lib/constants'
 
 /**
  * The pages kept out of the sitemap: the 404, the og card's screenshot
- * surface, the search's results page (a query's, noindexed), the app's shell, whose public pages have their own
+ * surface, the search's results page (a query's, noindexed), the offline page (the service worker's, noindexed), the app's shell, whose public pages have their own
  * (`build/sitemap.xml`). `passesSitemapFilter` is the net under this list.
  */
 export const NOT_IN_SITEMAP: ReadonlySet<string> = new Set([
@@ -31,6 +31,7 @@ export const NOT_IN_SITEMAP: ReadonlySet<string> = new Set([
   '/og-card',
   '/build',
   '/search',
+  '/offline',
 ])
 
 /**

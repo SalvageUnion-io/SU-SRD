@@ -133,6 +133,13 @@ test.describe('the one install', { tag: '@pr' }, () => {
       await page.goto('/')
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await expect(page).toHaveTitle(/Salvage Union/i)
+
+      // A page this install never opened: the designed offline page, at the
+      // address asked for, never the browser's error page or another page's copy.
+      await page.goto('/chassis/mule/')
+      await expect(page).toHaveURL(/\/chassis\/mule\/$/)
+      await expect(page.getByRole('heading', { level: 1, name: 'Offline' })).toBeVisible()
+      await expect(page.getByRole('link', { name: 'Try again' })).toBeVisible()
     } finally {
       await context.setOffline(false)
     }
@@ -176,8 +183,8 @@ test.describe('signed out: the shell', { tag: '@pr' }, () => {
 
     // The app is a SPA, so every route is the same document. That is exactly why
     // this is worth asserting rather than assuming: it is what distinguishes
-    // the app's offline story from `srd`'s, where an unvisited page genuinely 404s
-    // offline because each one is its own HTML file (ADR-034 decision 3).
+    // the app's offline story from `srd`'s, where an unvisited page gets the
+    // offline page because each one is its own HTML file (ADR-034 decision 3).
     // A REAL route this test has not visited: the SPA shell must serve it from
     // cache and route it. (A route that does not exist would assert only that
     // the offline not-found page carries the app title.)
