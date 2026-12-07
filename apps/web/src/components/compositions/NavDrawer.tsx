@@ -102,6 +102,7 @@ const BODY = {
   flexDirection: 'column',
   gap: space[24],
   overflowY: 'auto',
+  overscrollBehavior: 'contain',
 } satisfies CSSProperties
 
 export function NavDrawer({

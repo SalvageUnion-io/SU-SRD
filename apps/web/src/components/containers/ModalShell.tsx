@@ -151,7 +151,7 @@ export function ModalShell({
   // any internal scroll. Default: a scrolling popup wrapping the Card.
   const popupStyle = {
     ...POPUP,
-    ...(bare ? { overflow: 'hidden' } : { overflowY: 'auto' }),
+    ...(bare ? { overflow: 'hidden' } : { overflowY: 'auto', overscrollBehavior: 'contain' }),
     maxWidth: DIALOG_WIDTH[width],
     margin: align === 'center' && !bare ? 'auto' : `${space[32]} auto auto`,
   } satisfies CSSProperties
