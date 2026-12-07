@@ -36,6 +36,7 @@ import type {
 } from 'discord-api-types/v10'
 import {
   ApplicationCommandOptionType,
+  ApplicationIntegrationType,
   InteractionResponseType,
   PermissionFlagsBits,
   Routes,
@@ -195,6 +196,11 @@ type RawActor = {
   channel?: { id?: string; name?: string | null; parent_id?: string | null } | null
   /** The server the interaction came from; absent in a DM. */
   guild_id?: string
+  /**
+   * Which installs authorized it: key `0` (GUILD_INSTALL) when the bot is
+   * installed here, key `1` (USER_INSTALL) for the caller's own install.
+   */
+  authorizing_integration_owners?: Record<string, string>
   member?: {
     /** The member's permissions in this channel, overwrites applied: a decimal bitfield. */
     permissions?: string
@@ -346,6 +352,10 @@ export function makeExecuteInteraction(ctx: AdapterContext): CommandExecuteInter
     categoryId: raw.channel?.parent_id ?? null,
     guildId: raw.guild_id ?? null,
     manageChannels: manageChannelsOf(raw),
+    // A payload without owners predates user installs: the bot was there.
+    botPresent: raw.authorizing_integration_owners
+      ? ApplicationIntegrationType.GuildInstall in raw.authorizing_integration_owners
+      : true,
     targetMessage: targetMessageOf(raw.data),
     ...replyMembers(ctx),
   } as CommandExecuteInteraction

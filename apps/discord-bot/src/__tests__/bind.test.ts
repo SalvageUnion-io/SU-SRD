@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { MessageFlags } from 'discord-api-types/v10'
 import { boundContainer, unboundContainer } from '../bindingContainer'
-import { bindCommand, unbindCommand } from '../commands/bind'
+import { bindCommand, NO_BOT_HERE, unbindCommand } from '../commands/bind'
 import { setSiteClient } from '../commands/siteReply'
 import { suCommand } from '../commands/su'
 import type { SiteClient } from '../play/client'
@@ -209,6 +209,19 @@ describe('/su bind', () => {
     expect(deferred.called).toBe(false)
     expect(replies[0]?.flags).toBe(MessageFlags.Ephemeral)
     expect(replies[0]?.content).toContain('Manage Channels')
+  })
+
+  test('where only the caller installed the app, it says the bot is not here and calls nothing', async () => {
+    restore = setSiteClient(client({}))
+    const { interaction, replies, deferred } = fakeExecute({
+      subcommand: 'bind',
+      strings: { game: 'game-1' },
+      botPresent: false,
+    })
+    await bindCommand.execute(interaction)
+    expect(deferred.called).toBe(false)
+    expect(replies[0]?.flags).toBe(MessageFlags.Ephemeral)
+    expect(replies[0]?.content).toBe(NO_BOT_HERE)
   })
 
   test('with no channel to bind it asks for one and calls nothing', async () => {

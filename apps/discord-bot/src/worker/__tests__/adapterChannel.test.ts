@@ -60,6 +60,14 @@ describe('the channel a command ran in', () => {
     expect(execute({ member: undefined, user: { id: 'u1' } }).manageChannels).toBeNull()
   })
 
+  test('whether the bot is installed there, from the installs that authorized it', () => {
+    const owners = (o: Record<string, string>) => execute({ authorizing_integration_owners: o })
+    expect(owners({ '0': '900' }).botPresent).toBe(true) // added to this server
+    expect(owners({ '0': '0', '1': 'u1' }).botPresent).toBe(true) // a DM with the bot
+    expect(owners({ '1': 'u1' }).botPresent).toBe(false) // only the caller's own install
+    expect(execute({}).botPresent).toBe(true) // a payload from before user installs
+  })
+
   test('no channel object: the id alone, and no name', () => {
     const interaction = execute({ channel_id: '123' })
     expect(interaction.channelId).toBe('123')

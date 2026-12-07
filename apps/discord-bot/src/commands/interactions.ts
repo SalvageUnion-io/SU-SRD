@@ -71,6 +71,13 @@ export type CommandExecuteInteraction = {
    */
   manageChannels: boolean | null
   /**
+   * Whether the bot itself is installed where the command ran (a server it was
+   * added to, or a DM with it), and so can post there. False where only the
+   * caller installed the app (their own apps, in a server without the bot or a
+   * group DM): the command answers, but Play's rolls could never be relayed.
+   */
+  botPresent: boolean
+  /**
    * The message a message context-menu command was used on, or null for a
    * slash command.
    */
