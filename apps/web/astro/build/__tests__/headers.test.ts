@@ -112,12 +112,14 @@ describe('fixed-name images can change under a returning visitor', () => {
     for (const value of values) expect(value).not.toContain('immutable')
   })
 
-  test.each(['/og-image.png', '/web-app-manifest-512x512.png', '/favicons/su/favicon.svg'])(
-    '%s is short-lived with revalidation',
-    (path) => {
-      expect(cacheControlsFor(path)).toEqual(['public, max-age=3600, stale-while-revalidate=86400'])
-    }
-  )
+  test.each([
+    '/og-image.png',
+    '/web-app-manifest-512x512.png',
+    '/favicons/su/favicon.svg',
+    '/screenshots/reference-wide.png',
+  ])('%s is short-lived with revalidation', (path) => {
+    expect(cacheControlsFor(path)).toEqual(['public, max-age=3600, stale-while-revalidate=86400'])
+  })
 })
 
 describe('pages', () => {
