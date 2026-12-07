@@ -15,6 +15,7 @@ const PAGES = [
   '/bot/',
   '/bot/terms/',
   '/bot/privacy/',
+  '/privacy/',
   '/chassis/',
   '/chassis/aegis/',
   '/roll-tables/ai-personality/',

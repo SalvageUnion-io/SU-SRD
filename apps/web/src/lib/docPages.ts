@@ -9,8 +9,8 @@ export const DOC_PAGES = {
   api: { label: 'API', href: '/api/' },
   discord: { label: 'Discord', href: '/bot/' },
   about: { label: 'About', href: '/about/' },
-  /** The one privacy policy the site publishes: accounts, Games and the bot. */
-  privacy: { label: 'Privacy', href: '/bot/privacy/' },
+  /** The site's privacy policy: accounts, sheets, Games and photos. The bot's own stays at `/bot/privacy/`. */
+  privacy: { label: 'Privacy', href: '/privacy/' },
 } as const
 
 /**
@@ -28,7 +28,7 @@ export const SITE_LINKS = [
 
 /**
  * The one of {@link SITE_LINKS} `pathname` is on or under, the deepest where
- * two nest: the policy at `/bot/privacy/` is Privacy's page, not Discord's.
+ * two nest: the bot's two policies under `/bot/` are Discord's pages.
  */
 export function siteLinkAt(pathname: string): (typeof SITE_LINKS)[number] | undefined {
   return SITE_LINKS.filter((link) => pathname.startsWith(link.href.replace(/\/$/, ''))).sort(

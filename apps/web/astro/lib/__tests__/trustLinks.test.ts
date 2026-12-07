@@ -5,6 +5,7 @@
  */
 
 import { describe, expect, it } from 'bun:test'
+import { META_DESCRIPTION_MAX, SITE_URL } from '../../../src/lib/constants'
 import { SITE_LINKS } from '../../../src/lib/docPages'
 import { shells } from './pages'
 
@@ -49,5 +50,19 @@ describe('the site’s trust links', () => {
     const hrefs = anchors(first('/about')).map((tag) => /href="([^"]*)"/.exec(tag)?.[1])
     expect(hrefs).toContain('https://leyline.press/pages/salvage-union-open-game-licence-1-0b')
     expect(hrefs).toContain('https://github.com/SalvageUnion-io/SU-SRD')
+  })
+
+  it('publishes the site’s policy at /privacy and keeps the bot’s own at /bot/privacy', () => {
+    const site = first('/privacy')
+    expect(site).toContain('<title>Privacy Policy · SalvageUnion.io</title>')
+    expect(site).toContain(`<link rel="canonical" href="${SITE_URL}/privacy/"/>`)
+    const description = /<meta name="description" content="([^"]*)"/.exec(site)?.[1] ?? ''
+    expect(description.length).toBeGreaterThan(0)
+    expect(description.length).toBeLessThanOrEqual(META_DESCRIPTION_MAX)
+    const hrefs = anchors(site).map((tag) => /href="([^"]*)"/.exec(tag)?.[1])
+    expect(hrefs).toContain('/bot/privacy/')
+    expect(hrefs).toContain('mailto:privacy@salvageunion.io')
+    // Discord's developer portal names the bot's policy by this address.
+    expect(first('/bot/privacy')).toContain('Salvage Union Bot — Privacy Policy')
   })
 })
