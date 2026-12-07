@@ -1,10 +1,8 @@
 import type { CSSProperties } from 'react'
 import { useEffect, useState } from 'react'
-import { Toaster as SonnerToaster, toast } from 'sonner'
+import { Toaster as SonnerToaster } from 'sonner'
 import { widthAtLeast } from '../../design/breakpoint'
 import { borderWidth, color, font, fontSize, radius, shadow } from '../../design/tokens'
-import { takeSignInFailed } from '../../lib/auth/signInFailed'
-import { containersCopy } from '../../messages/components-containers'
 import { holdToastsOnFocus } from './toastFocusHold'
 import { usePlayToasts, useToastsOnTop } from './toastPlacement'
 
@@ -63,24 +61,6 @@ function useDialogOnPhone(): boolean {
   return open
 }
 
-/** How long the failed sign-in's notice stays: it arrives with the page, not under a press. */
-const SIGN_IN_NOTICE_MS = 8000
-
-/**
- * A sign-in that did not finish comes back signed out, marked by the Worker
- * (`lib/auth/signInFailed.ts`). The toaster says so once, as it first draws:
- * the earliest a toast can show, on an app route or a reference page alike.
- * Called from the toaster's effect, which runs after sonner's own has
- * subscribed.
- */
-function saySignInFailed(): void {
-  if (!takeSignInFailed()) return
-  toast.error(containersCopy('signInDidNotFinish'), {
-    id: 'sign-in-failed',
-    duration: SIGN_IN_NOTICE_MS,
-  })
-}
-
 /**
  * The toast region, as configured. Render it only through `ToasterMount`,
  * which keeps it to one per document (chrome K5). Its own module, loaded when
@@ -96,7 +76,6 @@ export function Toaster() {
   const play = usePlayToasts()
   // A toast holds under the focus as under the pointer (chrome K5).
   useEffect(() => holdToastsOnFocus(), [])
-  useEffect(saySignInFailed, [])
   return (
     <SonnerToaster
       position={onTop ? 'top-center' : play ? 'bottom-left' : 'bottom-right'}

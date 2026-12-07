@@ -24,6 +24,7 @@ import { setSyncStatus } from './replica/sync'
 import { routeTree } from './routeTree.gen'
 import { watchInstall } from './runtime/installPrompt'
 import { trackScrollbarWidth } from './runtime/scrollbarWidth'
+import { saySignInNotice } from './runtime/signInNotice'
 
 // Discord's launch of the Activity (`worker/activityLaunch.ts`): the app runs
 // as the Activity (`activity/`), on a router that keeps its place in memory,
@@ -163,3 +164,6 @@ if (activityLaunch === null) installSoftUpdate(router)
 // The foot's "Install app" (runtime/installPrompt.ts): drawn once the browser
 // offers an install, never in the Activity's frame, which gets no offer.
 if (activityLaunch === null) watchInstall()
+
+// A sign-in that did not finish and came back here: its one notice.
+void saySignInNotice()

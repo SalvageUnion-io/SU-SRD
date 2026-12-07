@@ -51,9 +51,9 @@ markLastGame(document, readLastGame(browserStorage()), (gameId) =>
 )
 
 // A sign-in that did not finish and came back to this page: its one notice,
-// in a toaster drawn for it (`signInNotice.ts`, a chunk only that page loads).
+// in a toaster drawn for it (`signInNoticeDrawn.ts`, a chunk only that page loads).
 if (signInFailed()) {
-  void import('./signInNotice').then((m) => m.showSignInNotice()).catch(() => undefined)
+  void import('./signInNoticeDrawn').then((m) => m.drawSignInNotice()).catch(() => undefined)
 }
 
 // A contentful Mini's chips that do not fit beside its name go to its body's first row (C2b); an island's fit from `Mini`.

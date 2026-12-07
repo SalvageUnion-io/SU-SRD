@@ -1,14 +1,11 @@
 /**
- * The page's half of a sign-in that did not finish: the Worker's `callback`
- * sends the player back where they were, signed out, with a mark in a cookie
- * (`SIGN_IN_FAILED`). The page's one toaster says so once, as it first draws
- * (`SonnerToaster.tsx`), and takes the mark away, so a reload says nothing.
- *
- * No imports but the mark's name: a reference page asks `signInFailed` at
- * page load (`runtime/islands.client.ts`).
+ * The page's half of a sign-in that did not finish (`signInMark.ts`): it reads
+ * the mark as it loads and, only then, loads its one notice
+ * (`runtime/signInNotice.ts`), which takes the mark away, so a reload says
+ * nothing.
  */
 
-import { SIGN_IN_FAILED } from './paths'
+import { SIGN_IN_FAILED } from './signInMark'
 
 type Cookies = Pick<Document, 'cookie'>
 

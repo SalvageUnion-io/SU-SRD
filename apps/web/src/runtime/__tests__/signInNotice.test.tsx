@@ -1,7 +1,7 @@
 /**
  * A sign-in that did not finish (`lib/auth/signInFailed.ts`): the Worker's
  * mark becomes one notice in the document's toaster, on an app route (whose
- * root mounts `ToasterMount`) and on a reference page (`../signInNotice.ts`),
+ * root mounts `ToasterMount`) and on a reference page (`../signInNoticeDrawn.ts`),
  * and is taken away, so a reload says nothing.
  */
 
@@ -9,9 +9,10 @@ import { afterAll, afterEach, describe, expect, test } from 'bun:test'
 import { act, cleanup, render, screen } from '@testing-library/react'
 import { toast as sonner } from 'sonner'
 import { ToasterMount } from '../../components/containers/Toaster'
-import { SIGN_IN_FAILED } from '../../lib/auth/paths'
 import { signInFailed, takeSignInFailed } from '../../lib/auth/signInFailed'
-import { showSignInNotice } from '../signInNotice'
+import { SIGN_IN_FAILED } from '../../lib/auth/signInMark'
+import { saySignInNotice } from '../signInNotice'
+import { drawSignInNotice } from '../signInNoticeDrawn'
 
 const NOTICE = 'Sign-in did not finish. Try again.'
 const regions = () => document.body.querySelectorAll('section[aria-label^="Notifications"]')
@@ -66,29 +67,36 @@ describe('the mark', () => {
 })
 
 describe('the notice', () => {
-  test('an app route says it as its toaster draws, and takes the mark away', async () => {
+  test('an app route says it in the toaster its root drew, and takes the mark away', async () => {
     mark()
     render(<ToasterMount />)
+    // Not under `act`: the notice is said until the page shows it.
+    const said = saySignInNotice()
     const notice = await screen.findByText(NOTICE)
+    await said
     // A failed act is `toast.error` (K8).
     expect(notice.closest('[data-sonner-toast]')?.getAttribute('data-type')).toBe('error')
+    expect(regions()).toHaveLength(1)
     expect(signInFailed()).toBe(false)
   })
 
-  test('with no mark, the toaster says nothing', async () => {
+  test('with no mark, it says nothing', async () => {
     render(<ToasterMount />)
+    await saySignInNotice()
     await settle()
-    expect(regions()).toHaveLength(1)
     expect(screen.queryByText(NOTICE)).toBeNull()
   })
 
   test('a reference page draws a toaster for it, the one the page has', async () => {
     mark()
-    let takeDown = () => {}
+    // The toaster is drawn under `act`; the notice is then said until it shows.
+    let said: Promise<() => void> = Promise.resolve(() => undefined)
     await act(async () => {
-      takeDown = await showSignInNotice()
+      said = drawSignInNotice()
+      await Promise.resolve()
     })
     expect(await screen.findByText(NOTICE)).toBeTruthy()
+    const takeDown = await said
     expect(regions()).toHaveLength(1)
     expect(signInFailed()).toBe(false)
     // Its mount would otherwise stay the document's first for every later file.
