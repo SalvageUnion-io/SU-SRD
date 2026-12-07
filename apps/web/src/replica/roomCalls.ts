@@ -57,7 +57,7 @@ export async function roomCall<N extends GameCallName>(
   const answer = (await res.json().catch((cause: unknown) => {
     // An answer that does not parse is the Worker's bug; one cut off on the way is not.
     if (cause instanceof SyntaxError) throw cause
-    throw new RoomUnreachable(`${name}'s answer did not reach the page`, { cause })
+    throw new RoomUnreachable(`${name}’s answer did not reach the page`, { cause })
   })) as { ok: true; value: GameCallResult<N> } | { ok: false; refusal: string }
   if (!answer.ok) throw new RoomDeclined(answer.refusal)
   return answer.value

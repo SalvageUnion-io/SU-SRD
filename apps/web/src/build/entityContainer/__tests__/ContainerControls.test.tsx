@@ -359,7 +359,7 @@ describe('MoveToContainerControl — taking a build out of a Game', () => {
 
     const dialog = screen.getByRole('alertdialog')
     expect(dialog.textContent).toContain('Move Mira Cole to The Long Haul?')
-    expect(dialog.textContent).toContain("leaves Union Crawler #430's roster")
+    expect(dialog.textContent).toContain('leaves Union Crawler #430’s roster')
     expect(gameIdOf()).toBe('g1')
   })
 
@@ -488,7 +488,7 @@ describe('MoveToGameDialog — "Move to a Game…" in a Training Bay item', () =
 
     const dialog = screen.getByRole('alertdialog')
     expect(dialog.textContent).toContain('Move Mira Cole into The Long Haul?')
-    expect(dialog.textContent).toContain("They leave Big Sal's crew.")
+    expect(dialog.textContent).toContain('They leave Big Sal’s crew.')
     expect(gameIdOf()).toBeNull()
     expect(linkIds()).toEqual(['link-crew'])
     expect(serverWrites).toHaveLength(0)

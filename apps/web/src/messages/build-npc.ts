@@ -60,7 +60,7 @@ export const npcCopy = messages({
   motto: 'Motto',
   whichCrawler: 'Which crawler',
   thatCrawlerIsNotOne:
-    "That crawler is not one this browser holds. Open it from its sheet's Crew… link.",
+    'That crawler is not one this browser holds. Open it from its sheet’s Crew… link.',
   youHaveNoCrawlerTo:
     'You have no crawler to crew here. A crawler in your Training Bay is yours to crew; in a Game, only the Mediator assigns crawler crew. Design an NPC under Any NPC and move it into the Game to offer it.',
   crawler: 'Crawler',
@@ -141,7 +141,7 @@ export const npcCopy = messages({
   crawlerCrewKicker: 'Crawler crew · {slot}',
   unionCrawler: 'Union Crawler',
   deleteBodyCrewing:
-    "This cannot be undone. {name} will be permanently removed, and {slot} on {crawler} goes back to the book's crew line.",
+    'This cannot be undone. {name} will be permanently removed, and {slot} on {crawler} goes back to the book’s crew line.',
   crewsSlotOn: 'Crews {slot} on',
   whoeverRunsThatCrawler: '. Whoever runs that crawler assigns and unassigns its crew.',
   carryToggle: 'Carry',

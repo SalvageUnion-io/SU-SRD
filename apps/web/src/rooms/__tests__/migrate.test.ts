@@ -39,7 +39,7 @@ describe('migrate', () => {
   test('a room newer than the build refuses to open', () => {
     const sql = bunSql()
     migrate(sql, [V1, V2])
-    expect(() => migrate(sql, [V1])).toThrow("room schema 2 is newer than this build's 1")
+    expect(() => migrate(sql, [V1])).toThrow('room schema 2 is newer than this build’s 1')
   })
 
   test('no steps is version 0', () => {

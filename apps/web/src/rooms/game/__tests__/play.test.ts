@@ -36,7 +36,7 @@ describe('seats', () => {
 
   test('boarding needs the mech, free and intact; changing mount drops the resolve', () => {
     const { room } = seated()
-    expect(() => room.play.board(ORGANIZER, 'p1', 'm1', AT)).toThrow("another player's")
+    expect(() => room.play.board(ORGANIZER, 'p1', 'm1', AT)).toThrow('another player’s')
     room.play.board(PLAYER, 'p1', 'm1', AT)
     room.play.setResolving(
       PLAYER,
@@ -44,7 +44,7 @@ describe('seats', () => {
       { ref: 'x', name: 'X', activated: true, applied: false },
       AT
     )
-    expect(() => room.play.board(ORGANIZER, 'p2', 'm1', AT)).toThrow("another player's")
+    expect(() => room.play.board(ORGANIZER, 'p2', 'm1', AT)).toThrow('another player’s')
     room.play.dismount(PLAYER, 'p1', AT)
     expect(room.play.seat('p1')).toMatchObject({ mount: { kind: 'foot' }, resolving: null })
     room.units.submit(PLAYER, [op('m1', { destroyed: true })])

@@ -19,7 +19,7 @@ export const playGamesCopy = messages({
   andAnythingUnassignedComeTo:
     '{crawlerName} and anything unassigned come to you, in your {build}.',
   theCrewItsInviteLink:
-    "The crew, its invite link, the Opposition on the field and the assignments between everyone's builds go with the Game.",
+    'The crew, its invite link, the Opposition on the field and the assignments between everyone’s builds go with the Game.',
   whatWasPreparedStays:
     'The NPCs and encounters prepared for it stay in the Mediator’s Kit of whoever made them.',
   theRestGoesHome:
@@ -43,7 +43,7 @@ export const playGamesCopy = messages({
   yourSession: 'your session',
   thisGameOpensOnceYou: 'This Game opens once you are back online',
   aGamesPageIsRead:
-    "A Game's page is read from the server. Your own builds stay in the {build} meanwhile.",
+    'A Game’s page is read from the server. Your own builds stay in the {build} meanwhile.',
   hp: 'HP',
   openSheet: 'Open sheet',
   unassign: 'Unassign',
@@ -282,7 +282,7 @@ export const playGamesCopy = messages({
   inviteLinkDoesNotWork: 'That invite link has expired.',
   inviteLinkAskAgain:
     'It may have been reset, or not copied whole. Ask whoever invited you for the current link.',
-  youreInvitedTo: "You're invited to ",
+  youreInvitedTo: 'You’re invited to ',
   mediatedBy: ', mediated by {name}',
   inviteNotUsed: 'That invite could not be used. Try again.',
   answerDidNotLand: 'Your answer did not land. Try again.',

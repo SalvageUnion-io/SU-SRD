@@ -61,7 +61,7 @@ export const mechCopy = messages({
   moduleSlots: 'Module Slots',
   createMech: 'Create Mech',
   quirk: 'Quirk',
-  eGRattletrapSoundsLike: "e.g. Rattletrap — sounds like it's dying even when it's fine.",
+  eGRattletrapSoundsLike: 'e.g. Rattletrap — sounds like it’s dying even when it’s fine.',
   appearance: 'Appearance',
   howItLooksPlatingPaint: 'How it looks — plating, paint, silhouette.',
   mechName: 'Mech name',
@@ -204,7 +204,7 @@ export const mechCopy = messages({
   bringAllUpToDateTitle: 'Bring {count} Mechs up to date?',
   bringUpToDateLine: '{name}: {differs}',
   bringUpToDateKeeps:
-    "Each gets {pattern}'s Systems and Modules. Damage, Heat and cargo stay. The notice after has Undo.",
+    'Each gets {pattern}’s Systems and Modules. Damage, Heat and cargo stay. The notice after has Undo.',
   notBroughtUpToDate: 'The Mechs could not be brought up to date. Try again.',
   broughtOneUpToDate: '{name} now matches {pattern}.',
   broughtAllUpToDate: '{count} Mechs now match {pattern}.',

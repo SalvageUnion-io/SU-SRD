@@ -56,10 +56,10 @@ describe('rowActionCopy', () => {
     expect(copy.title).toBe('Move Mira Cole into Union Crawler #430?')
     // The pairing first, then the crew, whatever order the links came in.
     expect(copy.body).toEqual([
-      "Mira Cole joins Union Crawler #430's roster.",
+      'Mira Cole joins Union Crawler #430’s roster.',
       'Their pairing with Thresher (still in your Training Bay) is cleared.',
-      "They leave Big Sal's crew.",
-      "You can move them back to your Training Bay later, but you'll need to make those assignments again.",
+      'They leave Big Sal’s crew.',
+      'You can move them back to your Training Bay later, but you’ll need to make those assignments again.',
     ])
     expect(copy.confirmLabel).toBe('Move')
 
@@ -69,7 +69,7 @@ describe('rowActionCopy', () => {
       game: 'Union Crawler #430',
       cleared: [{ type: 'mech-to-crawler', other: { kind: 'crawler', name: 'Big Sal' } }],
     })
-    expect(mech.body).toContain("It leaves Big Sal's crew.")
+    expect(mech.body).toContain('It leaves Big Sal’s crew.')
     expect(said(mech)).toContain('make that assignment again')
   })
 
@@ -101,7 +101,7 @@ describe('rowActionCopy', () => {
     expect(copy.title).toBe('Move Mira Cole into this Game?')
     expect(copy.body.slice(1, 3)).toEqual([
       'Their pairing with a mech is cleared.',
-      "They leave their crawler's crew.",
+      'They leave their crawler’s crew.',
     ])
     expect(
       ROW_ACTION_COPY.enterGame({
@@ -128,7 +128,7 @@ describe('rowActionCopy', () => {
       to: { kind: 'game', name: null },
     })
     expect(copy.title).toBe('Move Iron Mongrel to another Game?')
-    expect(copy.body[0]).toContain("leaves this Game's roster")
+    expect(copy.body[0]).toContain('leaves this Game’s roster')
   })
 
   test('a pilot is "them"; a mech or a crawler is "it"', () => {

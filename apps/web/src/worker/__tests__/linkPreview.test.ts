@@ -282,7 +282,7 @@ describe('a Discordbot fetch of a private sheet', () => {
   it('unfurls as the plain Private card and leaks nothing', async () => {
     const html = await unfurl('/p/pilot/p-2')
     expect(meta(html, 'og:title')).toBe('Private')
-    expect(meta(html, 'og:description')).toBe("Its owner hasn't shared this.")
+    expect(meta(html, 'og:description')).toBe('Its owner hasn’t shared this.')
     expect(meta(html, 'theme-color')).toBe(color.inkDeep)
     // One picture for every private thing: the URL does not carry the id.
     expect(meta(html, 'og:image')).toBe('https://salvageunion.io/build/og/private.png?v=1')
@@ -298,7 +298,7 @@ describe('a Discordbot fetch of an invite', () => {
   it('unfurls the /campaigns/invite/<token> link the app and the bot hand out', async () => {
     const html = await unfurl('/campaigns/invite/K7QR2XA')
     expect(meta(html, 'og:title')).toBe('Reclamation of the Wastes')
-    expect(meta(html, 'og:description')).toBe("You're invited · Player seat · Mediated by alxjrvs.")
+    expect(meta(html, 'og:description')).toBe('You’re invited · Player seat · Mediated by alxjrvs.')
     expect(meta(html, 'og:title')).not.toContain('K7QR2XA')
     expect(meta(html, 'og:description')).not.toContain('K7QR2XA')
     expect(meta(html, 'og:url')).toBe('https://salvageunion.io/campaigns/invite/K7QR2XA')

@@ -12,7 +12,7 @@ export const sharedCopy = messages({
   uploading: 'Uploading…',
   replace: 'Replace',
   uploadPhoto: 'Upload photo',
-  removeSPhoto: "Remove {name}'s photo",
+  removeSPhoto: 'Remove {name}’s photo',
   removing: 'Removing…',
   remove: 'Remove',
   referenceData: 'reference data',
@@ -46,7 +46,7 @@ export const sharedCopy = messages({
     'The app has been updated — that change was not saved. Reloading onto the new version.',
   photoNotSaved: 'The photo could not be saved. Try again.',
   photoNotRemoved: 'The photo could not be removed. Try again.',
-  replaceSPhoto: "Replace {name}'s photo",
-  uploadSPhoto: "Upload {name}'s photo",
+  replaceSPhoto: 'Replace {name}’s photo',
+  uploadSPhoto: 'Upload {name}’s photo',
   thePage: 'the page',
 })

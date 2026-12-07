@@ -53,7 +53,7 @@ export const mediatorCopy = messages({
   noPattern: 'No pattern',
   yours: 'Yours',
   nothingOfThisKind: 'Nothing of this kind matches. The counts above say where your search does.',
-  noNpcsOfYourOwn: "You have designed no NPCs yet. Design one from the Mediator's Kit.",
+  noNpcsOfYourOwn: 'You have designed no NPCs yet. Design one from the Mediator’s Kit.',
   cancel: 'Cancel',
   itLeavesTheOppositionFor:
     'It leaves the Opposition for good, with its HP and its last Morale roll.',
@@ -132,7 +132,7 @@ export const mediatorCopy = messages({
   allProposals: 'All proposals',
   proposalsYouSent: 'Proposals you sent',
   theTable: 'The table',
-  theTableAppearsOnceThe: "The table appears once the Game's roster arrives.",
+  theTableAppearsOnceThe: 'The table appears once the Game’s roster arrives.',
   noOneHasASeat:
     'No one has a seat yet. A player takes one when a Pilot in this Game is assigned to them.',
   seats: 'Seats',
