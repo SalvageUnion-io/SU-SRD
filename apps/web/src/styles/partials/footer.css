@@ -87,10 +87,12 @@
   text-underline-offset: 3px;
 }
 
-.su-footer__install > .su-btn:hover:not(:disabled) {
-  background-color: transparent;
-  color: inherit;
-  text-decoration-thickness: 2px;
+@media (hover: hover) {
+  .su-footer__install > .su-btn:hover:not(:disabled) {
+    background-color: transparent;
+    color: inherit;
+    text-decoration-thickness: 2px;
+  }
 }
 
 /* iOS offers the page nothing to open, so there the same words open one line
