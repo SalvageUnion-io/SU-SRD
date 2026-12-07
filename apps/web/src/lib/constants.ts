@@ -34,6 +34,13 @@ export const SRD_CRUMB = { name: 'Reference', url: `${SITE_URL}/reference/` } as
 export const DISCORD_INSTALL_URL =
   'https://discord.com/oauth2/authorize?client_id=1442878052823470172&scope=bot%20applications.commands&permissions=0'
 
+/**
+ * The same bot added by one person to their own apps (Discord's user install):
+ * `/su` then works in any server, DM or group DM, the bot added there or not.
+ */
+export const DISCORD_USER_INSTALL_URL =
+  'https://discord.com/oauth2/authorize?client_id=1442878052823470172&scope=applications.commands&integration_type=1'
+
 /** Default OG image path — the 1200×630 branded card. */
 export const DEFAULT_OG_IMAGE = '/og-image.png'
 

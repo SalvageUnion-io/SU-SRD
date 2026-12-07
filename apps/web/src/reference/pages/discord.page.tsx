@@ -16,7 +16,13 @@ import type { DiscordCommand } from '../../generated/discordCommands'
 import { DISCORD_COMMANDS } from '../../generated/discordCommands'
 import { DISCORD_SAMPLES } from '../../generated/discordSamples'
 import { appPath } from '../../lib/appBase'
-import { DISCORD_INSTALL_URL, SITE_URL, SRD_CRUMB, WEBSITE } from '../../lib/constants'
+import {
+  DISCORD_INSTALL_URL,
+  DISCORD_USER_INSTALL_URL,
+  SITE_URL,
+  SRD_CRUMB,
+  WEBSITE,
+} from '../../lib/constants'
 import {
   ASIDE,
   BOLD,
@@ -212,15 +218,28 @@ function page(): PageResult {
           </Stack>
         }
         controls={
-          <Button
-            href={DISCORD_INSTALL_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            variant="ink"
-            size="full"
-          >
-            {pagesCopy('addToYourDiscordServer')}
-          </Button>
+          // A server, or one person's own apps (Discord's user install), so
+          // /su works wherever they are, the bot added there or not.
+          <Stack gap={8}>
+            <Button
+              href={DISCORD_INSTALL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="ink"
+              size="full"
+            >
+              {pagesCopy('addToYourDiscordServer')}
+            </Button>
+            <Button
+              href={DISCORD_USER_INSTALL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="ink"
+              size="full"
+            >
+              {pagesCopy('addToYourDiscordApps')}
+            </Button>
+          </Stack>
         }
       >
         {/* Overview + install */}
