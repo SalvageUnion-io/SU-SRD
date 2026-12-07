@@ -149,8 +149,26 @@ describe('CompanionSheet', () => {
   })
 
   test('a pilot host that is not yours or at a table of yours is not found', async () => {
-    await show(<CompanionSheetView hostKind="pilot" hostId="missing" partnerId="nobody" />)
-    expect(screen.getByText(/not found/i)).toBeTruthy()
+    await show(
+      <SyncContext.Provider value={{ status: 'live', canWrite: true, outdated: false }}>
+        <CompanionSheetView hostKind="pilot" hostId="missing" partnerId="nobody" />
+      </SyncContext.Provider>
+    )
+    expect(screen.getByRole('heading', { level: 1, name: 'pilot not found' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Sign in with Discord' })).toBeNull()
+  })
+
+  test('signed out, that host asks for the sign-in that would open it, never "deleted"', async () => {
+    await show(
+      <SyncContext.Provider value={{ status: 'signedOut', canWrite: false, outdated: false }}>
+        <CompanionSheetView hostKind="pilot" hostId="missing" partnerId="nobody" />
+      </SyncContext.Provider>
+    )
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Sign in to open this pilot' })
+    ).toBeTruthy()
+    expect(screen.queryByText(/deleted/)).toBeNull()
+    expect(screen.getByRole('button', { name: 'Sign in with Discord' })).toBeTruthy()
   })
 
   test('your host’s companion steps while the session may write, and is a read-out else', async () => {

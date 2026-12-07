@@ -29,6 +29,14 @@ export type ActivityToken = {
 
 export const AUTH_PREFIX = '/auth/'
 
+/**
+ * The mark a sign-in that did not finish leaves for the page it comes back to
+ * (`callback`): a cookie the page reads once and takes away
+ * (`signInFailed.ts`). It says only that it failed, never why, and is never
+ * in the address, so no reload or shared link repeats it.
+ */
+export const SIGN_IN_FAILED = 'su_sign_in=failed'
+
 /** What `session` answers when signed in. */
 export type SessionAnswer = {
   /** The account's id (`accounts.account_id`). */
