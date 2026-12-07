@@ -166,10 +166,11 @@ export const pagesCopy = messages({
   theBotsReplyToSu: "The bot's reply to /su roll",
   theBotsReplyToSu2: "The bot's reply to /su lookup",
   addToYourDiscordServer: 'Add to your Discord server',
+  addToYourDiscordApps: 'Add to your apps',
   theSalvageunionIoBotBrings:
     'The SalvageUnion.io bot brings this reference to your table’s Discord server: roll on every Salvage Union table and look up any game entity — chassis, Systems, Modules, equipment, keywords, and more — without leaving the conversation. Results link back to the full entry on this site.',
   itAsksForNoServer:
-    'It asks for no server permissions — it only ever replies to slash commands. Free and with no configuration; rolling and lookups need no account.',
+    'It asks for no server permissions — it only ever replies to slash commands. Add it to a server, or to your own apps to use it in any server or DM. Free and with no configuration; rolling and lookups need no account.',
   commands: 'Commands',
   withYourAccount: 'With your account',
   signIn: 'Sign in',

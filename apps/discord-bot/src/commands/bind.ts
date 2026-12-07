@@ -30,6 +30,10 @@ import { respondWithSite, site } from './siteReply'
 /** Said when Discord sent no channel to bind, which a slash command in a channel always has. */
 const NO_CHANNEL = 'Run this in the channel you want rolls posted to.'
 
+/** Said where only the caller installed the app: the bot could never post rolls there. */
+export const NO_BOT_HERE =
+  'The SalvageUnion.io bot isn’t in this server, so it can’t post rolls here. Add it to the server first.'
+
 export const bindCommand = {
   subcommand(sub: SlashCommandSubcommandBuilder): SlashCommandSubcommandBuilder {
     return sub
@@ -68,6 +72,10 @@ export const bindCommand = {
     const channelId = interaction.channelId
     if (channelId === null) {
       await interaction.reply({ content: NO_CHANNEL, flags: MessageFlags.Ephemeral })
+      return
+    }
+    if (!interaction.botPresent) {
+      await interaction.reply({ content: NO_BOT_HERE, flags: MessageFlags.Ephemeral })
       return
     }
     const game = interaction.options.getString('game')?.trim() || null

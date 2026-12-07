@@ -12,6 +12,7 @@ import type { ContainerBlock, ContainerData } from '../container'
 import { v2Reply } from '../container'
 import { makeCustomId } from '../customId'
 import { lookupKey } from '../lookupCard'
+import { INSTALLS, REACH } from '../reach'
 import type { FoundTerm } from '../termFinder'
 import { findTerms } from '../termFinder'
 import type { CommandExecuteInteraction } from './interactions'
@@ -84,7 +85,9 @@ export function lookUpMessageContainer(text: string, author?: string): Container
 export const lookUpMessageCommand = {
   data: new ContextMenuCommandBuilder()
     .setName('Look up in Salvage Union')
-    .setType(ApplicationCommandType.Message),
+    .setType(ApplicationCommandType.Message)
+    .setIntegrationTypes(INSTALLS)
+    .setContexts(REACH),
 
   async execute(interaction: CommandExecuteInteraction): Promise<void> {
     const target = interaction.targetMessage
