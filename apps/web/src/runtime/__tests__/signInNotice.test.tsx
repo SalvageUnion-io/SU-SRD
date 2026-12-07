@@ -6,6 +6,8 @@
  */
 
 import { afterAll, afterEach, describe, expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { act, cleanup, render, screen } from '@testing-library/react'
 import { toast as sonner } from 'sonner'
 import { ToasterMount } from '../../components/containers/Toaster'
@@ -51,6 +53,11 @@ afterEach(async () => {
 })
 
 describe('the mark', () => {
+  test('is spelled the same where the page script names it without importing it', () => {
+    const script = readFileSync(join(import.meta.dir, '../islands.client.ts'), 'utf8')
+    expect(script).toContain(`document.cookie.includes('${SIGN_IN_FAILED}')`)
+  })
+
   test('is read among other cookies, once', () => {
     const doc = { cookie: `theme=dark; ${SIGN_IN_FAILED}; other=1` }
     expect(signInFailed(doc)).toBe(true)

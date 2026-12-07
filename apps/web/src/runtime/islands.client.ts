@@ -13,7 +13,6 @@ import { widthAtLeast } from '../design/breakpoint'
 import { readAccountHint, readLastGame } from '../lib/accountHint'
 import { browserStorage, markLastGame, markSignedIn } from '../lib/accountState'
 import { appPath } from '../lib/appBase'
-import { signInFailed } from '../lib/auth/signInFailed'
 import { initBrowserObservability, installChunkRecovery } from '../lib/observability'
 import { correctShortcutHints, isSearchShortcut } from '../lib/searchShortcut'
 import { watchSharePage } from '../lib/sharePage'
@@ -51,9 +50,10 @@ markLastGame(document, readLastGame(browserStorage()), (gameId) =>
 )
 
 // A sign-in that did not finish and came back to this page: its one notice,
-// in a toaster drawn for it (`signInNoticeDrawn.ts`, a chunk only that page loads).
-if (signInFailed()) {
-  void import('./signInNoticeDrawn').then((m) => m.drawSignInNotice()).catch(() => undefined)
+// in a toaster drawn for it (`signInNoticeDoor.ts`, a chunk only that page loads).
+// The mark is `SIGN_IN_FAILED` (lib/auth/signInMark.ts), spelled out so no module rides every page for it.
+if (document.cookie.includes('su_sign_in=failed')) {
+  void import('./signInNoticeDoor').then((m) => m.drawSignInNotice()).catch(() => undefined)
 }
 
 // A contentful Mini's chips that do not fit beside its name go to its body's first row (C2b); an island's fit from `Mini`.
