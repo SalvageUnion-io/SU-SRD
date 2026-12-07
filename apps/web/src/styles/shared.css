@@ -148,8 +148,10 @@
   text-underline-offset: 3px;
 }
 
+/* The book's five chapters in one row at page width (16rem left the fifth a
+   full-width bar on a row of its own); fewer across below, one on a phone. */
 .su-not-found__chapter-list {
-  --su-grid-min: 16rem;
+  --su-grid-min: 14rem;
 }
 
 /* A chapter as the home index opens one: its colour band on top
