@@ -70,6 +70,7 @@ export function PlayMediatorTable({ mediator, picked, onPick }: PlayMediatorTabl
               onPick={() => onPick(seat)}
               onOpenSheet={() => setCrewSheet(seat)}
               upNow={mediator.scene.upNow === seat.pilotId}
+              asked={mediator.scene.asks?.find((ask) => ask.pilotId === seat.pilotId)?.table}
               hits={canWrite ? seatHits(seat, targets, mediator.propose) : undefined}
               acted={
                 kept === null

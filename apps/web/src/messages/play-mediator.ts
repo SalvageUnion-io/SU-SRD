@@ -124,7 +124,7 @@ export const mediatorCopy = messages({
     'No opposition yet. Add NPCs, Mechs, Squads and Creatures from the reference; players never see them.',
   aimProposeHere: '{label}. Aim Propose here',
   seatShown: '{name} ({kind})',
-  here: 'Here',
+  rollAsked: 'Roll asked',
   sheet: 'Sheet',
   openSSheet: 'Open {name}’s sheet',
   lastSeen: 'Last seen {mount}',

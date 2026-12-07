@@ -218,8 +218,6 @@ function dueNotice(
     kind: 'down',
     rank: 'down',
     ts: Date.now(),
-    dismissible: false,
-    tone: 'bad',
     title,
     actions: createElement(
       Button,

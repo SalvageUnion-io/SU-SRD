@@ -80,6 +80,9 @@ const SalvagePickDialog = lazy(() =>
 /** What this tab dismissed: alerts by id, a session's bar by when it started. */
 const dismissed = new Set<string>()
 
+/** What this tab pressed Got it on (K19): alerts by id, a hold by its Game. */
+const acknowledged = new Set<string>()
+
 /** One Game's notices for the table strip: what its own reads make, reported up to `TableNotices`. */
 export function GameNotices({
   gameId,
@@ -146,6 +149,10 @@ export function GameNotices({
   const [, redraw] = useState(0)
   const dismiss = (key: string) => {
     dismissed.add(key)
+    redraw((n) => n + 1)
+  }
+  const acknowledge = (key: string) => {
+    acknowledged.add(key)
     redraw((n) => n + 1)
   }
 
@@ -281,8 +288,6 @@ export function GameNotices({
       kind: 'stop',
       rank: 'stop',
       ts: 0,
-      dismissible: false,
-      tone: 'bad',
       title: playCopy('pausedIn', { game: gameName }),
       body: sign.mine ? playSafetyCopy('pausedYours') : playSafetyCopy('pausedBody'),
       actions: sign.mayLift ? (
@@ -311,8 +316,6 @@ export function GameNotices({
       kind: 'turn',
       rank: 'answer',
       ts: turnSeen.current.at,
-      dismissible: false,
-      tone: 'ink',
       title,
       actions: (
         <Button
@@ -333,8 +336,6 @@ export function GameNotices({
       kind: 'turn',
       rank: 'turn',
       ts: turnSeen.current.at,
-      dismissible: false,
-      tone: 'ink',
       title,
       sig: `turn:${gameId}:${title}:${turnSeen.current.at}`,
     })
@@ -354,8 +355,6 @@ export function GameNotices({
       kind: 'event',
       rank: 'news',
       ts: news.event.ts,
-      dismissible: true,
-      tone: 'ink',
       title: news.text,
       dismiss: () => dismiss(newsId),
       sig: `event:${newsId}:${news.text}`,
@@ -385,8 +384,6 @@ export function GameNotices({
       // Mine leads every notice but the Stop Sign, End my turn beside it (r8 A2).
       rank: 'yours',
       ts: turnSeen.current.at,
-      dismissible: false,
-      tone: 'pilot',
       title,
       // On its own pages the strip is the Game's: no need to name it.
       body: here ? undefined : playCopy('yourTurnIn', { game: gameName }),
@@ -407,7 +404,16 @@ export function GameNotices({
     })
   }
   // The Mediator holding the table (ADR-068 §4): here, until they let it go.
-  if (scene?.hold === true && here) notices.push(holdNotice(gameId))
+  const holdKey = `hold:${gameId}`
+  // A hold let go: the next one is news again (K19).
+  if (scene?.hold !== true) acknowledged.delete(holdKey)
+  if (scene?.hold === true && here)
+    notices.push(
+      holdNotice(gameId, {
+        acknowledged: acknowledged.has(holdKey),
+        acknowledge: () => acknowledge(holdKey),
+      })
+    )
   notices.push(...asks)
   for (const p of pending ?? []) {
     // From and to: the size of it, before they answer (r2 C7).
@@ -420,8 +426,6 @@ export function GameNotices({
       kind: 'proposal',
       rank: 'answer',
       ts: p.ts,
-      dismissible: false,
-      tone: 'pilot',
       title: playCopy('proposalIn', { game: gameName }),
       body,
       actions: (
@@ -482,12 +486,12 @@ export function GameNotices({
       kind: 'alert',
       rank: 'alert',
       ts: alert.ts,
-      dismissible: true,
-      tone: 'ink',
       title: playCopy('fromTheMediatorIn', { name: from, game: gameName }),
       body,
-      dismiss: () => dismiss(alert._id),
-      sig: `alert:${alert._id}:${body}`,
+      // Got it quiets it; it stays, said quietly, while it is pinned (K19).
+      acknowledged: acknowledged.has(alert._id),
+      acknowledge: () => acknowledge(alert._id),
+      sig: `alert:${alert._id}:${body}:${acknowledged.has(alert._id)}`,
     })
   }
   if (role !== null) {
@@ -499,8 +503,6 @@ export function GameNotices({
       // Who runs the table leads the strip, behind the Stop Sign alone (r7 A1).
       rank: 'role',
       ts: role.ts,
-      dismissible: true,
-      tone: 'ink',
       title: playCopy('youNowMediateIn', { game: gameName }),
       body: playCopy('youNowMediateBody'),
       actions: there ? undefined : (
@@ -521,8 +523,6 @@ export function GameNotices({
       kind: 'session',
       rank: 'news',
       ts: Math.max(0, ...(events ?? []).filter((e) => e.session === 'start').map((e) => e.ts)),
-      dismissible: true,
-      tone: 'crawler',
       title: playCopy('sessionLiveIn', { game: gameName }),
       actions: (
         <Button variant="primary" size="compact" href={door.href}>
@@ -541,8 +541,6 @@ export function GameNotices({
       kind: 'downtime',
       rank: 'answer',
       ts: downtime?.startedAt ?? 0,
-      dismissible: false,
-      tone: 'pilot',
       title,
       actions: (
         <Button variant="primary" size="compact" href={cockpitPath(onePilot.id)}>
@@ -566,8 +564,6 @@ export function GameNotices({
       kind: 'session-ended',
       rank: 'news',
       ts: endedAt,
-      dismissible: true,
-      tone: 'ink',
       title: playCopy('sessionEndedIn', { game: gameName }),
       dismiss: () => dismiss(endedKey),
       sig: `${sessionKey}:ended:${endedAt}:${gameName}`,

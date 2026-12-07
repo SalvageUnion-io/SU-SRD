@@ -326,10 +326,9 @@ function useHeatCheckDue(
       {
         key: 'heat-check',
         kind: 'heat',
-        rank: 'answer',
+        // A unit in trouble, like a Down: the rules' roll, before any answer (K19).
+        rank: 'down',
         ts: 0,
-        dismissible: false,
-        tone: 'bad',
         title,
         actions: (
           <Button variant="primary" size="compact" onClick={roll}>

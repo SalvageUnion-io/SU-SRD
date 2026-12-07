@@ -534,6 +534,22 @@ describe('the table', () => {
     expect(within(wren).getByText('Last seen Boarded · Mule')).toBeTruthy()
   })
 
+  test('a seat speaks only at an exception: no Here, Away, a roll asked (K19)', async () => {
+    await renderCockpit()
+    const seats = () => [...document.querySelectorAll<HTMLElement>('.su-play-seat')]
+    const rook = seats()[2] as HTMLElement
+    const asks = [{ pilotId: rook.dataset.seatId ?? '', table: 'Critical Injury' }]
+    cleanup()
+    await renderCockpit({ 'scenes.current': { conditions: [], hours: 0, asks } })
+    const list = within(screen.getByRole('list', { name: 'Seats' }))
+    // Being here is the normal state: it says nothing.
+    expect(list.queryByText('Here')).toBeNull()
+    expect(list.getAllByText('Away')).toHaveLength(1)
+    const asked = seats().filter((seat) => within(seat).queryByText('Roll asked') !== null)
+    expect(asked.map((seat) => seat.dataset.seatId)).toEqual([rook.dataset.seatId])
+    expect(within(asked[0] as HTMLElement).getByText('Critical Injury')).toBeTruthy()
+  })
+
   // LG8-02: every hit on a player was the five-field Propose form.
   test('a seat’s HP is one press from a hit: press, type, Enter proposes it (r8 B1)', async () => {
     await renderCockpit()

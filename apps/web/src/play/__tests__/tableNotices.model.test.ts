@@ -17,11 +17,13 @@ import {
   pinnedRole,
   pinnedSays,
   resumedTitle,
+  severityOf,
   shownNotices,
   stackNotices,
   standingDownOnPurpose,
   stripLine,
   tableTurnLine,
+  toneOf,
 } from '../tableNotices.model'
 
 const event = (over: Partial<TableEvent> & { _id: string }): TableEvent => ({
@@ -316,7 +318,6 @@ describe('the one strip (r6 A1, r7 A1)', () => {
     key,
     rank,
     ts,
-    dismissible: rank === 'news' || rank === 'alert',
   })
 
   test('the Stop Sign leads, then You now mediate, my Down, an answer, then the rest newest first', () => {
@@ -338,6 +339,14 @@ describe('the one strip (r6 A1, r7 A1)', () => {
       'alert',
       'turn',
     ])
+  })
+
+  test('a heard notice never leads: it follows every unheard one (K19)', () => {
+    const stacked = stackNotices([
+      { ...n('alert', 'alert', 300), acknowledged: true },
+      n('turn', 'turn', 50),
+    ])
+    expect(stacked.map((notice) => notice.key)).toEqual(['turn', 'alert'])
   })
 
   test('one notice shows; the rest wait behind the count; with none the strip says nothing (r7 A2)', () => {
@@ -549,5 +558,32 @@ describe('tableTurnLine (r8 A3)', () => {
     )
     expect(tableTurnLine({ n: 1, acting: null }, null, words)).toBe('Round 1')
     expect(tableTurnLine(undefined, null, words)).toBeNull()
+  })
+})
+
+describe('a notice weighs what its rank says (K19)', () => {
+  const ranks = ['stop', 'yours', 'role', 'down', 'answer', 'alert', 'turn', 'news'] as const
+
+  test('what waits on the seat is act, the Mediator’s word heed, the rest note', () => {
+    expect(ranks.map((rank) => [rank, severityOf(rank)])).toEqual([
+      ['stop', 'act'],
+      ['yours', 'act'],
+      ['role', 'note'],
+      ['down', 'act'],
+      ['answer', 'act'],
+      ['alert', 'heed'],
+      ['turn', 'note'],
+      ['news', 'note'],
+    ])
+  })
+
+  test('only the Stop Sign and a unit in trouble wear the damage tone; nothing heed or note is coloured', () => {
+    expect(ranks.filter((rank) => toneOf(rank) === 'bad')).toEqual(['stop', 'down'])
+    expect(ranks.filter((rank) => severityOf(rank) !== 'act').map(toneOf)).toEqual([
+      'ink',
+      'ink',
+      'ink',
+      'ink',
+    ])
   })
 })

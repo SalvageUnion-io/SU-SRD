@@ -11,6 +11,10 @@
  * reads in two lines on a phone, one from `lg`, and a press on its words opens
  * it whole in place, its controls wrapping under them (r8 A1). The ruling's other choice
  * (`stripRuling.model.ts`, `lines`) draws every notice as its own one-line banner.
+ *
+ * A notice's frame and its controls come from its severity (K19,
+ * `severityOf`): a `heed` notice offers Got it, and once pressed reads as a
+ * quiet line with no frame until it ends; a `note` offers Dismiss.
  */
 
 import { useState } from 'react'
@@ -18,7 +22,7 @@ import { Button, Callout, capsLabel, cn, Text, tokens } from '../components/inde
 import { playCopy } from '../messages/play'
 import { NOTICE_LAYOUT } from './stripRuling.model'
 import type { StackedNotice } from './tableNotices.model'
-import { shownNotices, stackNotices, YOUR_TURN_ID } from './tableNotices.model'
+import { severityOf, shownNotices, stackNotices, toneOf, YOUR_TURN_ID } from './tableNotices.model'
 
 const STRONG = { fontWeight: tokens.weight.bold } satisfies React.CSSProperties
 
@@ -45,15 +49,16 @@ export type Notice = StackedNotice & {
     | 'hold'
     // A roll the Mediator asked of the viewer's seat (ADR-068 §4).
     | 'ask'
-  tone: 'ink' | 'pilot' | 'crawler' | 'bad'
   title: string
   body?: string
   /** Its own controls, before Dismiss: Accept and Decline, a door. */
   actions?: React.ReactNode
   /** Controls kept on the strip whichever notice leads it: End my turn (r6 A13). */
   carry?: React.ReactNode
-  /** Take it down; absent on one that waits on the viewer. */
+  /** A `note`'s Dismiss: take it down. */
   dismiss?: () => void
+  /** A `heed`'s Got it (K19): it stays, quiet, until it ends. */
+  acknowledge?: () => void
   /** What makes it a different notice to draw: its words and what its controls allow. */
   sig: string
 }
@@ -89,7 +94,7 @@ export function NoticeStack({
   if (top === null) return null
   // End my turn stays on the strip under whatever leads it (r6 A13).
   const carried = rest.find((notice) => notice.carry !== undefined)
-  const clearable = [top, ...rest].filter((notice) => notice.dismiss !== undefined)
+  const clearable = [top, ...rest].filter((notice) => clearOf(notice) !== undefined)
   const more =
     rest.length === 0 ? null : (
       <>
@@ -109,7 +114,7 @@ export function NoticeStack({
           <Button
             size="compact"
             onClick={() => {
-              for (const notice of clearable) notice.dismiss?.()
+              for (const notice of clearable) clearOf(notice)?.()
             }}
           >
             {playCopy('dismissAll')}
@@ -141,6 +146,18 @@ export function NoticeStack({
   )
 }
 
+/** What clears a notice from the strip's lead (K19): a note's Dismiss, an unheard heed's Got it. */
+function clearOf(notice: Notice): (() => void) | undefined {
+  switch (severityOf(notice.rank)) {
+    case 'note':
+      return notice.dismiss
+    case 'heed':
+      return notice.acknowledged === true ? undefined : notice.acknowledge
+    default:
+      return undefined
+  }
+}
+
 function NoticeStrip({
   notice,
   carried,
@@ -160,55 +177,68 @@ function NoticeStrip({
 }) {
   // Cut to its lines, a press on the words opens the notice whole in place (r8 A1).
   const [whole, setWhole] = useState(false)
-  const words = (
+  const severity = severityOf(notice.rank)
+  const quiet = severity === 'heed' && notice.acknowledged === true
+  const words = quiet ? (
+    <Text variant="note">
+      {notice.body === undefined ? notice.title : `${notice.title} · ${notice.body}`}
+    </Text>
+  ) : (
     <>
       <Text style={STRONG}>{notice.title}</Text>
       {notice.body !== undefined && <Text>{notice.body}</Text>}
     </>
   )
+  const clear = clearOf(notice)
+  const body = (
+    <div className="su-table-notice">
+      {line ? (
+        // A native disclosure: its words are its summary, open it reads whole.
+        <details
+          className="su-table-notice__words"
+          open={whole}
+          onToggle={(event) => setWhole(event.currentTarget.open)}
+        >
+          <summary className="su-table-notice__text">{words}</summary>
+        </details>
+      ) : (
+        <div className="su-table-notice__text">{words}</div>
+      )}
+      <span className="su-table-notice__actions">
+        {offline !== undefined && (
+          <span className={cn('su-table-notice__offline', capsLabel({ size: 'badge' }))}>
+            {offline}
+          </span>
+        )}
+        {notice.actions ?? notice.carry}
+        {carried}
+        {clear !== undefined && (
+          <Button
+            size="compact"
+            aria-label={playCopy(severity === 'heed' ? 'gotItWhat' : 'dismissWhat', {
+              what: notice.title,
+            })}
+            onClick={clear}
+          >
+            {playCopy(severity === 'heed' ? 'gotIt' : 'dismiss')}
+          </Button>
+        )}
+        {more}
+      </span>
+    </div>
+  )
   return (
     <div
       role="status"
       data-table-notice={notice.kind}
+      data-severity={severity}
+      data-acknowledged={quiet ? '' : undefined}
       data-line={line ? '' : undefined}
       data-whole={line && whole ? '' : undefined}
       id={id}
     >
-      <Callout tone={notice.tone}>
-        <div className="su-table-notice">
-          {line ? (
-            // A native disclosure: its words are its summary, open it reads whole.
-            <details
-              className="su-table-notice__words"
-              open={whole}
-              onToggle={(event) => setWhole(event.currentTarget.open)}
-            >
-              <summary className="su-table-notice__text">{words}</summary>
-            </details>
-          ) : (
-            <div className="su-table-notice__text">{words}</div>
-          )}
-          <span className="su-table-notice__actions">
-            {offline !== undefined && (
-              <span className={cn('su-table-notice__offline', capsLabel({ size: 'badge' }))}>
-                {offline}
-              </span>
-            )}
-            {notice.actions ?? notice.carry}
-            {carried}
-            {notice.dismiss !== undefined && (
-              <Button
-                size="compact"
-                aria-label={playCopy('dismissWhat', { what: notice.title })}
-                onClick={notice.dismiss}
-              >
-                {playCopy('dismiss')}
-              </Button>
-            )}
-            {more}
-          </span>
-        </div>
-      </Callout>
+      {/* Heard, it is still so, said without a frame (K19). */}
+      {quiet ? body : <Callout tone={toneOf(notice.rank)}>{body}</Callout>}
     </div>
   )
 }

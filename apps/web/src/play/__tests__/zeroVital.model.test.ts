@@ -63,7 +63,7 @@ describe('a vital at 0 says what happens next', () => {
       expect(heard[0]?.rolls).toEqual([])
       // On the strip, never a toast that leaves on its own.
       expect(line('zero:m-zero:currentSP')).toBeUndefined()
-      expect(onStrip('zero:m-zero:currentSP')).toMatchObject({ rank: 'down', dismissible: false })
+      expect(onStrip('zero:m-zero:currentSP')).toMatchObject({ rank: 'down' })
       expect(press('zero:m-zero:currentSP')).toBe(true)
       expect(asked).toEqual(['Critical Damage'])
     } finally {
