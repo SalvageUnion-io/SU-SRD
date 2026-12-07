@@ -250,6 +250,22 @@
   }
 }
 
+/* Pending (`components/containers/Pending.tsx`): the loading line keeps its
+   place from the first frame and shows after a beat, so a wait that ends
+   inside `--dur-phase` never flashes its words (three of them in a row, where
+   a session, a Game and its crew each answer in turn). Where `@starting-style`
+   is unknown, and for a reader who asked for reduced motion (the tokens go to
+   nothing), the line shows at once, as it did. */
+.su-pending {
+  transition: opacity var(--dur-fast) var(--ease) var(--dur-phase);
+}
+
+@starting-style {
+  .su-pending {
+    opacity: 0;
+  }
+}
+
 /* RosterSkeleton (`components/containers/RosterSkeleton.tsx`), on the item
    grid (`.su-grid`): one column on a phone, three from `md`. */
 .su-roster-skeleton {
