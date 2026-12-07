@@ -36,7 +36,7 @@ export const crawlerCopy = messages({
   noWeaponsMounted: 'No weapons mounted.',
   editWeaponsSystems: 'Edit Weapons Systems',
   armed: 'Armed',
-  noWeaponsSystemsAtThis: "No Weapons Systems at this crawler's Tech Level.",
+  noWeaponsSystemsAtThis: 'No Weapons Systems at this crawler’s Tech Level.',
   weaponsSystems: 'Weapons Systems',
   editWeaponsSystemsTechAnd: 'Edit Weapons Systems · Tech {value} and below',
   changeCrawlerType: 'Change Crawler Type',
@@ -75,7 +75,7 @@ export const crawlerCopy = messages({
   newType: 'new type',
   changeTo: 'Change to',
   changeToResets:
-    "? This resets the crawler's special NPC to the new type's default (its name, description and HP are cleared) and drops the old type's Keepsake/Motto. Your bays and their crew are kept.",
+    '? This resets the crawler’s special NPC to the new type’s default (its name, description and HP are cleared) and drops the old type’s Keepsake/Motto. Your bays and their crew are kept.',
   typeChangedMountsOne:
     'Type changed — this type mounts {slots} Weapons System; removed {removed}.',
   typeChangedMountsMany:

@@ -94,7 +94,7 @@ describe('roomCall', () => {
     }) as unknown as typeof fetch
     const call = roomCall('games.listMine', {})
     await expect(call).rejects.toBeInstanceOf(RoomUnreachable)
-    await expect(call).rejects.toThrow("games.listMine's answer did not reach the page")
+    await expect(call).rejects.toThrow('games.listMine’s answer did not reach the page')
   })
 
   test('an answer that does not parse is still a bug, not a RoomUnreachable', async () => {

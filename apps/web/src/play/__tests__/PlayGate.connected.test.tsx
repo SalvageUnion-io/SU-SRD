@@ -137,7 +137,7 @@ describe('refusals', () => {
   test('a viewer who is not a member is refused', async () => {
     setQueryAnswers({ 'games.get': null })
     await renderGate('play-rook')
-    expect(heading(/not in this Pilot's Game/)).toBeTruthy()
+    expect(heading(/not in this Pilot’s Game/)).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Back to Training Bay' }).getAttribute('href')).toBe(
       '/'
     )

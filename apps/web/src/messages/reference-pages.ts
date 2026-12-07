@@ -66,9 +66,9 @@ export const pagesCopy = messages({
   returnsTheFullDataArray:
     'Returns the full data array for a schema. Each element is a game entity.',
   example: 'Example:',
-  aSchemasJsonSchema: "A schema's JSON Schema",
+  aSchemasJsonSchema: 'A schema’s JSON Schema',
   returnsTheJsonSchemaDefinition:
-    "Returns the JSON Schema definition for a schema, generated from the Zod validation schemas used in this site's codebase. Its $id is its own URL. Useful for validating data or understanding the shape of entity objects.",
+    'Returns the JSON Schema definition for a schema, generated from the Zod validation schemas used in this site’s codebase. Its $id is its own URL. Useful for validating data or understanding the shape of entity objects.',
   oneEntity: 'One entity',
   usageExample: 'Usage example',
   fetchAllChassisDataIn: 'Fetch all chassis data in browser JavaScript:',
@@ -163,8 +163,8 @@ export const pagesCopy = messages({
     'Roll on Salvage Union tables and look up any game entity without leaving your Discord server.',
   discordBot: 'Discord Bot',
   inYourServer: 'In your server',
-  theBotsReplyToSu: "The bot's reply to /su roll",
-  theBotsReplyToSu2: "The bot's reply to /su lookup",
+  theBotsReplyToSu: 'The bot’s reply to /su roll',
+  theBotsReplyToSu2: 'The bot’s reply to /su lookup',
   addToYourDiscordServer: 'Add to your Discord server',
   theSalvageunionIoBotBrings:
     'The SalvageUnion.io bot brings this reference to your table’s Discord server: roll on every Salvage Union table and look up any game entity — chassis, Systems, Modules, equipment, keywords, and more — without leaving the conversation. Results link back to the full entry on this site.',

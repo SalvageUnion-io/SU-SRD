@@ -13,7 +13,7 @@ export function migrate(sql: RoomSql, steps: Migrations): number {
   sql.exec('create table if not exists room_schema (version integer not null)')
   const from = sql.exec<{ version: number }>('select version from room_schema')[0]?.version ?? 0
   if (from > steps.length) {
-    throw new Error(`room schema ${from} is newer than this build's ${steps.length}`)
+    throw new Error(`room schema ${from} is newer than this build’s ${steps.length}`)
   }
   for (const [index, statements] of steps.entries()) {
     if (index < from) continue

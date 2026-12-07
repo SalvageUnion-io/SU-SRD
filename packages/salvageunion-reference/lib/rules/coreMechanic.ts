@@ -67,7 +67,7 @@ export const CORE_ROLL_BANDS: Record<CoreRollBand, CoreRollBandInfo> = {
     band: 'failure',
     low: 2,
     range: '2–5',
-    summary: "You fail, and face a Setback of the Mediator's choice.",
+    summary: 'You fail, and face a Setback of the Mediator’s choice.',
   },
   cascade: {
     band: 'cascade',
@@ -131,7 +131,7 @@ const OVERLOAD_BOOKKEEPING: Record<ReactorOverloadOutcome, string> = {
   'death-throes': '',
   'severe-pilot-overload': 'The Major Injury is applied to the Pilot.',
   'pilot-overload': 'The Minor Injury is applied to the Pilot.',
-  'bio-overload': "Shutdown, Vulnerable and the Pilot's HP damage are applied.",
+  'bio-overload': 'Shutdown, Vulnerable and the Pilot’s HP damage are applied.',
 }
 
 /**

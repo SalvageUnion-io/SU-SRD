@@ -198,7 +198,7 @@ export const buildSheetCopy = messages({
   docks: 'Docks',
   repair: 'Repair',
   costsScrapTechOrHigher:
-    "Costs {bayRepairCost} Scrap (Tech {crawlerTl} or higher) — pool is {repairShortfall} short; repairing anyway is the table's call.",
+    'Costs {bayRepairCost} Scrap (Tech {crawlerTl} or higher) — pool is {repairShortfall} short; repairing anyway is the table’s call.',
   costsScrapTechOrHigher2:
     'Costs {bayRepairCost} Scrap (Tech {crawlerTl} or higher) from the pool.',
   hp: 'HP',
@@ -234,7 +234,7 @@ export const buildSheetCopy = messages({
   driftVs: '{differs} (vs {pattern})',
   updateThePattern: 'Update the pattern from this Mech',
   bringBackToPattern: 'Bring back to the pattern',
-  bringInPatternChanges: "Bring in the pattern's changes",
+  bringInPatternChanges: 'Bring in the pattern’s changes',
   saveAsNewPattern: 'Save as a new pattern',
   patternNotUpdated: '{pattern} could not be updated. Try again.',
   driftLabel: 'How {name} differs from its pattern',

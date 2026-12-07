@@ -4,10 +4,10 @@ import { messages } from './define'
 
 export const libRulesCopy = messages({
   heatCheckVsHeat: 'Heat Check {roll} vs Heat {heat}',
-  statByThisMechs: "{stat} by this Mech's {from}",
+  statByThisMechs: '{stat} by this Mech’s {from}',
   rehomeToACoreClass: 'Re-home to a Core Class',
   coreClasses: 'Core Classes',
-  notOnThisPilotsRing: "Not on this Pilot's ring",
+  notOnThisPilotsRing: 'Not on this Pilot’s ring',
   asksOrigin: 'asks origin',
   everyAbilityAlreadyLearned: 'Every ability already learned',
   sealNoNewPicks: '{trees} seal — no new picks',

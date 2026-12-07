@@ -58,7 +58,7 @@ export class AccountShelf {
   claim(discordId: string, at: number): void {
     const owner = this.owner()
     if (owner === discordId) return
-    if (owner !== null) throw new Error(`This account room is ${owner}'s, not ${discordId}'s`)
+    if (owner !== null) throw new Error(`This account room is ${owner}’s, not ${discordId}’s`)
     this.store.rows(
       'insert into account (id, discord_id, created_at) values (1, ?, ?)',
       discordId,

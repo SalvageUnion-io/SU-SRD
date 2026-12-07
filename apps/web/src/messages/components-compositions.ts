@@ -103,6 +103,6 @@ export const compositionsCopy = messages({
   nothingHappens: 'Nothing happens.',
   madeBy: 'Made by {name}',
   yourDesign: 'Your design',
-  itsOwnerHasntSharedThis: "Its owner hasn't shared this.",
+  itsOwnerHasntSharedThis: 'Its owner hasn’t shared this.',
   notYetAdded: 'Not yet added',
 })

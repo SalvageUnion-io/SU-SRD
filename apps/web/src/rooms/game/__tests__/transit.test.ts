@@ -96,7 +96,7 @@ describe('moving a unit between Games', () => {
     const { a } = twoGames()
     const args = { leaseId: 'L1', unitId: 'p1', at: AT }
     expect(() => a.transit.offer({ ...args, actor: ORGANIZER, to: toG2 })).toThrow(
-      "another player's"
+      'another player’s'
     )
     expect(() =>
       a.transit.offer({ ...args, actor: PLAYER, to: { kind: 'account', userId: STRANGER } })

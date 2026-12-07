@@ -4,7 +4,7 @@ import { messages } from './define'
 
 export const buildPrepCopy = messages({
   notFound: 'Encounter not found',
-  notFoundBody: "This encounter may have been deleted, or it is on another account's shelf.",
+  notFoundBody: 'This encounter may have been deleted, or it is on another account’s shelf.',
   // The back button says "Back to" itself.
   backToTheTrainingBay: 'Mediator’s Kit',
   mediatorsKit: 'Mediator’s Kit',
@@ -30,7 +30,7 @@ export const buildPrepCopy = messages({
   pinATable: 'Pin a table',
   tablesFound: 'Tables found',
   noTables:
-    "No tables pinned. Play already pins the Scene's core tables; pin what this fight needs.",
+    'No tables pinned. Play already pins the Scene’s core tables; pin what this fight needs.',
   pinnedTables: 'Pinned tables',
   unpin: 'Unpin {name}',
   newEncounter: 'New encounter',

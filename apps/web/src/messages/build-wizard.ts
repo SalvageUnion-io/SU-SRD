@@ -4,7 +4,7 @@ import { messages } from './define'
 
 export const buildWizardCopy = messages({
   describeYourPilotsBackgroundRoll:
-    "Describe your Pilot's background. Roll for a random prompt or write your own story.",
+    'Describe your Pilot’s background. Roll for a random prompt or write your own story.',
   background: 'Background',
   rollBackground: 'Roll background',
   whereDidYouComeFrom: 'Where did you come from? What drives you?',
@@ -28,7 +28,7 @@ export const buildWizardCopy = messages({
   creating: 'Creating…',
   create: 'Create {label}',
   addANameToCreate: 'Add a name to create',
-  yourPilotsRealName: "Your Pilot's real name",
+  yourPilotsRealName: 'Your Pilot’s real name',
   yourPilotCallsign: 'Your Pilot callsign',
   pilotClass: 'Pilot Class',
   pickAClassToReveal: 'Pick a class to reveal its first-Ability choices.',
