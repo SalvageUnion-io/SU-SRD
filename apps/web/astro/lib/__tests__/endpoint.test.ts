@@ -24,7 +24,11 @@ describe('endpoint routes', () => {
       const imported = (await import(join(PAGES, dirname(file), from))) as Record<string, unknown>
       const { pattern } = imported[name] as EndpointModule<never, never>
       // `_redirects` is a param route: Astro skips a page file whose name starts with `_`.
-      const routed = file === '[redirects].ts' ? '_redirects' : file.replace(/\.ts$/, '')
+      // `.well-known` is one too: a dot directory is not a page directory.
+      const routed =
+        file === '[redirects].ts'
+          ? '_redirects'
+          : file.replace(/\.ts$/, '').replace('[wellKnown]', '.well-known')
       if (pattern !== routed) misplaced.push(`${file} wraps ${pattern}`)
     }
     expect(misplaced).toEqual([])
@@ -44,6 +48,7 @@ describe('endpoint routes', () => {
     // The dotted shapes, named so a pattern regression is a readable diff.
     expect(paths).toContain('llms.txt')
     expect(paths).toContain('_redirects')
+    expect(paths).toContain('.well-known/security.txt')
     expect(paths).toContain('search-index.json')
     expect(paths).toContain('schema/chassis.json')
     expect(paths).toContain('schema/chassis.schema.json')
