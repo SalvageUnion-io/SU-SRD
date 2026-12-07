@@ -111,6 +111,14 @@
   text-align: center;
 }
 
+/* The offline page's exits (`offline.page.tsx`): one row under the lede, centred as it is. */
+.su-offline__exits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  justify-content: center;
+}
+
 /* The band's search: an index's width beside the title. */
 .su-not-found__search {
   flex: 1 1 18rem;

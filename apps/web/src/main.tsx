@@ -22,6 +22,7 @@ import { installTrustedTypesPolicy } from './lib/trustedTypes'
 import { preloadGameData } from './lib/useGameData'
 import { setSyncStatus } from './replica/sync'
 import { routeTree } from './routeTree.gen'
+import { watchInstall } from './runtime/installPrompt'
 import { trackScrollbarWidth } from './runtime/scrollbarWidth'
 
 // Discord's launch of the Activity (`worker/activityLaunch.ts`): the app runs
@@ -158,3 +159,7 @@ if (activityLaunch === null)
 // A compatible new build is picked up at the next page change, as a full load
 // of that page (lib/sw/softUpdate.ts). Nothing reloads under the player.
 if (activityLaunch === null) installSoftUpdate(router)
+
+// The foot's "Install app" (runtime/installPrompt.ts): drawn once the browser
+// offers an install, never in the Activity's frame, which gets no offer.
+if (activityLaunch === null) watchInstall()

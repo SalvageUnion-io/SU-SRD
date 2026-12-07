@@ -116,6 +116,10 @@ https://su-srd.alxjrvs.workers.dev/*
 /web-app-manifest-*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
+# The install dialog's screenshots (site.webmanifest; `bun --filter web brand:screenshots`).
+/screenshots/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
 /Powered_by_Salvage_Black.webp
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 

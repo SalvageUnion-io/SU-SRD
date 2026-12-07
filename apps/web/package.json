@@ -10,6 +10,7 @@
     "build": "bun astro/build/genNavCatalog.ts && bun --bun astro build",
     "brand": "bun scripts/brand/build.ts",
     "brand:discord": "bun scripts/brand/build.ts --upload-discord",
+    "brand:screenshots": "bun scripts/brand/screenshots.ts",
     "preview": "wrangler dev",
     "test": "bun test --parallel=4 --no-isolate",
     "test:workerd": "vitest run",

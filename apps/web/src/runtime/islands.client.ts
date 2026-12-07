@@ -20,6 +20,7 @@ import { registerSiteWorker } from '../lib/sw/siteWorker'
 import { installTrustedTypesPolicy } from '../lib/trustedTypes'
 import { focusMarkedContent } from './focusMarked'
 import { isInstalledApp } from './installedApp'
+import { watchInstall } from './installPrompt'
 import { ISLAND_COMMIT } from './islandCommit'
 import { PAGE_CONTENTS_MENU_ID } from './pageContentsMenuId'
 import { trackScrollbarWidth } from './scrollbarWidth'
@@ -135,6 +136,8 @@ if (guidePages.length > 0) {
 
 // The site's one service worker, which keeps visited pages readable offline.
 whenShown(registerSiteWorker)
+// The foot's "Install app": drawn once the browser offers an install (its chunk loads then).
+watchInstall()
 
 /**
  * Fill the offline page cache — but only for an installed app, and only once
