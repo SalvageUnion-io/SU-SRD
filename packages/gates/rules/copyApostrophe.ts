@@ -27,7 +27,7 @@ export function apostropheFindings(file: string, source: string): ApostropheFind
         file,
         line: lineOf(Number(start)),
         word,
-        detail: `"${word}": write ${word.replace("'", '’')}, with the typographic apostrophe (’, U+2019)`,
+        detail: `"${word}": write ${word.replaceAll("'", '’')}, with the typographic apostrophe (’, U+2019)`,
       })
     }
   }
