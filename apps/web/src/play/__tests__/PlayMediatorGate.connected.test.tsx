@@ -63,7 +63,7 @@ describe('PlayMediatorGate', () => {
   test('a member who does not mediate is sent back to the Game', () => {
     answerReads({ 'games.get': { ...GAME, mediator: false }, 'mediator.amMediator': false })
     renderAs('live')
-    expect(screen.getByText("Only this Game's Mediator runs this screen")).toBeTruthy()
+    expect(screen.getByText('Only this Game’s Mediator runs this screen')).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Back to Game' }).getAttribute('href')).toBe(
       '/campaigns/g1'
     )
@@ -72,7 +72,7 @@ describe('PlayMediatorGate', () => {
   test('a stranger is told the same, and the Mediator check is never asked', () => {
     answerReads({ 'games.get': null })
     renderAs('live')
-    expect(screen.getByText("Only this Game's Mediator runs this screen")).toBeTruthy()
+    expect(screen.getByText('Only this Game’s Mediator runs this screen')).toBeTruthy()
   })
 
   test('waits while the Game has not answered', () => {

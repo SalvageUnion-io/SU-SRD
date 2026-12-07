@@ -1,0 +1,191 @@
+/**
+ * `/privacy` — the site's privacy policy: accounts, sheets, Games, photos and
+ * what the browser keeps. The Discord bot's own policy stays at
+ * `/bot/privacy`, the address Discord's developer portal names.
+ *
+ * A plain static document, in the two bot policies' dress: no islands, no data.
+ */
+
+import { InlineRef, Slab } from '../../components/index'
+import { space } from '../../design/tokens'
+import { appPath } from '../../lib/appBase'
+import { SITE_URL, WEBSITE } from '../../lib/constants'
+import { BOLD, bulletList, proseColumn, SMALL_PRINT } from '../../lib/docPageStyles'
+import { DOC_PAGES } from '../../lib/docPages'
+import { pageTitle } from '../../lib/pageTitle'
+import { pagesCopy } from '../../messages/reference-pages'
+import { DocPage } from '../DocPage'
+import type { PageModule, PageResult } from '../types'
+
+const BODY = proseColumn(space[16])
+const LIST = bulletList(space[4], 'padding')
+const AFTER_LIST = { marginTop: space[8] }
+
+const LAST_UPDATED = '7 December 2026'
+
+const TITLE = pageTitle(pagesCopy('privacyPolicy'))
+const DESCRIPTION = pagesCopy('sitePrivacyDescription')
+const PAGE_URL = `${SITE_URL}${DOC_PAGES.privacy.href}`
+
+function page(): PageResult {
+  return {
+    meta: {
+      title: TITLE,
+      description: DESCRIPTION,
+      structuredData: {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: TITLE,
+        description: DESCRIPTION,
+        url: PAGE_URL,
+        isPartOf: WEBSITE,
+      },
+    },
+    children: (
+      <DocPage title={pagesCopy('sitePrivacyHeading')} measure="48rem" gap={space[24]}>
+        <p style={SMALL_PRINT}>{pagesCopy('lastUpdated', { lastUpdated: LAST_UPDATED })}</p>
+
+        <section style={BODY}>
+          <p style={BOLD}>{pagesCopy('sitePrivacyShort')}</p>
+
+          <div>
+            <Slab as="h2" label={pagesCopy('yourAccount')} />
+            <p>{pagesCopy('sitePrivacyAccountIs')}</p>
+            <p style={AFTER_LIST}>{pagesCopy('sitePrivacyAccountKeeps')}</p>
+            <p style={AFTER_LIST}>{pagesCopy('sitePrivacySession')}</p>
+          </div>
+
+          <div>
+            <Slab as="h2" label={pagesCopy('whatWeStore')} />
+            <ul style={LIST}>
+              <li>
+                <strong>{pagesCopy('sitePrivacySheetsLabel')}</strong>{' '}
+                {pagesCopy('sitePrivacySheets')}
+              </li>
+              <li>
+                <strong>{pagesCopy('sitePrivacyGamesLabel')}</strong>{' '}
+                {pagesCopy('sitePrivacyGames')}
+              </li>
+              <li>
+                <strong>{pagesCopy('sitePrivacyPhotosLabel')}</strong>{' '}
+                {pagesCopy('sitePrivacyPhotos')}
+              </li>
+              <li>
+                <strong>{pagesCopy('sitePrivacyFeedbackLabel')}</strong>{' '}
+                {pagesCopy('sitePrivacyFeedback')}
+              </li>
+            </ul>
+            <p style={AFTER_LIST}>
+              {pagesCopy('sitePrivacyBot')}{' '}
+              <InlineRef href="/bot/privacy/" style={BOLD}>
+                {pagesCopy('sitePrivacyBotLink')}
+              </InlineRef>
+              .
+            </p>
+          </div>
+
+          <div>
+            <Slab as="h2" label={pagesCopy('whereItIsKept')} />
+            <p>{pagesCopy('sitePrivacyHosting')}</p>
+            <p style={AFTER_LIST}>{pagesCopy('sitePrivacyBackups')}</p>
+          </div>
+
+          <div>
+            <Slab as="h2" label={pagesCopy('whoCanSeeIt')} />
+            <ul style={LIST}>
+              <li>
+                <strong>{pagesCopy('sitePrivacySeeShelfLabel')}</strong>{' '}
+                {pagesCopy('sitePrivacySeeShelf')}
+              </li>
+              <li>
+                <strong>{pagesCopy('sitePrivacySeeGameLabel')}</strong>{' '}
+                {pagesCopy('sitePrivacySeeGame')}
+              </li>
+              <li>
+                <strong>{pagesCopy('sitePrivacySeeSharedLabel')}</strong>{' '}
+                {pagesCopy('sitePrivacySeeShared')}
+              </li>
+              <li>
+                <strong>{pagesCopy('sitePrivacySeeHomebrewLabel')}</strong>{' '}
+                {pagesCopy('sitePrivacySeeHomebrew')}
+              </li>
+              <li>
+                <strong>{pagesCopy('sitePrivacySeePhotoLabel')}</strong>{' '}
+                {pagesCopy('sitePrivacySeePhoto')}
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <Slab as="h2" label={pagesCopy('onYourDevice')} />
+            <p>{pagesCopy('sitePrivacyDeviceIntro')}</p>
+            <ul style={{ ...LIST, ...AFTER_LIST }}>
+              <li>
+                <strong>{pagesCopy('sitePrivacyDeviceCacheLabel')}</strong>{' '}
+                {pagesCopy('sitePrivacyDeviceCache')}
+              </li>
+              <li>
+                <strong>{pagesCopy('sitePrivacyDeviceCopyLabel')}</strong>{' '}
+                {pagesCopy('sitePrivacyDeviceCopy')}
+              </li>
+              <li>
+                <strong>{pagesCopy('sitePrivacyDevicePrefsLabel')}</strong>{' '}
+                {pagesCopy('sitePrivacyDevicePrefs')}
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <Slab as="h2" label={pagesCopy('errorDiagnostics')} />
+            <p>{pagesCopy('sitePrivacyErrors')}</p>
+          </div>
+
+          <div>
+            <Slab as="h2" label={pagesCopy('analytics')} />
+            <p>{pagesCopy('sitePrivacyAnalytics')}</p>
+          </div>
+
+          <div>
+            <Slab as="h2" label={pagesCopy('thirdParties')} />
+            <ul style={LIST}>
+              <li>
+                <strong>{pagesCopy('discord')}</strong> {pagesCopy('sitePrivacyDiscord')}
+              </li>
+              <li>
+                <strong>{pagesCopy('cloudflare')}</strong> {pagesCopy('sitePrivacyCloudflare')}
+              </li>
+              <li>
+                <strong>{pagesCopy('github')}</strong> {pagesCopy('hostsThePublicIssues')}
+              </li>
+              <li>
+                <strong>{pagesCopy('koFi')}</strong> {pagesCopy('sitePrivacyKoFi')}
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <Slab as="h2" label={pagesCopy('exportAndDelete')} />
+            <p>
+              <InlineRef href={appPath('/settings')} style={BOLD}>
+                {pagesCopy('settings')}
+              </InlineRef>{' '}
+              {pagesCopy('sitePrivacyExport')} {pagesCopy('sitePrivacyDelete')}
+            </p>
+            <p style={AFTER_LIST}>
+              {pagesCopy('sitePrivacyOutlast')}{' '}
+              <InlineRef href="mailto:privacy@salvageunion.io" style={BOLD}>
+                {pagesCopy('privacySalvageunionIo')}
+              </InlineRef>
+              .
+            </p>
+          </div>
+        </section>
+      </DocPage>
+    ),
+  }
+}
+
+export const privacyPage: PageModule = {
+  pattern: '/privacy',
+  page,
+}

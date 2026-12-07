@@ -193,7 +193,7 @@ const STATS: StatConfig[] = [
     key: 'upkeepCost',
     getter: getUpkeepCost,
     group: 'capacity',
-    hint: "Upkeep Cost is the Scrap of the Union Crawler's own Tech Level you must pay each Downtime to keep it running. Pay it in full and the same amount goes into your Upgrade Pool; fail to pay and the Crawler deteriorates.",
+    hint: 'Upkeep Cost is the Scrap of the Union Crawler’s own Tech Level you must pay each Downtime to keep it running. Pay it in full and the same amount goes into your Upgrade Pool; fail to pay and the Crawler deteriorates.',
   },
   {
     key: 'upgradeCost',

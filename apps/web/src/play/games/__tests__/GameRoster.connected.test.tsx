@@ -454,7 +454,7 @@ describe('every verb that changes who has a build asks first', () => {
     const dialog = await press('Roach-Boy', 'Unassign')
 
     expect(dialog.textContent).toContain('Unassign Roach-Boy?')
-    expect(dialog.textContent).toContain("You'll stop editing Roach-Boy")
+    expect(dialog.textContent).toContain('You’ll stop editing Roach-Boy')
     expect(mutations).toHaveLength(0)
 
     await confirmWith('Unassign')
@@ -482,7 +482,7 @@ describe('every verb that changes who has a build asks first', () => {
     const dialog = await press('#430 Tenacity', 'Delete…')
 
     expect(dialog.textContent).toContain('Delete #430 Tenacity?')
-    expect(dialog.textContent).toContain("for everyone in the Game and can't be undone")
+    expect(dialog.textContent).toContain('for everyone in the Game and can’t be undone')
     expect(mutations).toHaveLength(0)
 
     await confirmWith('Delete')

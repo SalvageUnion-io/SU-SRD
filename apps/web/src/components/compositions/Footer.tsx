@@ -3,6 +3,7 @@ import { citeLine } from 'salvageunion-reference'
 import { bookHrefs } from '../../lib/bookHref'
 import { cn } from '../../lib/cn'
 import { compositionsCopy } from '../../messages/components-compositions'
+import { Button } from '../atoms/Button'
 import { ChapterFoot } from '../atoms/ChapterFoot'
 import { CiteLine } from '../atoms/CiteLine'
 import { FOCUS_RING } from '../atoms/interaction'
@@ -92,6 +93,26 @@ function End({
               </LinkComponent>
             </li>
           ))}
+          {/* The one "Install app" control: drawn only while the browser
+              holds an install to offer (`runtime/installPrompt.ts`). A quiet
+              `Button` in the links' dress (`footer.css`), never rust: the
+              band holds no action. */}
+          <li className="su-footer__install">
+            <Button variant="quiet" size="compact" data-install-action>
+              {compositionsCopy('installApp')}
+            </Button>
+          </li>
+          {/* iOS has no install dialog to open: there the same words open
+              one line saying where its own is (`footer.css` draws it on iOS
+              alone, outside an installed app). */}
+          <li className="su-footer__install-how">
+            <details>
+              <summary className={cn('su-footer__link', FOCUS_RING)}>
+                {compositionsCopy('installApp')}
+              </summary>
+              <p>{compositionsCopy('installHow')}</p>
+            </details>
+          </li>
         </ul>
       </nav>
       {/*

@@ -63,7 +63,7 @@ test.use({ account: 'anonymous' })
  *   route                          measured      ceiling
  *   roster                         2,211,380 B   2,440,000 B
  *   wizard                         2,198,339 B   2,390,000 B
- *   sheet                          2,397,687 B   2,590,000 B
+ *   sheet                          2,397,687 B   2,590,000 B (2,620,000 B since 4.18.0)
  *   /pilots/:id/play               2,515,698 B   2,920,000 B
  *   /campaigns/:gameId/mediate    2,541,798 B   2,920,000 B
  *
@@ -150,7 +150,8 @@ test.describe('bundle-size budget', { tag: '@pr' }, () => {
     // state (src/build/sheet/Sheet.tsx) *after* downloading the whole
     // route chunk, so this measures the route's real JS cost without paying
     // for a full wizard run to seed an entity first.
-    const CEILING = 2_590_000
+    // Re-taken by the owner at 4.18.0: the 4.5.0 ceiling had 703 B of room left.
+    const CEILING = 2_620_000
     const totals = await captureRouteJs(page, '/pilots/budget-probe')
     report('/pilots/:id', totals, CEILING)
     expect(totals.bytes).toBeLessThan(CEILING)

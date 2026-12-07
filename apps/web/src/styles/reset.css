@@ -28,8 +28,14 @@ html,
      parts (scrollbars, native controls, the canvas before CSS) light in a dark
      OS, and stops a browser's auto-dark from repainting the page. */
   color-scheme: light;
+  /* A native control no component dresses (a range, a progress bar, a date
+     picker's highlight) fills in ink, never the browser's blue. */
+  accent-color: var(--color-ink);
   line-height: 1.5;
+  /* A phone turned on its side keeps the type's size (both spellings: Safari
+     reads the prefixed one, Chromium on Android the bare one). */
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   tab-size: 4;
   font-family:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', Arial,

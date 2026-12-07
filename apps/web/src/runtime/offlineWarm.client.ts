@@ -4,7 +4,8 @@
  * ADR-034 decision 3: installing is what buys full offline, and an online
  * visitor never pre-downloads the site. `srd` is where that rule has teeth,
  * because unlike the app it has a genuine corpus — about a thousand pre-rendered pages —
- * and `navigateFallback: null` means an unvisited one 404s offline. Correct for
+ * and `navigateFallback: null` means an unvisited one has no copy offline (the
+ * worker answers it with the offline page, `OFFLINE_PAGE`). Correct for
  * somebody who came to read one page; wrong for somebody who installed the app.
  *
  * ## It changes no service-worker configuration at all

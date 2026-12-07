@@ -1,0 +1,6 @@
+---
+import { privacyPage as module } from '../../src/reference/pages/privacy.page'
+import Page from '../layouts/Page.astro'
+import { renderReference } from '../lib/reference'
+---
+<Page doc={renderReference(module, {}, undefined)} />

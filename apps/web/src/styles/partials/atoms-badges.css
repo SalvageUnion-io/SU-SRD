@@ -362,7 +362,13 @@
   color: var(--color-paper);
 }
 
-.su-step-btn:hover {
+@media (hover: hover) {
+  .su-step-btn:hover {
+    background-color: var(--color-ink-2);
+  }
+}
+
+.su-step-btn:active {
   background-color: var(--color-ink-2);
 }
 
@@ -371,7 +377,13 @@
   color: var(--color-ink);
 }
 
-[data-ground='ink'] .su-step-btn:hover {
+@media (hover: hover) {
+  [data-ground='ink'] .su-step-btn:hover {
+    background-color: var(--color-wk-bg);
+  }
+}
+
+[data-ground='ink'] .su-step-btn:active {
   background-color: var(--color-wk-bg);
 }
 

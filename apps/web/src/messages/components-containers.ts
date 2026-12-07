@@ -4,6 +4,7 @@ import { messages } from './define'
 
 export const containersCopy = messages({
   thatDidNotWork: 'That did not work. Try again.',
+  signInDidNotFinish: 'Sign-in did not finish. Try again.',
   savedBuilds: 'saved builds',
   collapse: 'Collapse {name}',
   expand: 'Expand {name}',

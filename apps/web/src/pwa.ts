@@ -9,8 +9,8 @@
  *
  * ## What it precaches: both halves, so either opens offline
  *
- * Every chunk, stylesheet and font the build emits, the icons, the home page
- * and the builder's shell. An installed app that opens at `/` can switch to the
+ * Every chunk, stylesheet and font the build emits, the icons, the home page,
+ * the builder's shell and the offline page. An installed app that opens at `/` can switch to the
  * builder offline and back. HTML pages are NOT precached (about a thousand would
  * be a multi-megabyte install): visited pages land in `pages`, and an installed
  * app fills it with every page once per deploy
@@ -30,7 +30,12 @@
  * - **Every other page** is pre-rendered: the network, or the `pages` copy
  *   when the network fails or is slower than `NAVIGATION_TIMEOUT_SECONDS`.
  *   `/` falls back to the precached home page, so the installed app always
- *   opens. An unvisited page 404s offline rather than resolve to a stale one.
+ *   opens. An unvisited page never resolves to another page's stale copy:
+ *   offline it is answered with the precached offline page (`OFFLINE_PAGE`,
+ *   `src/reference/pages/offline.page.tsx`), which says there is no saved
+ *   copy and links the two places that do open. It is a fallback for a failed
+ *   request only: it is never written into `pages`, and a slow network still
+ *   gets its answer, since the timeout only ever reads `pages`.
  *
  * `directoryIndex: null` is load-bearing: `precacheAndRoute` registers BEFORE
  * any runtime rule and by default maps a URL ending in `/` onto its
@@ -96,6 +101,12 @@ const APP_DIR = APP_BASE.slice(1)
 const BUILDER_SHELL = `${APP_DIR}/index.html`
 
 /**
+ * The offline page as `dist` spells it (`astro/pages/offline.astro`): what a
+ * page navigation gets when the network fails and `pages` holds no copy.
+ */
+export const OFFLINE_PAGE = 'offline/index.html'
+
+/**
  * The app's paths, the Training Bay, the Games and Play's retired root: what `routeInApp` reads as the app. The
  * app rule below and `public/sw-lifecycle.js` spell it out as a literal, since
  * neither can import it (`__tests__/pwa.test.ts` holds both to it).
@@ -131,10 +142,15 @@ export const RUNTIME_CACHING = [
   },
   {
     // Every other page: visited pages stay readable offline (table use on
-    // bad wifi), answered from `pages` only when the network will not.
+    // bad wifi), answered from `pages` only when the network will not, and
+    // with the offline page when neither has one.
     urlPattern: ({ request }: { request: Request }) => request.mode === 'navigate',
     handler: 'NetworkFirst' as const,
-    options: { cacheName: PAGES_CACHE, networkTimeoutSeconds: NAVIGATION_TIMEOUT_SECONDS },
+    options: {
+      cacheName: PAGES_CACHE,
+      networkTimeoutSeconds: NAVIGATION_TIMEOUT_SECONDS,
+      precacheFallback: { fallbackURL: OFFLINE_PAGE },
+    },
   },
   {
     // The search index: 493 KB, fetched on first search interaction. One
@@ -156,6 +172,7 @@ export const WORKBOX_OPTIONS = {
     'web-app-manifest-*.png',
     HOME,
     BUILDER_SHELL,
+    OFFLINE_PAGE,
   ],
   globIgnores: [
     // workbox-build's default, which setting `globIgnores` replaces.

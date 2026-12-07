@@ -210,7 +210,14 @@
   margin-inline: calc(-1 * var(--space-4)) var(--space-2);
 }
 
-.su-open__toggle:hover {
+@media (hover: hover) {
+  .su-open__toggle:hover {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+}
+
+.su-open__toggle:active {
   background-color: var(--color-ink);
   color: var(--color-paper);
 }

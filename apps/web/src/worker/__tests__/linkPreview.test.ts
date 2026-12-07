@@ -249,11 +249,40 @@ describe('a name with a $ in it', () => {
   })
 })
 
+describe('a description longer than its room', () => {
+  const describedAs = (description: string) =>
+    meta(
+      applyMeta(SHELL, {
+        title: 'Razor',
+        description,
+        url: 'https://salvageunion.io/build/starter/pilot/starter-pilot-razor',
+        themeColor: color.pilot,
+      }),
+      'description'
+    ) ?? ''
+
+  it('is cut between words, never inside one', () => {
+    const words = 'salvager '.repeat(40).trim()
+    const cut = describedAs(words)
+    expect(cut.length).toBeLessThanOrEqual(200)
+    expect(cut).toEndWith('salvager…')
+  })
+
+  it('is cut mid-word only where it has no word boundary to cut at', () => {
+    const cut = describedAs('x'.repeat(300))
+    expect(cut).toBe(`${'x'.repeat(199)}…`)
+  })
+
+  it('is left whole when it fits', () => {
+    expect(describedAs('  Six premade   Pilots. ')).toBe('Six premade Pilots.')
+  })
+})
+
 describe('a Discordbot fetch of a private sheet', () => {
   it('unfurls as the plain Private card and leaks nothing', async () => {
     const html = await unfurl('/p/pilot/p-2')
     expect(meta(html, 'og:title')).toBe('Private')
-    expect(meta(html, 'og:description')).toBe("Its owner hasn't shared this.")
+    expect(meta(html, 'og:description')).toBe('Its owner hasn’t shared this.')
     expect(meta(html, 'theme-color')).toBe(color.inkDeep)
     // One picture for every private thing: the URL does not carry the id.
     expect(meta(html, 'og:image')).toBe('https://salvageunion.io/build/og/private.png?v=1')
@@ -269,7 +298,7 @@ describe('a Discordbot fetch of an invite', () => {
   it('unfurls the /campaigns/invite/<token> link the app and the bot hand out', async () => {
     const html = await unfurl('/campaigns/invite/K7QR2XA')
     expect(meta(html, 'og:title')).toBe('Reclamation of the Wastes')
-    expect(meta(html, 'og:description')).toBe("You're invited · Player seat · Mediated by alxjrvs.")
+    expect(meta(html, 'og:description')).toBe('You’re invited · Player seat · Mediated by alxjrvs.')
     expect(meta(html, 'og:title')).not.toContain('K7QR2XA')
     expect(meta(html, 'og:description')).not.toContain('K7QR2XA')
     expect(meta(html, 'og:url')).toBe('https://salvageunion.io/campaigns/invite/K7QR2XA')

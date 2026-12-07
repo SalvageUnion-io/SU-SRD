@@ -64,6 +64,14 @@
   }
 }
 
+/* The results page keeps a screen's height for its list, which arrives after
+   the first paint: under an empty page the footer was in view, and the list
+   then threw it off the screen (a layout shift of 0.08 to 0.27). A short
+   answer keeps the room too: giving it back would move the footer instead. */
+.su-search-results {
+  min-height: 100svh;
+}
+
 .su-hero-search__field {
   border-width: var(--bw-chrome);
   min-height: var(--size-full);
@@ -111,6 +119,14 @@
   text-align: center;
 }
 
+/* The offline page's exits (`offline.page.tsx`): one row under the lede, centred as it is. */
+.su-offline__exits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  justify-content: center;
+}
+
 /* The band's search: an index's width beside the title. */
 .su-not-found__search {
   flex: 1 1 18rem;
@@ -148,8 +164,10 @@
   text-underline-offset: 3px;
 }
 
+/* The book's five chapters in one row at page width (16rem left the fifth a
+   full-width bar on a row of its own); fewer across below, one on a phone. */
 .su-not-found__chapter-list {
-  --su-grid-min: 16rem;
+  --su-grid-min: 14rem;
 }
 
 /* A chapter as the home index opens one: its colour band on top
@@ -173,9 +191,11 @@
   padding: var(--space-6) 0;
 }
 
-.su-not-found__chapter:hover .su-not-found__chapter-name {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) {
+  .su-not-found__chapter:hover .su-not-found__chapter-name {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 /* `MobileSearchDialog`: the bar's magnifier, a wash of the bar's foreground. */
@@ -243,8 +263,10 @@
   text-underline-offset: 3px;
 }
 
-.su-contents__title-link:hover {
-  text-decoration-thickness: var(--bw-pill);
+@media (hover: hover) {
+  .su-contents__title-link:hover {
+    text-decoration-thickness: var(--bw-pill);
+  }
 }
 
 /* A big list's sub-head (a tech level, a tree, a letter): small caps over
@@ -274,9 +296,11 @@
   text-decoration: none;
 }
 
-.su-contents__row:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) {
+  .su-contents__row:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 .su-contents__page {

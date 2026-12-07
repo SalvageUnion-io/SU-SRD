@@ -355,7 +355,7 @@ export const ROW_ACTION_COPY = {
     return {
       title: `Move ${args.name} into ${game}?`,
       body: [
-        `${args.name} joins ${game}'s roster.`,
+        `${args.name} joins ${game}’s roster.`,
         ...clearedOnEntry(args.kind, args.cleared),
         libGamesCopy(args.cleared.length === 1 ? 'enterUndoOne' : 'enterUndoMany', {
           them: them(args.kind),

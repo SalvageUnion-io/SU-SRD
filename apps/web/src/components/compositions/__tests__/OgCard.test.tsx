@@ -74,7 +74,7 @@ const LONG_PATTERN: OgCardProps = { ...PATTERN, title: LONG } as OgCardProps
 
 const INVITE: OgCardProps = {
   kind: 'invite',
-  kicker: "You're invited · Player seat",
+  kicker: 'You’re invited · Player seat',
   title: 'Reclamation of the Wastes',
   tone: color.crawler,
   summary: 'Mediated by alxjrvs.',
@@ -274,7 +274,7 @@ const SEEN: [string, OgCardProps, Seen][] = [
       cells: [],
       lines: [
         'Mediated by alxjrvs.',
-        "You're invited · Player seat · Link expires 15 Oct · the Mediator lets you in",
+        'You’re invited · Player seat · Link expires 15 Oct · the Mediator lets you in',
       ],
       wordmark: 'Games',
       address: 'salvageunion.io/build',
@@ -325,7 +325,7 @@ const SEEN: [string, OgCardProps, Seen][] = [
       cells: [],
       lines: [
         'Mediated by alxjrvs.',
-        "You're invited · Player seat · Link expires 15 Oct · the Mediator lets you in",
+        'You’re invited · Player seat · Link expires 15 Oct · the Mediator lets you in',
       ],
       wordmark: 'Games',
       address: 'salvageunion.io/build',
@@ -340,7 +340,7 @@ const SEEN: [string, OgCardProps, Seen][] = [
       printed: 'Private',
       tone: color.inkDeep,
       cells: [],
-      lines: ["Its owner hasn't shared this."],
+      lines: ['Its owner hasn’t shared this.'],
       wordmark: 'Training Bay',
       address: 'salvageunion.io/build',
     },
@@ -395,10 +395,10 @@ describe('OgCard', () => {
   test('the private card carries no name, stats or maker', () => {
     const html = renderToStaticMarkup(<OgCard {...PRIVATE} />)
     expect(html).toContain('Private')
-    expect(html).toContain('Its owner hasn&#x27;t shared this.')
+    expect(html).toContain('Its owner hasn’t shared this.')
     expect(html).not.toContain('Made by')
     expect(ogCardTitle(PRIVATE)).toBe('Private')
-    expect(ogCardDescription(PRIVATE)).toBe("Its owner hasn't shared this.")
+    expect(ogCardDescription(PRIVATE)).toBe('Its owner hasn’t shared this.')
   })
 
   test('the reference cards say salvageunion.io; a built thing says the Training Bay', () => {

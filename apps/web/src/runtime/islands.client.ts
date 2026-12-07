@@ -20,6 +20,7 @@ import { registerSiteWorker } from '../lib/sw/siteWorker'
 import { installTrustedTypesPolicy } from '../lib/trustedTypes'
 import { focusMarkedContent } from './focusMarked'
 import { isInstalledApp } from './installedApp'
+import { watchInstall } from './installPrompt'
 import { ISLAND_COMMIT } from './islandCommit'
 import { PAGE_CONTENTS_MENU_ID } from './pageContentsMenuId'
 import { trackScrollbarWidth } from './scrollbarWidth'
@@ -47,6 +48,13 @@ markSignedIn(document, readAccountHint(browserStorage()) !== null)
 markLastGame(document, readLastGame(browserStorage()), (gameId) =>
   appPath(`/campaigns/${encodeURIComponent(gameId)}`)
 )
+
+// A sign-in that did not finish and came back to this page: its one notice,
+// in a toaster drawn for it (`signInNoticeDoor.ts`, a chunk only that page loads).
+// The mark is `SIGN_IN_FAILED` (lib/auth/signInMark.ts), spelled out so no module rides every page for it.
+if (document.cookie.includes('su_sign_in=failed')) {
+  void import('./signInNoticeDoor').then((m) => m.drawSignInNotice()).catch(() => undefined)
+}
 
 // A contentful Mini's chips that do not fit beside its name go to its body's first row (C2b); an island's fit from `Mini`.
 watchStaticTokenOverflow()
@@ -135,6 +143,8 @@ if (guidePages.length > 0) {
 
 // The site's one service worker, which keeps visited pages readable offline.
 whenShown(registerSiteWorker)
+// The foot's "Install app": drawn once the browser offers an install (its chunk loads then).
+watchInstall()
 
 /**
  * Fill the offline page cache — but only for an installed app, and only once

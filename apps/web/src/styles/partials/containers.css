@@ -123,7 +123,14 @@
   color: var(--color-paper-60);
 }
 
-[data-ground='ink'] .su-btn--quiet.su-close-button:hover:not(:disabled) {
+@media (hover: hover) {
+  [data-ground='ink'] .su-btn--quiet.su-close-button:hover:not(:disabled) {
+    color: var(--color-paper);
+  }
+}
+
+[data-ground='ink'] .su-btn--quiet.su-close-button:active:not(:disabled) {
+  background-color: var(--color-paper-15);
   color: var(--color-paper);
 }
 
@@ -250,6 +257,22 @@
   }
 }
 
+/* Pending (`components/containers/Pending.tsx`): the loading line keeps its
+   place from the first frame and shows after a beat, so a wait that ends
+   inside `--dur-phase` never flashes its words (three of them in a row, where
+   a session, a Game and its crew each answer in turn). Where `@starting-style`
+   is unknown, and for a reader who asked for reduced motion (the tokens go to
+   nothing), the line shows at once, as it did. */
+.su-pending {
+  transition: opacity var(--dur-fast) var(--ease) var(--dur-phase);
+}
+
+@starting-style {
+  .su-pending {
+    opacity: 0;
+  }
+}
+
 /* RosterSkeleton (`components/containers/RosterSkeleton.tsx`), on the item
    grid (`.su-grid`): one column on a phone, three from `md`. */
 .su-roster-skeleton {
@@ -337,10 +360,16 @@
   color: var(--su-bar-fg-70);
   transition: color var(--dur-fast) var(--ease);
 }
-.su-header-menu-trigger:hover,
+.su-header-menu-trigger:active,
 .su-header-menu-trigger[data-popup-open],
 .su-header-menu-trigger[aria-current='page'] {
   color: var(--su-bar-fg);
+}
+
+@media (hover: hover) {
+  .su-header-menu-trigger:hover {
+    color: var(--su-bar-fg);
+  }
 }
 /* The here-state, as a nav link wears it: a rule beneath. */
 .su-header-menu-trigger[aria-current='page'] {

@@ -34,7 +34,7 @@ function Harness({ onConfirm, tone = 'danger', describeError, changes }: Harness
           setOpen(next)
         }}
         title="Scrap Iron Mongrel?"
-        body="This deletes it for everyone in the game and can't be undone."
+        body="This deletes it for everyone in the game and can’t be undone."
         confirmLabel="Scrap"
         pendingLabel="Scrapping…"
         tone={tone}
@@ -81,7 +81,7 @@ describe('ConfirmDialog — what it announces', () => {
     )
     // Described by the VISIBLE body, not an sr-only restatement of the title.
     expect(describedBy && document.getElementById(describedBy)?.textContent).toBe(
-      "This deletes it for everyone in the game and can't be undone."
+      'This deletes it for everyone in the game and can’t be undone.'
     )
   })
 

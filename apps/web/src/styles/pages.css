@@ -775,8 +775,14 @@ html[data-srd-signed-in] .su-mediator-acts {
     border-left-color: var(--color-ink-30);
   }
 
-  .su-chapter-band[data-ground='ink'] .su-rail .su-seg > .su-seg__option:hover {
-    background-color: var(--color-band-cream);
+  @media (hover: hover) {
+    .su-chapter-band[data-ground='ink'] .su-rail .su-seg > .su-seg__option:hover {
+      background-color: var(--color-band-cream);
+    }
+  }
+
+  .su-chapter-band[data-ground='ink'] .su-rail .su-seg > .su-seg__option:active {
+    background-color: var(--color-ink-20);
   }
 
   .su-chapter-band[data-ground='ink'] .su-rail .su-seg > .su-seg__option[aria-pressed='true'],
@@ -888,10 +894,20 @@ html[data-listing-pending] .su-listing__groups {
 }
 
 /* The page column is a screen tall, so a short page's foot reaches the
-   screen's bottom (`BaseLayout`); paper's sheet is no screen. */
+   screen's bottom (`BaseLayout`); paper's sheet is no screen. The column and
+   its content are flex columns there alone: on paper they are plain blocks,
+   which a printer splits over sheets without the foot's citation landing on
+   the last box above it. */
 @media screen {
   .su-page-column {
+    display: flex;
+    flex-direction: column;
     min-height: 100dvh;
+  }
+
+  .su-page-column > main {
+    display: flex;
+    flex-direction: column;
   }
 }
 

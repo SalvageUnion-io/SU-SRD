@@ -110,7 +110,7 @@ export const EncounterSchema = z
         ctx.addIssue({
           code: 'custom',
           path: ['opposition', i, 'groupId'],
-          message: "An opponent can only join one of the encounter's groups",
+          message: 'An opponent can only join one of the encounter’s groups',
         })
       }
     })

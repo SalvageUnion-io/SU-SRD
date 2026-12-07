@@ -36,3 +36,52 @@ export const EXEMPTIONS: readonly Exemption[] = [
 /** The `lowercase-term` findings outside the exempt files. */
 export const notExempt = (findings: readonly Finding[]): Finding[] =>
   findings.filter((f) => !isExempt(EXEMPTIONS, f.file, 'lowercase-term'))
+
+/**
+ * The `straight-apostrophe` rule's exemptions: one file, the words in it that
+ * keep a straight apostrophe as the source spells them, and why. Nothing else
+ * in the file is waived, and a word the file no longer holds fails
+ * `copyTerms.test.ts`. A sentence the app writes takes ’, never an entry here.
+ */
+export type ApostropheExemption = { file: string; words: readonly string[]; reason: string }
+
+export const APOSTROPHE_EXEMPTIONS: readonly ApostropheExemption[] = [
+  {
+    file: 'packages/game-domain/src/starterSet/starterSet.ts',
+    words: [
+      "didn't",
+      "he's",
+      "they'd",
+      "She's",
+      "she's",
+      "it's",
+      "he'll",
+      "Takeda's",
+      "Snow's",
+      "Pickle's",
+    ],
+    reason:
+      "The Starter Set crew's backstories and mech descriptions are the book's own words (Reclamation of the Wastes pre-generated sheets), kept character for character as the dataset keeps its text: the book's apostrophe is not the app's to restyle.",
+  },
+  {
+    file: 'packages/salvageunion-reference/lib/dataRulings.ts',
+    words: ["gear's", "Crawler's", "Companion's", "Pilot's"],
+    reason:
+      "A ruling's summary is the owner's record of a game-data decision, kept as ruled and never drawn: it names a test, not a line of the interface.",
+  },
+  {
+    file: 'apps/discord-bot/src/commandList.ts',
+    words: ["bot's"],
+    reason:
+      'The header comment its renderer writes into a generated module (`// Every /su subcommand, read from …`): source code for a developer, never drawn.',
+  },
+  {
+    file: 'apps/discord-bot/src/sampleReplies.ts',
+    words: ["bot's", "page's"],
+    reason:
+      'The header comment its renderer writes into a generated module: source code for a developer, never drawn.',
+  },
+]
+
+export const isApostropheExempt = (file: string, word: string): boolean =>
+  APOSTROPHE_EXEMPTIONS.some((e) => e.file === file && e.words.includes(word))

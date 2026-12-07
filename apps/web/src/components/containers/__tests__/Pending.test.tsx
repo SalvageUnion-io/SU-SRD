@@ -19,4 +19,9 @@ describe('Pending', () => {
     render(<Pending />)
     expect(screen.getByRole('status').className).toContain('su-text--hint')
   })
+
+  test('shows after a beat, in its place from the first frame (`.su-pending`)', () => {
+    render(<Pending searching />)
+    expect(screen.getByRole('status').className).toContain('su-pending')
+  })
 })

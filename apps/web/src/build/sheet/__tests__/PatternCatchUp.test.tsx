@@ -28,7 +28,7 @@ describe('PatternCatchUp', () => {
     expect(screen.queryByRole('button', { name: 'Update the pattern from this Mech' })).toBeNull()
     await act(async () => {
       // What the pattern has, brought in (r7 G3).
-      fireEvent.click(screen.getByRole('button', { name: "Bring in the pattern's changes" }))
+      fireEvent.click(screen.getByRole('button', { name: 'Bring in the pattern’s changes' }))
     })
     expect(screen.queryByRole('alertdialog')).toBeNull()
     expect(patch).toHaveBeenCalledWith({ systems: ['red-laser', 'chainsaw-arm'], modules: [] })
@@ -46,7 +46,7 @@ describe('PatternCatchUp', () => {
     render(<PatternCatchUp mech={mech} stamp={{ ...stamp, own: true }} patch={() => {}} />)
     expect(screen.queryByRole('button', { name: 'Update the pattern from this Mech' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Save as a new pattern' })).toBeNull()
-    expect(screen.getByRole('button', { name: "Bring in the pattern's changes" })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Bring in the pattern’s changes' })).toBeTruthy()
   })
 
   test('the viewer’s own pattern can be updated from a Mech ahead of it; a reader gets the words alone', () => {

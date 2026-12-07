@@ -266,7 +266,7 @@ describe('Training Bay — one shelf per kind', () => {
     const hrefOf = (name: string) => screen.getByRole('link', { name }).getAttribute('href')
     expect(hrefOf('+ New Pilot')).toBe('/pilots/new')
     expect(hrefOf('+ New Mech')).toBe('/mechs/new')
-    expect(hrefOf('+ New crawler')).toBe('/crawlers/new')
+    expect(hrefOf('+ New Crawler')).toBe('/crawlers/new')
     expect(screen.getByRole('button', { name: '+ From a Mech' })).toBeTruthy()
   })
 

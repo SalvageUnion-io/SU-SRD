@@ -96,9 +96,11 @@
   outline-offset: 2px;
 }
 
-.su-edit-cue:hover {
-  outline-style: dashed;
-  outline-width: 2px;
+@media (hover: hover) {
+  .su-edit-cue:hover {
+    outline-style: dashed;
+    outline-width: 2px;
+  }
 }
 
 /* Visually hidden, still announced. */
@@ -213,7 +215,7 @@
   translate: none;
 }
 
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
   .su-vital-gauge__pip:hover {
     translate: 0 -1px;
   }
@@ -238,8 +240,10 @@
   text-underline-offset: 3px;
 }
 
-.su-vital-gauge__value-button:hover {
-  text-decoration-style: solid;
+@media (hover: hover) {
+  .su-vital-gauge__value-button:hover {
+    text-decoration-style: solid;
+  }
 }
 
 /* The ↺ revert glyph: muted, inking on hover. */
@@ -247,8 +251,10 @@
   color: var(--color-wk-muted);
 }
 
-.su-vital-gauge__revert:hover {
-  color: var(--color-ink);
+@media (hover: hover) {
+  .su-vital-gauge__revert:hover {
+    color: var(--color-ink);
+  }
 }
 
 /* The overridden-max `*`, superscript in the deep tone. `StatProvenance`
@@ -283,8 +289,10 @@
   vertical-align: middle;
 }
 
-.su-stat-provenance__trigger.su-vital-gauge__prov-info:hover {
-  color: var(--color-ink);
+@media (hover: hover) {
+  .su-stat-provenance__trigger.su-vital-gauge__prov-info:hover {
+    color: var(--color-ink);
+  }
 }
 
 /* TONE STRIP (`atoms/ToneStrip.tsx`): the 8px colour band opening a section

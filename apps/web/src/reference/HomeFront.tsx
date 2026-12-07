@@ -235,9 +235,13 @@ export function HomeHero() {
                     size="full"
                     className="su-front__show-act"
                     target={slide.external ? '_blank' : undefined}
-                    rel="noopener noreferrer"
+                    // Only a link off the site drops the referrer and says it opens a tab.
+                    rel={slide.external ? 'noopener noreferrer' : undefined}
                   >
                     {slide.title}
+                    {slide.external && (
+                      <span className="su-sr-only"> {referenceCopy('opensInNewTab')}</span>
+                    )}
                   </Button>
                 </div>
               )}

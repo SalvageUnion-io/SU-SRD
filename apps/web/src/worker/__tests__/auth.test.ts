@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, spyOn
 import { NATIVE_FETCH_GLOBALS } from '../../../test/env'
 import type { SessionAnswer } from '../../lib/auth/paths'
 import { AUTH_PATHS } from '../../lib/auth/paths'
+import { SIGN_IN_FAILED } from '../../lib/auth/signInMark'
 import type { AuthDeps } from '../auth/index'
 import { discordAvatar, handleAuth, identityOf } from '../auth/index'
 import type { AuthSql } from '../auth/store'
@@ -98,6 +99,11 @@ function post(path: string, body?: unknown, headers: Record<string, string> = {}
 }
 
 const cookieOf = (res: Response) => res.headers.get('set-cookie')?.split(';')[0] ?? ''
+
+/** The failed sign-in's mark as a response sets it (`SIGN_IN_FAILED`). */
+const failedMarkOf = (res: Response) =>
+  res.headers.getSetCookie().find((c) => c.startsWith('su_sign_in='))
+const FAILED_MARK = `${SIGN_IN_FAILED}; Path=/; Max-Age=60; SameSite=Lax; Secure`
 
 async function answer(request: Request, d: AuthDeps): Promise<Response> {
   const res = await handleAuth(request, d)
@@ -297,6 +303,8 @@ describe("Discord's round trip", () => {
     expect(back.headers.get('location')).toBe('/campaigns/invite/abc?join=1')
     const session = back.headers.getSetCookie().find((c) => c.startsWith('su_session='))
     expect(session).toBeDefined()
+    // An earlier try's mark does not outlive the sign-in.
+    expect(failedMarkOf(back)).toBe('su_sign_in=; Path=/; Max-Age=0; SameSite=Lax; Secure')
   })
 
   it('a state that does not match signs nobody in', async () => {
@@ -310,6 +318,31 @@ describe("Discord's round trip", () => {
     )
     expect(back.headers.get('location')).toBe('/build/')
     expect(back.headers.getSetCookie().some((c) => c.startsWith('su_session='))).toBe(false)
+    expect(failedMarkOf(back)).toBe(FAILED_MARK)
+  })
+
+  it('cancelled on Discord, it comes back where it started, marked and no more', async () => {
+    const d = deps()
+    const start = await answer(
+      new Request(
+        `${ORIGIN}${AUTH_PATHS.signIn}?to=${encodeURIComponent('/chassis/mule/?a=1#top')}`
+      ),
+      d
+    )
+    const state = new URL(start.headers.get('location') ?? '').searchParams.get('state')
+    const back = await answer(
+      new Request(
+        `${ORIGIN}${AUTH_PATHS.callback}?error=access_denied&error_description=secret-detail&state=${state}`,
+        { headers: { cookie: cookieOf(start) } }
+      ),
+      d
+    )
+    // The address is the page's own: no marker, and nothing of Discord's answer.
+    expect(back.headers.get('location')).toBe('/chassis/mule/?a=1#top')
+    expect(back.headers.getSetCookie().some((c) => c.startsWith('su_session='))).toBe(false)
+    // The page's script reads the mark, so it is not HttpOnly; it is one fixed word, briefly.
+    expect(failedMarkOf(back)).toBe(FAILED_MARK)
+    expect(back.headers.getSetCookie().join('\n')).not.toMatch(/access_denied|secret-detail/)
   })
 })
 
@@ -480,6 +513,7 @@ describe('what goes wrong', () => {
     )
     expect(back.status).toBe(302)
     expect(back.headers.getSetCookie().some((c) => c.startsWith('su_session='))).toBe(false)
+    expect(failedMarkOf(back)).toBe(FAILED_MARK)
   })
 
   it("logs Discord's reason when it refuses the code", async () => {
@@ -503,6 +537,9 @@ describe('what goes wrong', () => {
         d
       )
       expect(back.headers.get('location')).toBe('/build/')
+      // The reason is the log's; the page learns only that it failed.
+      expect(failedMarkOf(back)).toBe(FAILED_MARK)
+      expect(back.headers.getSetCookie().join('\n')).not.toContain('invalid_client')
       expect(errors.mock.calls[0]?.[0]).toBe(
         'Discord sign-in failed: invalid_client Invalid client secret'
       )

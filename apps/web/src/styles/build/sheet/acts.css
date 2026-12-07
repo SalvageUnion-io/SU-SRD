@@ -56,10 +56,16 @@
   box-shadow: var(--focus-ring-shadow);
 }
 
-.su-rail-acts :is(.su-seg__option, .su-btn):hover,
+.su-rail-acts :is(.su-seg__option, .su-btn):active,
 .su-rail-acts .su-seg__option[aria-pressed='true'],
 .su-rail-acts .su-btn[aria-expanded='true'] {
   border-bottom-color: var(--su-acts-fg);
+}
+
+@media (hover: hover) {
+  .su-rail-acts :is(.su-seg__option, .su-btn):hover {
+    border-bottom-color: var(--su-acts-fg);
+  }
 }
 
 /* The rail's line: the acts end on the page's right edge. */

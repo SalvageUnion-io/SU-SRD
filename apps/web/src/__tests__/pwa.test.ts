@@ -13,6 +13,7 @@ import { APP_BASE, appPath, GAMES_ROOT, RETIRED_ROOTS, routeInApp } from '../lib
 import {
   APP_PATH,
   NAVIGATION_TIMEOUT_SECONDS,
+  OFFLINE_PAGE,
   PAGES_CACHE,
   RUNTIME_CACHING,
   SITE_MANIFEST,
@@ -86,7 +87,20 @@ describe('page navigations', () => {
     expect(ruleFor('navigate', '/')?.options).toMatchObject({
       precacheFallback: { fallbackURL: 'index.html' },
     })
-    expect(ruleFor('navigate', '/chassis/')?.options).not.toHaveProperty('precacheFallback')
+  })
+
+  test('a page with no saved copy falls back to the offline page, never to another page', () => {
+    expect(ruleFor('navigate', '/chassis/')?.options).toMatchObject({
+      precacheFallback: { fallbackURL: OFFLINE_PAGE },
+    })
+    expect(OFFLINE_PAGE).toBe('offline/index.html')
+  })
+
+  test('the offline page is the route Astro emits there, kept out of the sitemap', async () => {
+    const { offlinePage } = await import('../reference/pages/offline.page')
+    const { NOT_IN_SITEMAP } = await import('../../astro/build/sitemap')
+    expect(`${offlinePage.pattern.slice(1)}/index.html`).toBe(OFFLINE_PAGE)
+    expect(NOT_IN_SITEMAP.has(offlinePage.pattern)).toBe(true)
   })
 
   test('fall back to the cache only after a short wait', () => {
@@ -149,6 +163,7 @@ describe('the precache', () => {
   test('holds both halves, so either opens offline from the other', () => {
     expect(matches('index.html')).toBe(true)
     expect(matches('build/index.html')).toBe(true)
+    expect(matches(OFFLINE_PAGE)).toBe(true)
     expect(matches('assets/islands-DEADBEEF.js')).toBe(true)
     expect(matches('assets/main-DEADBEEF.js')).toBe(true)
     expect(matches('assets/base-DEADBEEF.css')).toBe(true)
@@ -184,5 +199,78 @@ describe('the one install', () => {
 
   test('is linked from the same address every page names', () => {
     expect(SITE_MANIFEST).toBe('/site.webmanifest')
+  })
+
+  type Image = { src: string; sizes: string; type: string; form_factor?: string }
+  const PUBLIC = join(import.meta.dir, '../../public')
+
+  /** A PNG's own width and height, from its IHDR chunk. */
+  const pngSize = (src: string) => {
+    const file = readFileSync(join(PUBLIC, src))
+    expect(file.subarray(1, 4).toString('latin1')).toBe('PNG')
+    return `${file.readUInt32BE(16)}x${file.readUInt32BE(20)}`
+  }
+
+  const images: Image[] = [
+    ...manifest.icons,
+    ...manifest.screenshots,
+    ...manifest.shortcuts.flatMap((shortcut: { icons: Image[] }) => shortcut.icons),
+  ]
+
+  test.each(images.map((image) => [image.src, image] as const))(
+    '%s is a PNG of the size the manifest declares',
+    (_src, image) => {
+      expect(image.type).toBe('image/png')
+      expect(pngSize(image.src)).toBe(image.sizes)
+    }
+  )
+
+  test('has what a browser needs to offer it: both icon sizes, plain and maskable', () => {
+    for (const purpose of ['any', 'maskable']) {
+      const sizes = manifest.icons
+        .filter((icon: { purpose: string }) => icon.purpose === purpose)
+        .map((icon: Image) => icon.sizes)
+      expect(sizes).toEqual(['192x192', '512x512'])
+    }
+    expect(manifest.display).toBe('standalone')
+    expect(manifest.lang).toBe('en')
+  })
+
+  test.each(['wide', 'narrow'])(
+    'has %s screenshots the fuller install dialog accepts, all one shape',
+    (form) => {
+      const shots = manifest.screenshots.filter((shot: Image) => shot.form_factor === form)
+      expect(shots.length).toBeGreaterThanOrEqual(1)
+      const shapes = shots.map((shot: Image) => {
+        const [width = 0, height = 0] = shot.sizes.split('x').map(Number)
+        // Chrome's limits: each side 320 to 3840 px, the long side at most 2.3 times the short.
+        expect(Math.min(width, height)).toBeGreaterThanOrEqual(320)
+        expect(Math.max(width, height)).toBeLessThanOrEqual(3840)
+        expect(Math.max(width, height) / Math.min(width, height)).toBeLessThanOrEqual(2.3)
+        expect(width > height).toBe(form === 'wide')
+        return width / height
+      })
+      expect(new Set(shapes).size).toBe(1)
+    }
+  )
+
+  test('every screenshot says what it shows', () => {
+    for (const shot of manifest.screenshots) expect(shot.label.length).toBeGreaterThan(0)
+  })
+
+  test("its shortcuts are the Union bar's three tabs, by its names", () => {
+    // The same three pairs `shell/__tests__/unionBar.test.ts` holds the bar to.
+    expect(manifest.shortcuts.map((s: { name: string; url: string }) => [s.name, s.url])).toEqual([
+      ['Reference', '/reference/'],
+      ['Builder', '/build/'],
+      ['Campaigns', '/campaigns/'],
+    ])
+    for (const { url } of manifest.shortcuts) expect(url.startsWith(manifest.scope)).toBe(true)
+  })
+
+  test('the screenshots are not precached: only the install dialog reads them', () => {
+    const precached = (file: string) =>
+      WORKBOX_OPTIONS.globPatterns.some((glob) => new Glob(glob).match(file))
+    for (const shot of manifest.screenshots) expect(precached(shot.src.slice(1))).toBe(false)
   })
 })

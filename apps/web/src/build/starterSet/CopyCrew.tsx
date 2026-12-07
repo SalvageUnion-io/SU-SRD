@@ -17,7 +17,8 @@
  */
 
 import { SHELF } from 'game-domain/container'
-import { HeaderMenu } from '../../components/index'
+import type { CSSProperties } from 'react'
+import { Button, HeaderMenu } from '../../components/index'
 import type { Confirm } from '../../components/shared/useConfirm'
 import { moveDestinations } from '../../lib/games/gameRoster'
 import type { StarterRosterId } from '../../lib/starterSet/starterTemplates'
@@ -55,8 +56,18 @@ function ConnectedCopyCrew({ confirm, roster = 'starter-set' }: CopyCrewProps) {
   )
 }
 
+/**
+ * The control's room while the session settles: a Button at its Size,
+ * unseen and off, so it is as tall as either control wherever this sits (a band's
+ * acts, a section's head). On a phone the control is a row of its own over
+ * the band's title, which opening late pushed the whole page down by.
+ */
+const HOLD = { visibility: 'hidden' } satisfies CSSProperties
+
 export function CopyCrew({ confirm, roster = 'starter-set' }: CopyCrewProps) {
   const { status } = useSync()
+  if (status === 'syncing')
+    return <Button size="compact" disabled aria-hidden="true" tabIndex={-1} style={HOLD} />
   if (status === 'signedOut') {
     return (
       <SignInControl

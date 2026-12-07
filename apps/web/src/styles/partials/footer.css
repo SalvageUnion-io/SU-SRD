@@ -54,8 +54,73 @@
 
 /* Keyboard focus is the one ring (`FOCUS_RING`, chrome K9), not the hover's
    heavier rule. */
-.su-footer__link:hover {
-  text-decoration-thickness: 2px;
+@media (hover: hover) {
+  .su-footer__link:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* "Install app": a link of the row, drawn only while the browser holds an
+   install to offer (`runtime/installOffer.ts` marks the root); an installed
+   app is offered none. */
+.su-footer__install,
+.su-footer__install-how {
+  display: none;
+}
+
+:root[data-install] .su-footer__install {
+  display: block;
+}
+
+/* The quiet `Button`, redrawn as a link of the row (`.su-footer__link`). */
+.su-footer__install > .su-btn {
+  border-width: 0;
+  color: inherit;
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-normal);
+  letter-spacing: normal;
+  padding: 0;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-transform: none;
+  text-underline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .su-footer__install > .su-btn:hover:not(:disabled) {
+    background-color: transparent;
+    color: inherit;
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* iOS offers the page nothing to open, so there the same words open one line
+   of instruction. `-webkit-touch-callout` is iOS WebKit's alone, which is
+   every browser on an iPhone or iPad. */
+@supports (-webkit-touch-callout: none) {
+  /* A browser tab only: the installed app has nothing left to install. */
+  @media (display-mode: browser) {
+    .su-footer__install-how {
+      display: block;
+    }
+  }
+}
+
+.su-footer__install-how summary {
+  cursor: pointer;
+  list-style: none;
+  width: fit-content;
+}
+
+.su-footer__install-how summary::-webkit-details-marker {
+  display: none;
+}
+
+.su-footer__install-how p {
+  font-size: var(--text-chip);
+  line-height: 1.5;
+  margin: 0;
 }
 
 /* A show page's citation, on one line before the licence, in the card

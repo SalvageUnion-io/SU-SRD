@@ -99,7 +99,7 @@ type Props = { hostKind: 'mech' | 'pilot'; hostId: string; partnerId: string }
  * is (yours, a crewmate's, or not found), then the companion read through it.
  */
 export function CompanionSheetView({ hostKind, hostId, partnerId }: Props) {
-  const { canWrite } = useSync()
+  const { canWrite, status: sync } = useSync()
   const { status, listing, crew } = useLocatedSheet(hostKind, hostId)
   const listed = useMemo(
     () => (listing ? makeReadOnlySheetStore(sheetDataFromListing(listing)) : null),
@@ -122,6 +122,7 @@ export function CompanionSheetView({ hostKind, hostId, partnerId }: Props) {
         kind={hostKind}
         status={status === 'listed' ? 'loading' : status}
         back={crew}
+        signedOut={sync === 'signedOut'}
       />
     )
   }

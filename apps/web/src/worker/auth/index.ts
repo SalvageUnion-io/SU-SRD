@@ -4,7 +4,9 @@
  *
  *   - `GET /auth/sign-in?to=` → Discord, with PKCE; `to` is a path on this
  *     site, so an invite comes straight back to itself.
- *   - `GET /auth/callback` → the account saved, a session opened, back to `to`.
+ *   - `GET /auth/callback` → the account saved, a session opened, back to `to`;
+ *     a round trip that did not finish goes back there signed out, marked
+ *     (`SIGN_IN_FAILED`) so the page can say so.
  *   - `GET /auth/session` → who is signed in (`SessionAnswer`), or 401.
  *   - `POST /auth/sign-out` → the session closed.
  *   - `GET /auth/activity` → the Discord application's client id, for the
@@ -27,6 +29,7 @@ import { Discord, generateCodeVerifier, generateState, OAuth2RequestError } from
 import { APP_BASE } from 'game-domain/appAddress'
 import type { ActivityToken, SessionAnswer } from '../../lib/auth/paths'
 import { AUTH_PATHS } from '../../lib/auth/paths'
+import { SIGN_IN_FAILED } from '../../lib/auth/signInMark'
 import type { SharedDb } from '../shared/db'
 import { activityOrigin } from '../shared/refusals'
 import { base64urlJson, passwordHash, sha256Hex } from './crypto'
@@ -64,6 +67,8 @@ export type AuthDeps = {
 const SESSION_COOKIE = 'su_session'
 const OAUTH_COOKIE = 'su_oauth'
 const OAUTH_TTL_S = 10 * 60
+/** How long a failed sign-in's mark waits for its page: one page load. */
+const FAILED_TTL_S = 60
 /** A Worker Preview of su-srd: the only hosts a callback hands a code on to. */
 const PREVIEW_HOST = /^[a-z0-9-]+-su-srd\.alxjrvs\.workers\.dev$/
 /** Between the Preview's host and the random state, in a handed-on round trip. */
@@ -134,6 +139,16 @@ function sitePath(raw: string | null | undefined): string {
 function cookie(url: URL, name: string, value: string, maxAgeS: number, path = '/'): string {
   const secure = url.protocol === 'https:' ? '; Secure' : ''
   return `${name}=${value}; Path=${path}; Max-Age=${maxAgeS}; HttpOnly; SameSite=Lax${secure}`
+}
+
+/**
+ * The failed sign-in's mark (`SIGN_IN_FAILED`), set or taken away. The page's
+ * script reads it, so it is not `HttpOnly`; it holds one fixed word.
+ */
+function failedMark(url: URL, failed: boolean): string {
+  const secure = url.protocol === 'https:' ? '; Secure' : ''
+  const [name, value] = SIGN_IN_FAILED.split('=')
+  return `${name}=${failed ? value : ''}; Path=/; Max-Age=${failed ? FAILED_TTL_S : 0}; SameSite=Lax${secure}`
 }
 
 /**
@@ -279,9 +294,9 @@ async function callback(request: Request, url: URL, deps: AuthDeps): Promise<Res
   const code = url.searchParams.get('code')
   const discord = discordClient(url, deps)
   // Cancelled on Discord's page, or a stale or forged round trip: back where
-  // the player was, signed out.
+  // the player was, signed out, and told so (`failedMark`).
   if (!code || saved === null || saved.state !== url.searchParams.get('state') || !discord)
-    return redirect(to, [clear])
+    return redirect(to, [clear, failedMark(url, true)])
   try {
     const tokens = await discord.validateAuthorizationCode(code, saved.verifier)
     const res = await fetch('https://discord.com/api/users/@me', {
@@ -296,7 +311,8 @@ async function callback(request: Request, url: URL, deps: AuthDeps): Promise<Res
       avatarUrl: discordAvatar(user),
       email: user.email || null,
     })
-    return redirect(to, [clear, session])
+    // An earlier try's mark, where its page never read it, goes with this one.
+    return redirect(to, [clear, session, failedMark(url, false)])
   } catch (err) {
     // Workers Issues groups it; the player lands signed out where they were.
     // Discord's refusal is named (`invalid_client` is a wrong secret), not
@@ -304,7 +320,7 @@ async function callback(request: Request, url: URL, deps: AuthDeps): Promise<Res
     const reason =
       err instanceof OAuth2RequestError ? `: ${err.code} ${err.description ?? ''}`.trimEnd() : ''
     console.error(`Discord sign-in failed${reason}`, err)
-    return redirect(to, [clear])
+    return redirect(to, [clear, failedMark(url, true)])
   }
 }
 

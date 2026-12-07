@@ -35,9 +35,18 @@
  *     `BANNED`, plus any other casing of the app's area names in
  *     `game-domain/src/product.ts` (read from that file, never retyped).
  *
- * A file whose lower-case terms are right as written is an `EXEMPTIONS` entry (`copyExemptions.ts`).
+ *   - `straight-apostrophe` — a typewriter apostrophe (') between letters in
+ *     copy: "the world's best", "Don't". The app's copy is set with the
+ *     typographic one (’), which 117 catalogue messages already used when 49
+ *     did not; two styles on one page read as two hands. Read from every
+ *     string of a catalogue module (with its `{name}`s, so `{name}'s` counts)
+ *     and from every prose string and JSX text elsewhere; a template literal
+ *     is read whole, so `${name}'s Game` counts too.
  *
- * Both allow none: no count is recorded anywhere, so any finding fails.
+ * A file whose lower-case terms are right as written is an `EXEMPTIONS` entry (`copyExemptions.ts`);
+ * a word whose straight apostrophe is the book's or the dataset's own is an `APOSTROPHE_EXEMPTIONS` entry there.
+ *
+ * All allow none: no count is recorded anywhere, so any finding fails.
  */
 
 import { readFileSync } from 'node:fs'
@@ -51,8 +60,11 @@ export { termPattern }
 import { listFiles } from '../lib/ruleEngine'
 import { assertScanFloor } from '../lib/scanFloor'
 import { assertCoversWorkspaces } from '../lib/workspaceCoverage'
-import { notExempt } from './copyExemptions'
+import { apostropheFindings } from './copyApostrophe'
+import { isApostropheExempt, notExempt } from './copyExemptions'
 import * as glyphs from './copyGlyphs'
+import type { Node } from './copyWalk'
+import { attrName, isNode, isSkippedCall, lineIndex, NON_COPY_ATTRS, PROSE } from './copyWalk'
 import { loneSignFindings } from './loneSign'
 import { CATALOGUE_DIR as CATALOGUE } from './uiStrings'
 
@@ -70,65 +82,7 @@ const COPY_DIRS = [
 const SKIP_FILE =
   /(^|\/)(__tests__|_generated|generated)\/|\.(test|d)\.tsx?$|\/proseDeviations\.ts$|(^|\/)src\/worker\/shared\//
 
-/**
- * JSX attributes whose value is markup, not words: a class list, an SVG path,
- * a media query. Every other attribute (`aria-label`, `title`, a component's
- * `label`) is copy.
- */
-const NON_COPY_ATTRS = new Set([
-  'className',
-  'class',
-  'style',
-  'd',
-  'viewBox',
-  'points',
-  'transform',
-  'sizes',
-  'srcSet',
-  'media',
-  'accept',
-  'autoComplete',
-])
-
-/** Two words separated by whitespace: the shortest string literal read as copy. */
-const PROSE = /[A-Za-z]{2,}[.,:;!?’']?\s+\S*[A-Za-z]/
-
 export type CopyString = { file: string; line: number; text: string }
-
-type Node = { type?: unknown; start?: unknown; [k: string]: unknown }
-const isNode = (v: unknown): v is Node => !!v && typeof v === 'object' && !Array.isArray(v)
-
-function lineIndex(source: string): (offset: number) => number {
-  const starts = [0]
-  for (let i = 0; i < source.length; i++) if (source[i] === '\n') starts.push(i + 1)
-  return (offset) => {
-    let lo = 0
-    let hi = starts.length - 1
-    while (lo < hi) {
-      const mid = (lo + hi + 1) >> 1
-      if ((starts[mid] ?? 0) <= offset) lo = mid
-      else hi = mid - 1
-    }
-    return lo + 1
-  }
-}
-
-/**
- * Calls whose string arguments are not copy: `bookQuote(…)` holds the book's
- * own words, `console.*(…)` writes to a developer, and a zod `.describe(…)`
- * documents a schema field.
- */
-function isSkippedCall(callee: unknown): boolean {
-  if (!isNode(callee)) return false
-  if (callee.type === 'Identifier') return callee.name === 'bookQuote'
-  if (callee.type !== 'MemberExpression' || !isNode(callee.property)) return false
-  if (callee.property.name === 'describe') return true
-  return isNode(callee.object) && callee.object.name === 'console'
-}
-
-function attrName(n: Node): string | undefined {
-  return isNode(n.name) && typeof n.name.name === 'string' ? n.name.name : undefined
-}
 
 /** Every copy string in one source file. Pure: the caller reads the file. */
 export function extractCopy(file: string, source: string): CopyString[] {
@@ -501,6 +455,13 @@ function collectGlyphs(root: string): Finding[] {
   })
 }
 
+function collectApostrophes(root: string): Finding[] {
+  return copyFiles(root)
+    .flatMap((f) => apostropheFindings(f, readFileSync(join(root, f), 'utf8')))
+    .filter((f) => !isApostropheExempt(f.file, f.word))
+    .map(({ file, line, detail }) => ({ file, line, detail }))
+}
+
 // ── the rules ───────────────────────────────────────────────────────────────
 
 const RULES: readonly Rule[] = [
@@ -520,6 +481,12 @@ const RULES: readonly Rule[] = [
     id: 'glyph',
     rule: "chrome K11 — back is ChevronLeft and the place's name, never ←, ‹ or &larr;; next is ChevronRight and the place's name, never ›, → or &rsaquo; drawn as JSX text; ⋯ is lucide's Ellipsis, never a text ⋯; and R12's one stepper — no Button whose whole text is − or +",
     fix: 'draw back as `<BackLabel to="Training Bay" />` and next as `<NextLabel to="Stats" />` inside the link or button (`Button back` for a way back); a value\'s change (6 → 4) is lucide\'s `ArrowRight` at the line\'s Size; draw ⋯ as `<Ellipsis size={iconSize…} />` (a menu: HeaderMenu `variant="overflow"`); step a count with `<Stat mode="edit" onChange={…} />`, a vital with `<VitalGauge steppers onChange={…} />`',
+    mode: 'zero',
+  },
+  {
+    id: 'straight-apostrophe',
+    rule: "copy sets one apostrophe, the typographic ’: no straight ' between letters (the world's, Don't, {name}'s)",
+    fix: 'type ’ (U+2019) where the finding shows \': "the world’s best", "Don’t"; a test or a preview that repeats the string takes the same character. A word that must equal the book\'s or the dataset\'s own spelling is an APOSTROPHE_EXEMPTIONS entry',
     mode: 'zero',
   },
 ]
@@ -585,7 +552,12 @@ export const copyTerms: RuleSet = {
     const bans = [...BANNED, ...productBans(productNames(root))]
     const found = lintCopy(collectCopy(root), terms, bans)
     const lowercase = notExempt(found['lowercase-term'] ?? [])
-    return { ...found, 'lowercase-term': lowercase, glyph: collectGlyphs(root) }
+    return {
+      ...found,
+      'lowercase-term': lowercase,
+      glyph: collectGlyphs(root),
+      'straight-apostrophe': collectApostrophes(root),
+    }
   },
   exemptionsLive: 'packages/gates/rules/copyExemptions.ts',
   summary(root) {

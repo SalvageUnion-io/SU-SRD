@@ -81,7 +81,7 @@ describe('writing by ops', () => {
   test('nobody but the holder writes a pilot, not even the Mediator', () => {
     const { room } = withCrew()
     expect(() => room.units.submit(MEDIATOR, [op('p1', { currentHP: 1 })])).toThrow(
-      "You cannot edit another player's entity"
+      'You cannot edit another player’s entity'
     )
   })
 

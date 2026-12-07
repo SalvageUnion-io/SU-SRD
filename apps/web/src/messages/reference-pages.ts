@@ -23,7 +23,7 @@ export const pagesCopy = messages({
   thePageYouAreLooking: 'The page you are looking for could not be found.',
   patternOf: 'Pattern of',
   aboutSalvageunionIoAnOpen:
-    'About salvageunion.io, an open-source System Reference Document for the Salvage Union TTRPG by Leyline Press.',
+    'About SalvageUnion.io, an open-source System Reference Document for the Salvage Union TTRPG by Leyline Press.',
   aboutTheSalvageUnionSrd: 'About the Salvage Union SRD',
   inspiredByThePilotsOf: 'Inspired by the Pilots of',
   n812Haven: '#812 Haven',
@@ -34,7 +34,7 @@ export const pagesCopy = messages({
   whatIsThis: 'What is this?',
   salvageUnion: 'Salvage Union',
   leylinePress: 'Leyline Press',
-  bothAreOpenSourceAnd: 'Both are open source and contributions are welcome.',
+  bothAreOpenSourceAnd: 'Both are open source and contributions are welcome on',
   salvageUnionOpenGameLicence: 'Salvage Union Open Game Licence 1.0b',
   eldridgeCoastMap: 'Eldridge Coast Map',
   close: 'Close',
@@ -66,9 +66,9 @@ export const pagesCopy = messages({
   returnsTheFullDataArray:
     'Returns the full data array for a schema. Each element is a game entity.',
   example: 'Example:',
-  aSchemasJsonSchema: "A schema's JSON Schema",
+  aSchemasJsonSchema: 'A schema’s JSON Schema',
   returnsTheJsonSchemaDefinition:
-    "Returns the JSON Schema definition for a schema, generated from the Zod validation schemas used in this site's codebase. Its $id is its own URL. Useful for validating data or understanding the shape of entity objects.",
+    'Returns the JSON Schema definition for a schema, generated from the Zod validation schemas used in this site’s codebase. Its $id is its own URL. Useful for validating data or understanding the shape of entity objects.',
   oneEntity: 'One entity',
   usageExample: 'Usage example',
   fetchAllChassisDataIn: 'Fetch all chassis data in browser JavaScript:',
@@ -163,8 +163,8 @@ export const pagesCopy = messages({
     'Roll on Salvage Union tables and look up any game entity without leaving your Discord server.',
   discordBot: 'Discord Bot',
   inYourServer: 'In your server',
-  theBotsReplyToSu: "The bot's reply to /su roll",
-  theBotsReplyToSu2: "The bot's reply to /su lookup",
+  theBotsReplyToSu: 'The bot’s reply to /su roll',
+  theBotsReplyToSu2: 'The bot’s reply to /su lookup',
   addToYourDiscordServer: 'Add to your Discord server',
   addToYourDiscordApps: 'Add to your apps',
   theSalvageunionIoBotBrings:
@@ -339,14 +339,85 @@ export const pagesCopy = messages({
     'Filtering, sorting and the other views need JavaScript, which is off: this is the whole list, in the book’s order.',
   systemReferenceDocument: 'System Reference Document',
   aboutDescription:
-    'About salvageunion.io, an open-source System Reference Document for the Salvage Union TTRPG by Leyline Press, and its app: the {build}, where you build characters, and your {play}, where you play them.',
+    'About SalvageUnion.io, an open-source System Reference Document for the Salvage Union TTRPG by Leyline Press, and its app: the {build}, where you build characters, and your {play}, where you play them.',
   mapOfTheEldridgeCoast: 'Map of The Eldridge Coast, created using Shmeppy.com',
   apiDescription:
     'The SalvageUnion.io Dataset API, version 1: every piece of Salvage Union game data as versioned, CORS-enabled JSON with a stability promise.',
   datasetApiV1: 'SalvageUnion.io Dataset API v1',
   discordBotPrivacyTitle: 'Discord Bot Privacy Policy',
-  changelogDescription: 'Changes to the salvageunion.io reference site and its app over time.',
+  changelogDescription: 'Changes to the SalvageUnion.io reference site and its app over time.',
   discordDescription:
     'Add the SalvageUnion.io bot to your Discord server: roll on every Salvage Union table and look up any chassis, System, Module, or piece of equipment with /su.',
   salvageUnionIoDiscordBot: 'SalvageUnion.io Discord Bot',
+  // /privacy/, the site's policy (the bot's own is /bot/privacy/).
+  sitePrivacyDescription:
+    'What SalvageUnion.io stores when you sign in with Discord: your account, sheets, Games and photos, who can see them, and how to export or delete them.',
+  sitePrivacyHeading: 'SalvageUnion.io Privacy Policy',
+  sitePrivacyShort:
+    'Short version: reading the reference needs no account. If you sign in to SalvageUnion.io with Discord, we store your account and what you make with it: sheets, Games and photos. We store only what those features need, and you can export or delete it from Settings.',
+  yourAccount: 'Your account',
+  sitePrivacyAccountIs:
+    'An account is a Discord sign-in and nothing else: there is no password and no separate registration here.',
+  sitePrivacyAccountKeeps:
+    'When you sign in with Discord, your account keeps your Discord user ID, name, avatar and the email address Discord gives us. The name and avatar are refreshed each time you sign in.',
+  sitePrivacySession:
+    'Signing in sets one session cookie, which keeps you signed in for 30 days and is renewed while you keep using the site. We store only a hash of it.',
+  whatWeStore: 'What we store',
+  sitePrivacySheetsLabel: 'Sheets:',
+  sitePrivacySheets:
+    'the Pilots, Mechs, Crawlers and NPCs you build, your patterns and your Homebrew.',
+  sitePrivacyGamesLabel: 'Games:',
+  sitePrivacyGames: 'the Games you organise or join, their members and what is in play in them.',
+  sitePrivacyPhotosLabel: 'Photos:',
+  sitePrivacyPhotos: 'the pictures you upload to a sheet.',
+  sitePrivacyFeedbackLabel: 'Feedback',
+  sitePrivacyFeedback:
+    '(“Suggest or report”): your note is posted as a public issue on our GitHub repository, without your name or ID. Until it is posted we hold the note with your account; once posted we delete the note’s text, and the rest within a day. We keep that day to limit how many notes one person sends.',
+  sitePrivacyBot: 'The Discord bot stores a little more when you use it with your account. See the',
+  sitePrivacyBotLink: 'bot’s privacy policy',
+  whereItIsKept: 'Where it is kept',
+  sitePrivacyHosting:
+    'Cloudflare hosts SalvageUnion.io and stores accounts, Games, sheets and feedback (in Durable Objects and D1) and the photos you upload (in R2).',
+  sitePrivacyBackups:
+    'Every night a backup of the stored sheets and Games is written to a private store, kept so that a loss can be recovered.',
+  whoCanSeeIt: 'Who can see it',
+  sitePrivacySeeShelfLabel: 'A sheet on your own shelf:',
+  sitePrivacySeeShelf: 'only you.',
+  sitePrivacySeeGameLabel: 'A sheet in a Game:',
+  sitePrivacySeeGame: 'the members of that Game.',
+  sitePrivacySeeSharedLabel: 'A sheet you share by link:',
+  sitePrivacySeeShared:
+    'anyone with the link, until you unshare it. Unsharing removes the public copy at once.',
+  sitePrivacySeeHomebrewLabel: 'Homebrew you share on the Reference:',
+  sitePrivacySeeHomebrew: 'everyone.',
+  sitePrivacySeePhotoLabel: 'A photo you upload:',
+  sitePrivacySeePhoto: 'anyone who has its address. Each photo has an address of its own.',
+  onYourDevice: 'On your device',
+  sitePrivacyDeviceIntro: 'The site keeps some things in your browser. They stay there.',
+  sitePrivacyDeviceCacheLabel: 'Saved pages:',
+  sitePrivacyDeviceCache:
+    'a service worker saves the site’s files and the pages you visit so that they open offline. Installed as an app, it saves every reference page.',
+  sitePrivacyDeviceCopyLabel: 'Your sheets and Games:',
+  sitePrivacyDeviceCopy:
+    'signed in, the app keeps a copy of them on the device so that they open offline, with any edits you made offline until they are sent. Signing out removes it.',
+  sitePrivacyDevicePrefsLabel: 'Preferences:',
+  sitePrivacyDevicePrefs:
+    'how you last set a listing’s view and columns, and similar choices. Signed in, also your name, avatar and the last Game you opened, so that every page can show them; signing out clears those.',
+  sitePrivacyErrors:
+    'To keep SalvageUnion.io reliable, unexpected errors are logged by our hosting provider (Cloudflare). When a page fails in your browser, it reports the error to us: its technical details, the page’s address without its query, and the site’s version. These logs are used only to diagnose and fix bugs and are retained per that provider’s standard retention.',
+  analytics: 'Analytics',
+  sitePrivacyAnalytics:
+    'SalvageUnion.io counts page loads with Cloudflare Web Analytics. Each page loads a small script from Cloudflare that reports the page’s address, the page that linked to it and how quickly it loaded. Cloudflare states that it sets no cookies for this and does not follow you across sites. We see totals, never a person.',
+  sitePrivacyDiscord:
+    '— signs you in. Your use of Discord is governed by Discord’s Privacy Policy.',
+  sitePrivacyCloudflare:
+    '— hosts SalvageUnion.io, stores what is listed above, logs its errors and counts its page loads.',
+  koFi: 'Ko-fi',
+  sitePrivacyKoFi: '— the About page loads its support button from Ko-fi.',
+  exportAndDelete: 'Export and delete',
+  sitePrivacyExport: 'lets you export everything your account holds or delete the account.',
+  sitePrivacyDelete:
+    'Deleting it removes your sign-in, your Pilots, Mechs, Crawlers and NPCs, your patterns and Homebrew, the sheets you shared and any feedback not yet posted. The Games you are in carry on without you, and one you organise passes to its longest-standing member.',
+  sitePrivacyOutlast:
+    'That step does not remove the files of photos you uploaded, or the backups already taken. For those, or anything else, contact',
 })

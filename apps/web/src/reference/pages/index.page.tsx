@@ -11,8 +11,9 @@
  * page. Server-rendered and static: every row is a plain link.
  */
 
-import { DEFAULT_DESCRIPTION, WEBSITE } from '../../lib/constants'
+import { DEFAULT_DESCRIPTION, SITE_URL, WEBSITE } from '../../lib/constants'
 import { pageTitle } from '../../lib/pageTitle'
+import { RESULTS_PAGE, SEARCH_PARAM } from '../../lib/searchHref'
 import { pagesCopy } from '../../messages/reference-pages'
 import { HomeHero } from '../HomeFront'
 import type { PageModule, PageResult } from '../types'
@@ -32,6 +33,15 @@ function page(): PageResult {
         ...WEBSITE,
         alternateName: pagesCopy('salvageUnionSrd'),
         description: DEFAULT_DESCRIPTION,
+        // The search has an address (`/search/?q=`), so the site says where.
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: {
+            '@type': 'EntryPoint',
+            urlTemplate: `${SITE_URL}${RESULTS_PAGE}?${SEARCH_PARAM}={search_term_string}`,
+          },
+          'query-input': 'required name=search_term_string',
+        },
       },
     },
     children: (

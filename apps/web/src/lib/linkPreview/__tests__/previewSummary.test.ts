@@ -122,7 +122,7 @@ describe('inviteCard', () => {
     expect(inviteCard(INVITE, 'intheunionnow.com')).toMatchObject({
       kind: 'invite',
       title: 'Reclamation of the Wastes',
-      kicker: "You're invited · Player seat",
+      kicker: 'You’re invited · Player seat',
       summary: 'Mediated by alxjrvs.',
     })
   })

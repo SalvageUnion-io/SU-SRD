@@ -7,7 +7,7 @@ export const libGamesCopy = messages({
   assignToFailed: '{name} could not be assigned to {to}. Try again.',
   unassignTitle: 'Unassign {name}?',
   unassignMine:
-    "You'll stop editing {name}, and anyone in the Game can assign {them} to themselves.",
+    'You’ll stop editing {name}, and anyone in the Game can assign {them} to themselves.',
   unassignTheirs:
     'Its holder stops editing {name}, and anyone in the Game can assign {them} to themselves.',
   unassignUndoMine: 'You can take {them} back yourself, as long as nobody else has first.',
@@ -26,7 +26,7 @@ export const libGamesCopy = messages({
   clearedMech:
     'Its crawler assignment in {from} is cleared, and so is the Pilot flying it there, if any.',
   clearedNpc:
-    "Their crew slot on a crawler in {from} is cleared, and that slot goes back to the book's crew line.",
+    'Their crew slot on a crawler in {from} is cleared, and that slot goes back to the book’s crew line.',
   clearedCrawler: 'Everyone in {from} assigned to it is unassigned.',
   oneBuild: 'One build',
   stillInBay: '(still in your {bay})',
@@ -36,14 +36,14 @@ export const libGamesCopy = messages({
   pairingUnnamedIts: 'Its pairing with a {kind} is cleared.',
   pairingNamedTheir: 'Their pairing with {name} {still} is cleared.',
   pairingNamedIts: 'Its pairing with {name} {still} is cleared.',
-  theyLeaveTheirCrew: "They leave their crawler's crew.",
-  itLeavesItsCrew: "It leaves its crawler's crew.",
-  theyLeaveNamedCrew: "They leave {name}'s crew.",
-  itLeavesNamedCrew: "It leaves {name}'s crew.",
+  theyLeaveTheirCrew: 'They leave their crawler’s crew.',
+  itLeavesItsCrew: 'It leaves its crawler’s crew.',
+  theyLeaveNamedCrew: 'They leave {name}’s crew.',
+  itLeavesNamedCrew: 'It leaves {name}’s crew.',
   copyTitle: 'Make a copy of {name}?',
   copyBody:
-    "This puts “{copy}” in your {bay}, in no Game. The copy is separate: changes to it won't sync back, and {name} is left as it is.",
-  copyUndo: "Don't want it later? Delete the copy.",
+    'This puts “{copy}” in your {bay}, in no Game. The copy is separate: changes to it won’t sync back, and {name} is left as it is.',
+  copyUndo: 'Don’t want it later? Delete the copy.',
   makeACopy: 'Make a copy',
   copyFailed: '{name} could not be copied. Try again.',
   deleteFromGameBody:
@@ -63,21 +63,21 @@ export const libGamesCopy = messages({
   deleteNpcFromOne: '{name} is in {encounters}, and will be removed from it.',
   deleteNpcFromMany: '{name} is in {encounters}, and will be removed from them.',
   mechIsKept: 'Their Mech, {mech}, is kept, with no Pilot.',
-  scrapBody: "This deletes {name} for everyone in the Game and can't be undone.",
+  scrapBody: 'This deletes {name} for everyone in the Game and can’t be undone.',
   moveFailed: '{name} could not be moved. Try again.',
   moveOutTitle: 'Move {name} out of {from}?',
   moveOutBody:
-    "{name} leaves the Game's roster and goes back to your {bay}, so the rest of the table won't see {it} any more.",
+    '{name} leaves the Game’s roster and goes back to your {bay}, so the rest of the table won’t see {it} any more.',
   moveBackIntoGame: 'You can move {it} back into the Game later.',
   moveToYourBay: 'Move to your {bay}',
   anotherGame: 'another Game',
   moveOnBody:
-    "{name} leaves {from}'s roster and joins {to}'s, so {from}'s table won't see {it} any more.",
+    '{name} leaves {from}’s roster and joins {to}’s, so {from}’s table won’t see {it} any more.',
   moveBackLater: 'You can move {it} back later.',
   enterUndoOne:
-    "You can move {them} back to your {bay} later, but you'll need to make that assignment again.",
+    'You can move {them} back to your {bay} later, but you’ll need to make that assignment again.',
   enterUndoMany:
-    "You can move {them} back to your {bay} later, but you'll need to make those assignments again.",
+    'You can move {them} back to your {bay} later, but you’ll need to make those assignments again.',
   onlyMembersCanBring: 'Only members of this Game can bring builds into it.',
   unknownGame: 'Unknown Game',
   mediatorsKit: 'Mediator’s Kit',

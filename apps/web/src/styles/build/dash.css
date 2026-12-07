@@ -90,8 +90,10 @@
   padding-block: var(--space-6);
 }
 
-.su-strip__label > .su-chip-link:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .su-strip__label > .su-chip-link:hover {
+    text-decoration: underline;
+  }
 }
 
 .su-strip__read {
@@ -236,7 +238,13 @@
   border-radius: 0 var(--radius-card) var(--radius-card) 0;
 }
 
-.su-strip__stepper > button:hover:not(:disabled) {
+@media (hover: hover) {
+  .su-strip__stepper > button:hover:not(:disabled) {
+    background-color: var(--color-ink-75);
+  }
+}
+
+.su-strip__stepper > button:active:not(:disabled) {
   background-color: var(--color-ink-75);
 }
 
@@ -523,8 +531,10 @@
   padding: 0;
 }
 
-.su-dash-more:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .su-dash-more:hover {
+    text-decoration: underline;
+  }
 }
 
 .su-dash-entity__name {
@@ -1020,8 +1030,10 @@
   text-align: left;
 }
 
-.su-chassis-plate:hover {
-  border-color: var(--color-ink-60);
+@media (hover: hover) {
+  .su-chassis-plate:hover {
+    border-color: var(--color-ink-60);
+  }
 }
 
 .su-chassis-plate[data-picked] {

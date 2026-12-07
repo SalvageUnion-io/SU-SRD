@@ -9,10 +9,32 @@ export const DOC_PAGES = {
   api: { label: 'API', href: '/api/' },
   discord: { label: 'Discord', href: '/bot/' },
   about: { label: 'About', href: '/about/' },
+  /** The site's privacy policy: accounts, sheets, Games and photos. The bot's own stays at `/bot/privacy/`. */
+  privacy: { label: 'Privacy', href: '/privacy/' },
 } as const
 
-/** The footer's links, in its order. */
-export const SITE_LINKS = [DOC_PAGES.changelog, DOC_PAGES.api, DOC_PAGES.discord, DOC_PAGES.about]
+/**
+ * The site's own pages in the one order every list of them keeps (the page
+ * foot, the phone drawer): what the site is, what changed, its two other
+ * surfaces, then the policy.
+ */
+export const SITE_LINKS = [
+  DOC_PAGES.about,
+  DOC_PAGES.changelog,
+  DOC_PAGES.discord,
+  DOC_PAGES.api,
+  DOC_PAGES.privacy,
+]
+
+/**
+ * The one of {@link SITE_LINKS} `pathname` is on or under, the deepest where
+ * two nest: the bot's two policies under `/bot/` are Discord's pages.
+ */
+export function siteLinkAt(pathname: string): (typeof SITE_LINKS)[number] | undefined {
+  return SITE_LINKS.filter((link) => pathname.startsWith(link.href.replace(/\/$/, ''))).sort(
+    (a, b) => b.href.length - a.href.length
+  )[0]
+}
 
 /** "Buy the game": Leyline Press's store, the Union bar's one link off the site. */
 export const BUY_HREF = 'https://leyline.press/collections/salvage-union'

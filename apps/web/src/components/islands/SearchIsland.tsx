@@ -66,6 +66,7 @@ const LISTBOX = {
   // scrolls where the screen is shorter than its rows, or the list lengthened.
   maxHeight: 'min(33rem, calc(100dvh - 7rem))',
   overflowY: 'auto',
+  overscrollBehavior: 'contain',
   position: 'absolute',
   top: '100%',
   zIndex: layer.overlay,

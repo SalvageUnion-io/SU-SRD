@@ -53,8 +53,14 @@
   color: var(--color-ink);
 }
 
-.su-btn--default:hover:not(:disabled) {
-  background-color: var(--color-ink-8);
+@media (hover: hover) {
+  .su-btn--default:hover:not(:disabled) {
+    background-color: var(--color-ink-8);
+  }
+}
+
+.su-btn--default:active:not(:disabled) {
+  background-color: var(--color-ink-20);
 }
 
 .su-btn--ghost {
@@ -63,8 +69,14 @@
   color: var(--color-ink);
 }
 
-.su-btn--ghost:hover:not(:disabled) {
-  background-color: var(--color-ink-8);
+@media (hover: hover) {
+  .su-btn--ghost:hover:not(:disabled) {
+    background-color: var(--color-ink-8);
+  }
+}
+
+.su-btn--ghost:active:not(:disabled) {
+  background-color: var(--color-ink-20);
 }
 
 /* The rust allowlist's stylesheet half (ruleset §3.1): rust is Button's.
@@ -75,7 +87,14 @@
   color: var(--color-paper);
 }
 
-.su-btn--primary:hover:not(:disabled) {
+@media (hover: hover) {
+  .su-btn--primary:hover:not(:disabled) {
+    background-color: var(--color-rust-hi); /* design-tokens-ignore(rust-allowlist): Button */
+    border-color: var(--color-rust-hi); /* design-tokens-ignore(rust-allowlist): Button */
+  }
+}
+
+.su-btn--primary:active:not(:disabled) {
   background-color: var(--color-rust-hi); /* design-tokens-ignore(rust-allowlist): Button's rust */
   border-color: var(--color-rust-hi); /* design-tokens-ignore(rust-allowlist): Button's rust */
 }
@@ -98,7 +117,13 @@
   color: var(--color-paper);
 }
 
-.su-btn--ink:hover:not(:disabled) {
+@media (hover: hover) {
+  .su-btn--ink:hover:not(:disabled) {
+    background-color: var(--color-ink-2);
+  }
+}
+
+.su-btn--ink:active:not(:disabled) {
   background-color: var(--color-ink-2);
 }
 
@@ -112,8 +137,15 @@
   color: var(--color-ink-75);
 }
 
-.su-btn--quiet:hover:not(:disabled) {
-  background-color: var(--color-ink-10);
+@media (hover: hover) {
+  .su-btn--quiet:hover:not(:disabled) {
+    background-color: var(--color-ink-10);
+    color: var(--color-ink);
+  }
+}
+
+.su-btn--quiet:active:not(:disabled) {
+  background-color: var(--color-ink-20);
   color: var(--color-ink);
 }
 
@@ -133,10 +165,17 @@
   color: var(--color-ink);
 }
 
-.su-btn--pencil:hover:not(:disabled),
+.su-btn--pencil:active:not(:disabled),
 .su-btn--pencil[aria-pressed='true'] {
   background-color: var(--color-ink);
   color: var(--color-paper);
+}
+
+@media (hover: hover) {
+  .su-btn--pencil:hover:not(:disabled) {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
 }
 
 /*
@@ -168,9 +207,16 @@
   color: var(--color-ink);
 }
 
-.su-btn--instrument.su-btn--ghost:hover:not(:disabled) {
+@media (hover: hover) {
+  .su-btn--instrument.su-btn--ghost:hover:not(:disabled) {
+    background-color: var(--color-paper);
+    border-color: var(--color-ink-50);
+  }
+}
+
+.su-btn--instrument.su-btn--ghost:active:not(:disabled) {
   background-color: var(--color-paper);
-  border-color: var(--color-ink-50);
+  border-color: var(--color-ink);
 }
 
 /*
@@ -187,8 +233,14 @@
   color: var(--color-paper);
 }
 
-[data-ground='ink'] :is(.su-btn--default, .su-btn--ghost):hover:not(:disabled) {
-  background-color: var(--color-paper-15);
+@media (hover: hover) {
+  [data-ground='ink'] :is(.su-btn--default, .su-btn--ghost):hover:not(:disabled) {
+    background-color: var(--color-paper-15);
+  }
+}
+
+[data-ground='ink'] :is(.su-btn--default, .su-btn--ghost):active:not(:disabled) {
+  background-color: var(--color-paper-30);
 }
 
 /* ── The Sizes (styles/sizing.ts). Each Size's height is exactly its
