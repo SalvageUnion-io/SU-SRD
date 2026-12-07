@@ -14,6 +14,7 @@
  */
 
 import { SlashCommandBuilder } from '@discordjs/builders'
+import { INSTALLS, REACH } from '../reach'
 import { gamesCommand, meCommand } from './account'
 import { bindCommand, unbindCommand } from './bind'
 import { feedbackCommand } from './feedback'
@@ -27,6 +28,8 @@ export const suCommand = {
   data: new SlashCommandBuilder()
     .setName('su')
     .setDescription('Salvage Union reference tools')
+    .setIntegrationTypes(INSTALLS)
+    .setContexts(REACH)
     .addSubcommand((sub) => rollCommand.subcommand(sub))
     .addSubcommand((sub) => lookupCommand.subcommand(sub))
     // The app (ADR-030). Always registered, never conditional
