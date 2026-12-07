@@ -775,8 +775,14 @@ html[data-srd-signed-in] .su-mediator-acts {
     border-left-color: var(--color-ink-30);
   }
 
-  .su-chapter-band[data-ground='ink'] .su-rail .su-seg > .su-seg__option:hover {
-    background-color: var(--color-band-cream);
+  @media (hover: hover) {
+    .su-chapter-band[data-ground='ink'] .su-rail .su-seg > .su-seg__option:hover {
+      background-color: var(--color-band-cream);
+    }
+  }
+
+  .su-chapter-band[data-ground='ink'] .su-rail .su-seg > .su-seg__option:active {
+    background-color: var(--color-ink-20);
   }
 
   .su-chapter-band[data-ground='ink'] .su-rail .su-seg > .su-seg__option[aria-pressed='true'],

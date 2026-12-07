@@ -421,8 +421,14 @@ html[data-srd-signed-in] .su-front__show-name {
   color: var(--color-paper);
 }
 
-.su-front__show-control.su-btn--default:hover:not(:disabled) {
-  background-color: var(--color-paper-15);
+@media (hover: hover) {
+  .su-front__show-control.su-btn--default:hover:not(:disabled) {
+    background-color: var(--color-paper-15);
+  }
+}
+
+.su-front__show-control.su-btn--default:active:not(:disabled) {
+  background-color: var(--color-paper-30);
 }
 
 .su-front__show-pause[aria-pressed='true'] .su-front__show-pause-icon,

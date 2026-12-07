@@ -45,8 +45,10 @@
   color: var(--su-bar-fg-85);
 }
 
-.su-crumbs--bar .su-crumbs__link:hover {
-  color: var(--su-bar-fg);
+@media (hover: hover) {
+  .su-crumbs--bar .su-crumbs__link:hover {
+    color: var(--su-bar-fg);
+  }
 }
 
 .su-crumbs--bar .su-crumbs__separator {
@@ -74,8 +76,10 @@
   color: var(--color-ink);
 }
 
-.su-crumbs--row .su-crumbs__link:hover {
-  color: var(--color-ink-75);
+@media (hover: hover) {
+  .su-crumbs--row .su-crumbs__link:hover {
+    color: var(--color-ink-75);
+  }
 }
 
 .su-crumbs--row .su-crumbs__separator {

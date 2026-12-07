@@ -9,8 +9,10 @@
   opacity: 0.8;
 }
 
-.su-condition-chip__remove:hover {
-  opacity: 1;
+@media (hover: hover) {
+  .su-condition-chip__remove:hover {
+    opacity: 1;
+  }
 }
 
 /* Conditions.tsx — the dashed '+ Add' chip inks in on hover. */
@@ -19,9 +21,11 @@
   color: var(--color-wk-muted);
 }
 
-.su-conditions__add:hover {
-  border-color: var(--color-ink);
-  color: var(--color-ink);
+@media (hover: hover) {
+  .su-conditions__add:hover {
+    border-color: var(--color-ink);
+    color: var(--color-ink);
+  }
 }
 
 /* ── ActivationCost, KofiButton, SearchField, SlotGrid ── */

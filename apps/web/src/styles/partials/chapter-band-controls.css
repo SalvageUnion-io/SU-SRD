@@ -328,9 +328,11 @@
   text-decoration: none;
 }
 
-.su-crumbs--band .su-crumbs__link:hover {
-  color: var(--color-ink);
-  text-decoration: underline;
+@media (hover: hover) {
+  .su-crumbs--band .su-crumbs__link:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+  }
 }
 
 .su-crumbs--band .su-crumbs__separator {
