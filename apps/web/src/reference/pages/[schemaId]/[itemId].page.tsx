@@ -15,7 +15,6 @@ import type {
   RefEnumSchemaName,
   RefMetaEntity,
 } from 'salvageunion-reference'
-import { truncate } from 'salvageunion-reference'
 import { classContentsFor } from '../../../components/classContents.model'
 import {
   abilityTreeNeighbours,
@@ -28,9 +27,13 @@ import { HomebrewIsland } from '../../../components/islands/HomebrewIsland'
 import { buildLinkFor, guideExitsFor, mediatorLinksFor } from '../../../lib/buildLink'
 import { bandFillFor, chapterForSchema } from '../../../lib/chapters'
 import { componentEmbedFor } from '../../../lib/componentEmbed'
-import { entityTitle, META_DESCRIPTION_MAX, SITE_URL, titleName } from '../../../lib/constants'
+import { entityTitle, SITE_URL, titleName } from '../../../lib/constants'
 import { itemHref, schemaHref } from '../../../lib/entityHref'
-import { entityPageHead, previewDescriptionFor } from '../../../lib/entityPageHead'
+import {
+  entityPageHead,
+  metaDescriptionOf,
+  previewDescriptionFor,
+} from '../../../lib/entityPageHead'
 import { extractStaticEntitySummary, getReferenceEntityData } from '../../../lib/gameData'
 import { ogCardFor, ogImagePath, ogMetaFor } from '../../../lib/ogCard'
 import { relationsFor, sideLinksOf } from '../../../lib/pageRelations'
@@ -138,12 +141,11 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
   const traitLine = staticSummary?.traits.length
     ? ` Traits: ${staticSummary.traits.join(', ')}.`
     : ''
-  const metaDescription = truncate(
+  const metaDescription = metaDescriptionOf(
     firstParagraph ||
       (statLine
         ? pagesCopy('entityMetaWithStats', { itemName, schemaName, statLine, traitLine })
-        : itemDescription || pagesCopy('entityMeta', { itemName, schemaName })),
-    META_DESCRIPTION_MAX
+        : itemDescription || pagesCopy('entityMeta', { itemName, schemaName }))
   )
 
   const listingUrl = `${SITE_URL}${schemaHref(schemaId)}`

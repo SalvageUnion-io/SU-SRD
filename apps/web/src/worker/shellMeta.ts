@@ -35,10 +35,18 @@ import { BAR_HIDDEN_ATTRIBUTE } from '../shell/unionSlots'
  */
 export type ShellMeta = Omit<PreviewMeta, 'previewDescription' | 'type'>
 
-/** Collapse whitespace and cap length, so a long name cannot bloat the head. */
+/**
+ * Collapse whitespace and cap length, so a long name cannot bloat the head.
+ * The cut falls on the last word boundary in the final 40% of the room, and
+ * mid-word only where there is none: the reference's `truncate` rule, kept
+ * here so the Worker does not bundle that package's root for it.
+ */
 function tidy(value: string, max: number): string {
   const flat = value.replace(/\s+/g, ' ').trim()
-  return flat.length > max ? `${flat.slice(0, max - 1).trimEnd()}…` : flat
+  if (flat.length <= max) return flat
+  const cut = flat.slice(0, max - 1)
+  const lastSpace = cut.lastIndexOf(' ')
+  return `${(lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`
 }
 
 /** Render the meta block for one route. Names are player-controlled: `renderTags` escapes them. */
