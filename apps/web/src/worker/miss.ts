@@ -74,6 +74,17 @@ function isChunk(pathname: string): boolean {
   return pathname.startsWith('/assets/') || pathname.startsWith(appPath('/assets/'))
 }
 
+/**
+ * Whether the binding handed back the 404 page itself. Deployed, it is a file
+ * and answers 200. The dev server renders the same page and says 404 with it,
+ * and that is still the page: only an answer with no HTML in it falls back to
+ * the bare line, so a mistyped address looks the same in dev as it does live.
+ */
+function isNotFoundPage(page: Response): boolean {
+  if (page.ok) return true
+  return page.status === 404 && (page.headers.get('content-type') ?? '').startsWith('text/html')
+}
+
 export async function serveMiss(request: Request, env: { ASSETS: Assets }): Promise<Response> {
   const url = new URL(request.url)
 
@@ -120,6 +131,8 @@ export async function serveMiss(request: Request, env: { ASSETS: Assets }): Prom
 
   // 5. Every other miss: the site's own 404 page.
   const page = await env.ASSETS.fetch(new Request(new URL(NOT_FOUND_PAGE, url), { method: 'GET' }))
-  if (!page.ok) return notFound('Not found', { 'content-type': 'text/plain;charset=UTF-8' })
+  if (!isNotFoundPage(page)) {
+    return notFound('Not found', { 'content-type': 'text/plain;charset=UTF-8' })
+  }
   return notFound(page.body, page.headers)
 }

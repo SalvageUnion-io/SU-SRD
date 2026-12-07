@@ -142,6 +142,18 @@ describe('any other miss is the 404 page, uncacheable', () => {
     })
   }
 
+  it('serves the page a dev server renders with a 404 of its own', async () => {
+    const ASSETS = {
+      fetch: async () =>
+        new Response(PAGE, { status: 404, headers: { 'content-type': 'text/html' } }),
+    }
+    const res = await worker.fetch(req('/nope/'), { ASSETS } as unknown as Env)
+
+    expect(res.status).toBe(404)
+    expect(await res.text()).toBe(PAGE)
+    expect(res.headers.get('cache-control')).toBe('no-store')
+  })
+
   it('falls back to a bare 404 when the page itself is missing', async () => {
     const res = await worker.fetch(req('/nope/'), envWith({}))
 
