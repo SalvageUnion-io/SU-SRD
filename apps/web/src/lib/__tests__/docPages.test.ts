@@ -19,7 +19,8 @@ describe('the site’s own pages', () => {
   test('name the page a path is on, the deepest where two nest', () => {
     expect(siteLinkAt('/bot/')).toBe(DOC_PAGES.discord)
     expect(siteLinkAt('/bot/terms/')).toBe(DOC_PAGES.discord)
-    expect(siteLinkAt('/bot/privacy/')).toBe(DOC_PAGES.privacy)
+    expect(siteLinkAt('/bot/privacy/')).toBe(DOC_PAGES.discord)
+    expect(siteLinkAt('/privacy/')).toBe(DOC_PAGES.privacy)
     expect(siteLinkAt('/about')).toBe(DOC_PAGES.about)
     expect(siteLinkAt('/chassis/mule/')).toBeUndefined()
   })
