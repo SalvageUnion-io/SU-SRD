@@ -123,6 +123,13 @@ button {
   }
 }
 
+/* A press on a control is never the first tap of a double-tap zoom, so it
+   answers at once and a stepper pressed twice steps twice. Two fingers still
+   zoom the page. `:where`, so any class's own `touch-action` stands. */
+:where(a, button, summary, label, select, input, textarea, [role='button'], [role='tab']) {
+  touch-action: manipulation;
+}
+
 body {
   background-color: var(--color-paper);
   color: var(--color-ink);

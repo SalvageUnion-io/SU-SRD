@@ -75,6 +75,7 @@ const pageStyle = {
   // and below (`.su-entity-dialog`), which hold the close stamp's straddle.
   maxHeight: 'calc(100dvh - 5.5rem)',
   overflowY: 'auto',
+  overscrollBehavior: 'contain',
 } satisfies CSSVarStyle
 
 /**

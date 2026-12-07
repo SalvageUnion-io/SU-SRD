@@ -338,8 +338,10 @@
   text-decoration: none;
 }
 
-.su-guide__toc-link:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .su-guide__toc-link:hover {
+    text-decoration: underline;
+  }
 }
 
 /* The section the reader is in (the reference site's scroll-spy sets it): the hover's

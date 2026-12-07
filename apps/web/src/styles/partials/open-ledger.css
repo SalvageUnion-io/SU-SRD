@@ -120,8 +120,10 @@
   text-transform: inherit;
 }
 
-.su-open__group-fold:hover {
-  color: var(--color-ink);
+@media (hover: hover) {
+  .su-open__group-fold:hover {
+    color: var(--color-ink);
+  }
 }
 
 .su-open__group-fold > svg {
@@ -285,8 +287,15 @@
   width: var(--space-24);
 }
 
-.su-open__toggle:hover {
-  background-color: var(--color-ink-10);
+@media (hover: hover) {
+  .su-open__toggle:hover {
+    background-color: var(--color-ink-10);
+    color: var(--color-ink);
+  }
+}
+
+.su-open__toggle:active {
+  background-color: var(--color-ink-20);
   color: var(--color-ink);
 }
 

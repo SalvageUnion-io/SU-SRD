@@ -673,8 +673,10 @@
   align-items: flex-end;
 }
 
-:is(a, button).su-chip-link:hover .su-stat-plate--label {
-  text-decoration: underline;
+@media (hover: hover) {
+  :is(a, button).su-chip-link:hover .su-stat-plate--label {
+    text-decoration: underline;
+  }
 }
 
 .su-entity-compact__body {
@@ -822,8 +824,10 @@
   width: calc(100% - 2 * var(--space-12));
 }
 
-.su-entity-index:hover .su-entity-index__art img {
-  transform: scale(1.03);
+@media (hover: hover) {
+  .su-entity-index:hover .su-entity-index__art img {
+    transform: scale(1.03);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -831,8 +835,10 @@
     transition: none;
   }
 
-  .su-entity-index:hover .su-entity-index__art img {
-    transform: none;
+  @media (hover: hover) {
+    .su-entity-index:hover .su-entity-index__art img {
+      transform: none;
+    }
   }
 }
 
@@ -1485,8 +1491,10 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
   text-decoration: none;
 }
 
-.su-card-title-link:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .su-card-title-link:hover {
+    text-decoration: underline;
+  }
 }
 
 /* A Page's title in the app is its link to the Reference (`EntityDetailPage`):
@@ -1496,8 +1504,10 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
   text-decoration: none;
 }
 
-.su-page-title-link:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .su-page-title-link:hover {
+    text-decoration: underline;
+  }
 }
 
 /* A contentful card's head is its link (EDL E6): the name's link stretches over
@@ -1614,14 +1624,27 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
 
 /* Under the pointer its plate stays opaque: the ink wash a button wears
    elsewhere lets a head's tone through, and ink on a dark tone fails contrast. */
+@media (hover: hover) {
+  .su-chips
+    > .su-chip-lane
+    > .su-btn--default.su-btn.su-btn--mini:hover:not(:disabled, [data-ground='ink'] *),
+  .su-chips
+    > .su-chip-lane
+    > *
+    > .su-btn--default.su-btn.su-btn--mini:hover:not(:disabled, [data-ground='ink'] *) {
+    background-color: var(--color-wk-bg);
+  }
+}
+
+/* Pressed, the plate is opaque still, a step deeper. */
 .su-chips
   > .su-chip-lane
-  > .su-btn--default.su-btn.su-btn--mini:hover:not(:disabled, [data-ground='ink'] *),
+  > .su-btn--default.su-btn.su-btn--mini:active:not(:disabled, [data-ground='ink'] *),
 .su-chips
   > .su-chip-lane
   > *
-  > .su-btn--default.su-btn.su-btn--mini:hover:not(:disabled, [data-ground='ink'] *) {
-  background-color: var(--color-wk-bg);
+  > .su-btn--default.su-btn.su-btn--mini:active:not(:disabled, [data-ground='ink'] *) {
+  background-color: var(--color-band-cream);
 }
 
 /* A rust button on a Compact's head band wears the ink keyline too (a Game's

@@ -151,6 +151,7 @@ const POPUP = {
   minWidth: '200px',
   outline: 'none',
   overflowY: 'auto',
+  overscrollBehavior: 'contain',
   padding: `${space[4]} 0`,
 } satisfies CSSProperties
 

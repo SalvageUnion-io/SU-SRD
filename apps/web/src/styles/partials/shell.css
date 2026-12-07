@@ -117,8 +117,15 @@
     border-color var(--dur-fast) var(--ease);
 }
 
-.su-union-bar__tab:hover,
-.su-union-bar__buy:hover {
+@media (hover: hover) {
+  .su-union-bar__tab:hover,
+  .su-union-bar__buy:hover {
+    color: var(--su-bar-fg);
+  }
+}
+
+.su-union-bar__tab:active,
+.su-union-bar__buy:active {
   color: var(--su-bar-fg);
 }
 
@@ -209,9 +216,19 @@
   padding-inline: var(--space-8);
 }
 
+@media (hover: hover) {
+  .su-union-bar
+    .su-union-bar__end
+    :is(.su-union-bar__action, .su-header-menu-trigger):hover:not(:disabled) {
+    background-color: transparent;
+    border-color: transparent;
+    color: var(--su-bar-fg);
+  }
+}
+
 .su-union-bar
   .su-union-bar__end
-  :is(.su-union-bar__action, .su-header-menu-trigger):hover:not(:disabled) {
+  :is(.su-union-bar__action, .su-header-menu-trigger):active:not(:disabled) {
   background-color: transparent;
   border-color: transparent;
   color: var(--su-bar-fg);
@@ -370,9 +387,15 @@
 
 /* The section the open page sits under is ruled under, as the bar's own
    area is (ruleset §3.11), never rust. */
-.su-union-bar__rail-link:hover,
+.su-union-bar__rail-link:active,
 .su-union-bar__rail-link[aria-current] {
   border-bottom-color: var(--su-bar-fg);
+}
+
+@media (hover: hover) {
+  .su-union-bar__rail-link:hover {
+    border-bottom-color: var(--su-bar-fg);
+  }
 }
 
 @media (width >= 64rem) {

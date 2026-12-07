@@ -17,8 +17,14 @@
   color: var(--color-ink-75);
 }
 
-.su-tab:hover {
-  border-color: var(--color-ink-50);
+@media (hover: hover) {
+  .su-tab:hover {
+    border-color: var(--color-ink-50);
+  }
+}
+
+.su-tab:active {
+  border-color: var(--color-ink);
 }
 
 .su-tab[data-active] {
@@ -539,8 +545,18 @@
   min-width: 38px;
   padding: 0 var(--space-8);
 }
-.su-seg__option:hover {
-  background-color: var(--color-band-cream);
+/* The one ring (K9), on the frame: `.su-seg` scrolls a long row, so it cuts
+   an option's own ring down to the sliver between two options. */
+.su-seg:has(.su-seg__option:focus-visible) {
+  box-shadow: var(--focus-ring-shadow);
+}
+@media (hover: hover) {
+  .su-seg__option:hover {
+    background-color: var(--color-band-cream);
+  }
+}
+.su-seg__option:active {
+  background-color: var(--color-ink-20);
 }
 .su-seg__option[aria-pressed='true'],
 .su-seg__option[aria-pressed='true']:hover {
@@ -572,8 +588,13 @@
 [data-ground='ink'] .su-seg > .su-seg__option + .su-seg__option {
   border-left-color: var(--color-paper-15);
 }
-[data-ground='ink'] .su-seg > .su-seg__option:hover {
-  background-color: var(--color-paper-15);
+@media (hover: hover) {
+  [data-ground='ink'] .su-seg > .su-seg__option:hover {
+    background-color: var(--color-paper-15);
+  }
+}
+[data-ground='ink'] .su-seg > .su-seg__option:active {
+  background-color: var(--color-paper-30);
 }
 [data-ground='ink'] .su-seg > .su-seg__option[aria-pressed='true'],
 [data-ground='ink'] .su-seg > .su-seg__option[aria-pressed='true']:hover {

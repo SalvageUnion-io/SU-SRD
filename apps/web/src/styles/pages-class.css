@@ -171,9 +171,11 @@
   border-block-end: 0;
 }
 
-.su-page-contents-menu__link:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+@media (hover: hover) {
+  .su-page-contents-menu__link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }
 
 @media print {

@@ -52,9 +52,11 @@
 
 /* A step that opens its guide underlines its title on hover. A class because
    a style object has no `:hover`. */
-.su-start-here__step:hover .su-start-here__title {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) {
+  .su-start-here__step:hover .su-start-here__title {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 /* ── shell and flat leaves ── */
@@ -189,10 +191,16 @@
   display: none;
 }
 
-.su-ability-open__summary:hover,
 .su-ability-open[open] > .su-ability-open__summary {
   background-color: var(--su-track-color);
   color: var(--su-track-on);
+}
+
+@media (hover: hover) {
+  .su-ability-open__summary:hover {
+    background-color: var(--su-track-color);
+    color: var(--su-track-on);
+  }
 }
 
 .su-ability-open[open] > .su-ability-open__summary > svg {

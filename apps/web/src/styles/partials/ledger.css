@@ -111,8 +111,10 @@
   border-top: var(--bw-hairline) solid var(--color-ink-20);
 }
 
-.su-ledger__table tbody tr:hover {
-  background-color: var(--color-wk-bg);
+@media (hover: hover) {
+  .su-ledger__table tbody tr:hover {
+    background-color: var(--color-wk-bg);
+  }
 }
 
 /* The name's cell: the name, then its one stamp at the cell's end. */
@@ -381,7 +383,13 @@
   color: var(--color-ink);
 }
 
-.su-ledger__table tbody tr[data-picked] .su-step-btn:hover {
+@media (hover: hover) {
+  .su-ledger__table tbody tr[data-picked] .su-step-btn:hover {
+    background-color: var(--color-wk-bg);
+  }
+}
+
+.su-ledger__table tbody tr[data-picked] .su-step-btn:active {
   background-color: var(--color-wk-bg);
 }
 
