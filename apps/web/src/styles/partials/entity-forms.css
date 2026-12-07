@@ -651,6 +651,10 @@
   max-width: 100%;
   padding: 0;
   text-decoration: none;
+  /* A button takes no case from its line by default, so a caps label that
+     became one (a sheet's `Cargo`, a ledger's `Cost`) read in lower case
+     beside its caps neighbours (`SYS`, `MODS`). */
+  text-transform: inherit;
 }
 
 :is(a, button).su-chip-link,

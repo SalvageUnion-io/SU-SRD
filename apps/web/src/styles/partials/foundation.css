@@ -139,6 +139,33 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* A heading or a paragraph never ends on a word alone on its line: the
+   browser sets the last lines again so the last one carries more than that.
+   Elements only, so a class's own `text-wrap` (a front-page line's `balance`)
+   still wins; a browser without it wraps as before. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+li,
+dd,
+blockquote,
+figcaption {
+  text-wrap: pretty;
+}
+
+/* Selected text is the caution yellow under ink, a highlighter's stroke, on
+   every ground: it reads on paper, on a tone band and on the ink chrome,
+   where the browser's own blue is the one colour on the page that is not the
+   site's. */
+::selection {
+  background-color: var(--color-caution);
+  color: var(--color-ink);
+}
+
 /* ══ The stateful half ══════════════════════════════════════════════════════
  *
  * Everything below is here because a style object could not hold it.

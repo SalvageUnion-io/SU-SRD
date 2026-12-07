@@ -66,21 +66,20 @@ const VIEW_TRANSITION_OPT_IN =
 /**
  * The page column: the bar, the content, the footer, at least a screen tall
  * (`.su-page-column`, the screen's alone: on paper a page a sheet tall pushed
- * a table's citation onto a sheet of its own, RR6-08).
+ * a table's citation onto a sheet of its own, RR6-08). The column and its
+ * content are flex columns on a screen only, so the class holds `display`:
+ * on paper a flex column split over two sheets keeps its first height, and
+ * the citation printed over the page's last box.
  */
 const PAGE = {
   backgroundColor: color.paper,
-  display: 'flex',
-  flexDirection: 'column',
   position: 'relative',
 } satisfies CSSProperties
 
 /** The content, on the book's page ground, taking the column's spare height. */
 const MAIN = {
   backgroundColor: color.wkBg,
-  display: 'flex',
   flex: 1,
-  flexDirection: 'column',
 } satisfies CSSProperties
 
 export type BaseLayoutProps = {
