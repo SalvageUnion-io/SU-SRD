@@ -27,9 +27,12 @@ function page(): PageResult {
     },
     children: (
       <DocPage title={pagesCopy('searchResults')} measure="64rem" gap={space[24]}>
-        <Island name="SearchResultsIsland" client="load" props={{}}>
-          <SearchResultsIsland />
-        </Island>
+        {/* Holds the list's room until it arrives (`.su-search-results`, shared.css). */}
+        <div className="su-search-results">
+          <Island name="SearchResultsIsland" client="load" props={{}}>
+            <SearchResultsIsland />
+          </Island>
+        </div>
       </DocPage>
     ),
   }
