@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guidance for every coding agent here. Instructions only: history is in git.
+For every coding agent. Instructions only: history is in git.
 
 ## Where things are
 
@@ -34,12 +34,13 @@ bun run dev:backend                # agents: no login, seeded sign-in (site-ops)
 bun run check:fast                 # inner loop: all gates but suite, network, regeneration
 bun run check [<id> …]             # every gate (or just those); `--list` names each with its fix
 bun run test                       # full suite; one workspace: bun --filter <workspace> test
-bun run lint | format | typecheck  # Biome is the only formatter; .md/.yml are formatted by nothing
-bun run build                      # reference generation + the app
+bun run lint | format | typecheck  # Biome is the only formatter (not .md/.yml)
+bun run build                      # reference generation, the app
 ```
 
 - A failed gate prints its fix. A new gate goes in the registry in `tools/check.ts`, which `check`, pre-push and CI all read.
 - Pre-commit runs `biome check --write` on staged files; pre-push runs the gates but no tests, so run the suites you touched. Raise a test's timeout only for a measured intrinsic cost, never for contention.
+- Git from your cwd: `cd … &&`, `git -c`, shell variables around git prompt.
 
 ## Code Conventions
 
