@@ -13,14 +13,18 @@ import type {
   RefEntity,
   RefObjectAnyPattern,
 } from 'salvageunion-reference'
-import { isBioTitanPattern, toEntityModel, truncate } from 'salvageunion-reference'
+import { isBioTitanPattern, toEntityModel } from 'salvageunion-reference'
 import { isLegalStartingPatternOf, resolveEntityPageMeta } from '../../../../../components/index'
 import { patternBuildLinkFor } from '../../../../../lib/buildLink'
 import { bandFillFor, chapterForSchema } from '../../../../../lib/chapters'
 import { componentEmbedFor } from '../../../../../lib/componentEmbed'
-import { entityTitle, META_DESCRIPTION_MAX, SITE_URL } from '../../../../../lib/constants'
+import { entityTitle, SITE_URL } from '../../../../../lib/constants'
 import { itemHref, patternHref, schemaHref } from '../../../../../lib/entityHref'
-import { entityPageHead, previewDescriptionFor } from '../../../../../lib/entityPageHead'
+import {
+  entityPageHead,
+  metaDescriptionOf,
+  previewDescriptionFor,
+} from '../../../../../lib/entityPageHead'
 import { getReferenceEntityData } from '../../../../../lib/gameData'
 import { ogCardFor, ogImagePath, ogMetaFor } from '../../../../../lib/ogCard'
 import { pageTitle } from '../../../../../lib/pageTitle'
@@ -59,9 +63,8 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
   // prose — otherwise every pattern of a host ships the same meta description
   // as the host page and as each other.
   const firstParagraph = summary.description
-  const metaDescription = truncate(
-    firstParagraph || pagesCopy('patternMeta', { patternName, hostName }),
-    META_DESCRIPTION_MAX
+  const metaDescription = metaDescriptionOf(
+    firstParagraph || pagesCopy('patternMeta', { patternName, hostName })
   )
 
   return {

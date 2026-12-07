@@ -3,7 +3,7 @@ import { NAV_CATALOG } from '../../generated/navCatalog'
 import { SIGN_IN_HREF } from '../../lib/accountBar'
 import { readAccountHint } from '../../lib/accountHint'
 import { browserStorage } from '../../lib/accountState'
-import { BUY_HREF, DOC_PAGES } from '../../lib/docPages'
+import { BUY_HREF, SITE_LINKS, siteLinkAt } from '../../lib/docPages'
 import { MARK_SRC } from '../../lib/documentHead'
 import { unionBarCopy } from '../../messages/components-union-bar'
 import { FOCUS_RING } from '../atoms/interaction'
@@ -67,16 +67,14 @@ export function UnionDrawer({
   reference = false,
 }: UnionDrawerProps) {
   const path = typeof location === 'undefined' ? '/' : location.pathname
+  const here = siteLinkAt(path)
   const page = (link: { label: string; href: string }): NavDrawerItem => ({
     ...link,
-    active: path.startsWith(link.href.replace(/\/$/, '')),
+    active: link === here,
   })
 
   const navItems: NavDrawerItem[] = [
-    page(DOC_PAGES.about),
-    page(DOC_PAGES.changelog),
-    page(DOC_PAGES.discord),
-    page(DOC_PAGES.api),
+    ...SITE_LINKS.map(page),
     { label: unionBarCopy('buyTheGame'), href: BUY_HREF, external: true },
   ]
 

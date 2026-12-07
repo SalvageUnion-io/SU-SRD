@@ -8,7 +8,7 @@ import { assetDerivativeUrl } from 'salvageunion-reference/assetDerivatives'
 import { assetSrcSetFor, heroImageSizes } from '../components/index'
 import { libCopy } from '../messages/lib'
 import type { DocumentMeta, StructuredData } from '../reference/types'
-import { PUBLISHER, SRD_CRUMB } from './constants'
+import { META_DESCRIPTION_MAX, PUBLISHER, SRD_CRUMB } from './constants'
 import type { ogMetaFor } from './ogCard'
 
 type Crumb = { name: string; url: string }
@@ -60,6 +60,15 @@ const SITE_KEYWORDS = [
   libCopy('systemReferenceDocument'),
 ] as const
 
+/**
+ * A page's meta description from its prose: the book's line breaks and doubled
+ * spaces closed up (a search snippet prints them as written), then cut between
+ * words to what a snippet shows.
+ */
+export function metaDescriptionOf(prose: string): string {
+  return truncate(prose.replace(/\s+/g, ' ').trim(), META_DESCRIPTION_MAX)
+}
+
 /** A preview's room for words: Discord and Slack show about this much. */
 const PREVIEW_DESCRIPTION_MAX = 200
 
@@ -86,7 +95,7 @@ export function previewDescriptionFor({
   const statLine = stats.map((stat) => `${stat.label} ${stat.value}`).join(', ')
   const lead = statLine ? `${[kind, statLine, traits.join(', ')].filter(Boolean).join(' · ')}.` : ''
   const line = [lead, summary?.trim()].filter(Boolean).join(' ')
-  return line ? truncate(line, PREVIEW_DESCRIPTION_MAX) : undefined
+  return line ? truncate(line.replace(/\s+/g, ' '), PREVIEW_DESCRIPTION_MAX) : undefined
 }
 
 /** An entity or pattern show page's `meta`. */

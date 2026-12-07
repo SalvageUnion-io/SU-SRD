@@ -5,7 +5,21 @@
  */
 import { describe, expect, it } from 'bun:test'
 import { metaTags } from '../documentHead'
-import { entityPageHead, previewDescriptionFor } from '../entityPageHead'
+import { entityPageHead, metaDescriptionOf, previewDescriptionFor } from '../entityPageHead'
+
+describe('metaDescriptionOf', () => {
+  it('closes up the book’s doubled spaces and trailing space', () => {
+    expect(metaDescriptionOf('Visible to the naked eye.  A scope shows more. ')).toBe(
+      'Visible to the naked eye. A scope shows more.'
+    )
+  })
+
+  it('cuts a long one between words, ellipsis within the snippet’s room', () => {
+    const cut = metaDescriptionOf('salvager '.repeat(40))
+    expect(cut.length).toBeLessThanOrEqual(155)
+    expect(cut).toEndWith('salvager…')
+  })
+})
 
 const head = (assetUrl: string | undefined, preview?: string) =>
   entityPageHead({
