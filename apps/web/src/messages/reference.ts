@@ -56,7 +56,7 @@ export const referenceCopy = messages({
   showMediateBody:
     'Mediators design NPCs, prepare encounters and plan sessions, then run the opposition from one screen.',
   showBuy: 'Get the books',
-  showBuyBody: 'Get the Source Books direct from Leyline Press, available in Print and Digital',
+  showBuyBody: 'Get the Source Books direct from Leyline Press, available in Print and Digital.',
   showDiscord: 'Roll in Discord',
   showPause: 'Pause the slides',
   showPrevious: 'Previous slide',

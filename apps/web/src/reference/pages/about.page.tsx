@@ -54,6 +54,9 @@ const aboutJrvsMd = readFileSync(repoRootFile('ABOUT_JRVS.md'), 'utf8')
 const llmStatementMd = readFileSync(repoRootFile('LLM_STATEMENT.md'), 'utf8')
 const specialThanksMd = readFileSync(repoRootFile('SPECIAL_THANKS.md'), 'utf8')
 
+/** The source both tools are built from, as the LLM statement below links it. */
+const REPO_URL = 'https://github.com/SalvageUnion-io/SU-SRD'
+
 /** The `<code>` in `ko-fi.com/<code>`. */
 const KOFI_CODE = 'C3Z82382ZC'
 
@@ -362,7 +365,13 @@ function page({ builtAssets }: RouteContext<Record<string, string>, unknown>): P
               </InlineRef>
               {pagesCopy('withLiveSheetsYouCan')}
             </p>
-            <p style={PARAGRAPH}>{pagesCopy('bothAreOpenSourceAnd')}</p>
+            <p style={PARAGRAPH}>
+              {pagesCopy('bothAreOpenSourceAnd')}{' '}
+              <InlineRef href={REPO_URL} target="_blank" rel="noopener noreferrer" style={BOLD}>
+                {pagesCopy('github')}
+              </InlineRef>
+              .
+            </p>
             <p>
               {pagesCopy('iAmNotTheOwner')}{' '}
               <InlineRef

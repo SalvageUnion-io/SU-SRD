@@ -23,7 +23,7 @@ export const pagesCopy = messages({
   thePageYouAreLooking: 'The page you are looking for could not be found.',
   patternOf: 'Pattern of',
   aboutSalvageunionIoAnOpen:
-    'About salvageunion.io, an open-source System Reference Document for the Salvage Union TTRPG by Leyline Press.',
+    'About SalvageUnion.io, an open-source System Reference Document for the Salvage Union TTRPG by Leyline Press.',
   aboutTheSalvageUnionSrd: 'About the Salvage Union SRD',
   inspiredByThePilotsOf: 'Inspired by the Pilots of',
   n812Haven: '#812 Haven',
@@ -34,7 +34,7 @@ export const pagesCopy = messages({
   whatIsThis: 'What is this?',
   salvageUnion: 'Salvage Union',
   leylinePress: 'Leyline Press',
-  bothAreOpenSourceAnd: 'Both are open source and contributions are welcome.',
+  bothAreOpenSourceAnd: 'Both are open source and contributions are welcome on',
   salvageUnionOpenGameLicence: 'Salvage Union Open Game Licence 1.0b',
   eldridgeCoastMap: 'Eldridge Coast Map',
   close: 'Close',
@@ -338,13 +338,13 @@ export const pagesCopy = messages({
     'Filtering, sorting and the other views need JavaScript, which is off: this is the whole list, in the book’s order.',
   systemReferenceDocument: 'System Reference Document',
   aboutDescription:
-    'About salvageunion.io, an open-source System Reference Document for the Salvage Union TTRPG by Leyline Press, and its app: the {build}, where you build characters, and your {play}, where you play them.',
+    'About SalvageUnion.io, an open-source System Reference Document for the Salvage Union TTRPG by Leyline Press, and its app: the {build}, where you build characters, and your {play}, where you play them.',
   mapOfTheEldridgeCoast: 'Map of The Eldridge Coast, created using Shmeppy.com',
   apiDescription:
     'The SalvageUnion.io Dataset API, version 1: every piece of Salvage Union game data as versioned, CORS-enabled JSON with a stability promise.',
   datasetApiV1: 'SalvageUnion.io Dataset API v1',
   discordBotPrivacyTitle: 'Discord Bot Privacy Policy',
-  changelogDescription: 'Changes to the salvageunion.io reference site and its app over time.',
+  changelogDescription: 'Changes to the SalvageUnion.io reference site and its app over time.',
   discordDescription:
     'Add the SalvageUnion.io bot to your Discord server: roll on every Salvage Union table and look up any chassis, System, Module, or piece of equipment with /su.',
   salvageUnionIoDiscordBot: 'SalvageUnion.io Discord Bot',
