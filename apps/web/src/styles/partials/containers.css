@@ -464,7 +464,8 @@
 .su-slab-section:has(
   > .su-slab-section__body > :is(.su-chassis-ability, .su-dash-facts, .su-dash-prose)
 ),
-.su-slab-section:has(> .su-slab-section__body > :is(p, .su-entity-page__prose):first-child) {
+.su-slab-section:has(> .su-slab-section__body > :is(p, .su-entity-page__prose):first-child),
+.su-slab-section--panel {
   --cutout-ground: var(--color-paper);
 }
 
@@ -474,7 +475,8 @@
   )
   > .su-slab-section__body,
 .su-slab-section:has(> .su-slab-section__body > :is(p, .su-entity-page__prose):first-child)
-  > .su-slab-section__body {
+  > .su-slab-section__body,
+.su-slab-section--panel > .su-slab-section__body {
   background-color: var(--color-paper);
   padding: var(--space-12) var(--su-column-pad, var(--space-16));
 }

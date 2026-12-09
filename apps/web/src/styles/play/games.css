@@ -1,0 +1,29 @@
+/*
+ * games.css — a Game's management pages (`play/games/`): its page and its Prep.
+ * The two doors under the crew (Prep, Invite link) stand one height side by
+ * side, their paper filling the row; the invite URL sits in a framed well.
+ */
+
+.su-play-game-doors > .su-play-game-door > .su-slab-section__body {
+  flex: 1 1 auto;
+}
+
+/* The invite URL: one framed well on the panel's paper, selected whole. */
+.su-play-invite__url {
+  background-color: var(--color-wk-bg);
+  border: var(--bw-hairline) solid var(--color-ink-30);
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  margin: 0;
+  overflow-wrap: anywhere;
+  padding: var(--space-6) var(--space-8);
+  user-select: all;
+}
+
+/* The crew's "+ New…" buttons follow its rows: the crew leads (`GameRoster`). */
+.su-play-crew {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}

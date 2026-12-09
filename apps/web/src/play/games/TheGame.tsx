@@ -149,6 +149,7 @@ export function TheGame({
     <SlabSection
       as="h2"
       bodyStyle={HUB_BODY}
+      panel
       id="the-game-heading"
       title={playGamesCopy('theGame')}
       actions={
@@ -233,10 +234,6 @@ export function TheGame({
           wrap
         />
       )}
-      {/* Why Hand over rests: there is nobody else at the table to take it. */}
-      {organizer && members !== undefined && candidates.length === 0 && (
-        <p style={REASON}>{playGamesCopy('nobodyToHandOverTo')}</p>
-      )}
       {/* The table's people as rows — the
           name, what they run, and the pilot they hold — not painted Minis. */}
       <ul aria-label={playGamesCopy('members')} data-names-whole="" style={LINES}>
@@ -271,6 +268,10 @@ export function TheGame({
           </li>
         ))}
       </ul>
+      {/* Why Hand over rests, under the people: there is nobody else at the table to take it. */}
+      {organizer && members !== undefined && candidates.length === 0 && (
+        <p style={REASON}>{playGamesCopy('nobodyToHandOverTo')}</p>
+      )}
       {/* Where its rolls post, and the way to bind one (MD-20). */}
       <GameChannelRow
         gameId={gameId}

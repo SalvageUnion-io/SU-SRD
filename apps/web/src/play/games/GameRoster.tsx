@@ -500,48 +500,48 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
       ) : (
         // The crew manifest IS the section
         // — its head is the label on the rule, with the seats on it and the
-        // column labels at its end, so the "+ New…" buttons sit on their own
-        // line under the rule rather than between the two (the page's one rust
-        // button stays the band's).
-        <Ledger
-          open
-          as="h2"
-          title={playGamesCopy('crew')}
-          {...(seats !== null && seats.total > 0
-            ? {
-                tally: {
-                  label: playGamesCopy('seats'),
-                  value: seats.claimed,
-                  max: seats.total,
-                  title: playGamesCopy('seatsMeans', {
-                    claimed: seats.claimed,
-                    total: seats.total,
-                  }),
-                },
-              }
-            : {})}
-          lead={
-            <div className="su-open__controls" id={ADD_CREW_ANCHOR}>
-              {newButtons}
-              {note}
-            </div>
-          }
-          columns={MANIFEST}
-          groups={[
-            { key: 'pilots', rows: [...ordered(pilots).map(manifestRow)] },
-            {
-              key: 'mechs',
-              label: playGamesCopy('mechsGroup'),
-              rows: ordered(mechs).map(manifestRow),
-            },
-            {
-              key: 'crawlers',
-              label: playGamesCopy('crawlerGroup'),
-              rows: [...ordered(crawlers).map(manifestRow)],
-            },
-          ]}
-          empty={playGamesCopy('nobodyHasBroughtAUnit')}
-        />
+        // column labels at its end, so the "+ New…" buttons follow the rows on
+        // their own line: the crew leads, the way to grow it under it (the
+        // page's one rust button stays the band's).
+        <div className="su-play-crew">
+          <Ledger
+            open
+            as="h2"
+            title={playGamesCopy('crew')}
+            {...(seats !== null && seats.total > 0
+              ? {
+                  tally: {
+                    label: playGamesCopy('seats'),
+                    value: seats.claimed,
+                    max: seats.total,
+                    title: playGamesCopy('seatsMeans', {
+                      claimed: seats.claimed,
+                      total: seats.total,
+                    }),
+                  },
+                }
+              : {})}
+            lead={note}
+            columns={MANIFEST}
+            groups={[
+              { key: 'pilots', rows: [...ordered(pilots).map(manifestRow)] },
+              {
+                key: 'mechs',
+                label: playGamesCopy('mechsGroup'),
+                rows: ordered(mechs).map(manifestRow),
+              },
+              {
+                key: 'crawlers',
+                label: playGamesCopy('crawlerGroup'),
+                rows: [...ordered(crawlers).map(manifestRow)],
+              },
+            ]}
+            empty={playGamesCopy('nobodyHasBroughtAUnit')}
+          />
+          <div className="su-open__controls" id={ADD_CREW_ANCHOR}>
+            {newButtons}
+          </div>
+        </div>
       )}
 
       <AssignToPilot gameId={gameId} mech={pairing} onClose={() => setPairing(null)} />

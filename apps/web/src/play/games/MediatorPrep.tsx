@@ -24,6 +24,8 @@ export function MediatorPrep({ gameId }: { gameId: string }) {
       as="h2"
       id="mediator-prep-heading"
       title={playGamesCopy('yourPrep')}
+      panel
+      className="su-play-game-door"
       count={[
         { label: playGamesCopy('encounters'), value: encounters },
         { label: playGamesCopy('npcs'), value: npcs },
@@ -31,7 +33,7 @@ export function MediatorPrep({ gameId }: { gameId: string }) {
     >
       {/* The door is the section's body, under its title: beside it, it would
           wrap above the title in this narrow column. */}
-      <Text variant="hint">{playGamesCopy('prepLede')}</Text>
+      <Text variant="note">{playGamesCopy('prepLede')}</Text>
       <div style={HUB_ACTIONS}>
         <Button href={gamePrepPath(gameId)} variant="default" size="compact">
           {playGamesCopy('openPrep')}

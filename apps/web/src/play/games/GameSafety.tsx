@@ -17,6 +17,7 @@ export function GameSafety({ sign }: { sign: StopSign | null }) {
       bodyStyle={HUB_BODY}
       id="safety-heading"
       title={playSafetyCopy('safety')}
+      panel
       actions={<StopSignButton sign={sign} />}
     >
       <Text variant="note">{playSafetyCopy('stopSignMeans')}</Text>

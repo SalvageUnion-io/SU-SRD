@@ -131,7 +131,7 @@ export function GamePlanSections({
 
   return (
     <>
-      <SlabSection as="h2" id="game-notes-heading" title={playGamesCopy('gameNotes')}>
+      <SlabSection as="h2" id="game-notes-heading" title={playGamesCopy('gameNotes')} panel>
         <Field label={playGamesCopy('gameNotesLabel')} htmlFor={`${id}-notes`}>
           <Textarea
             id={`${id}-notes`}
@@ -145,7 +145,7 @@ export function GamePlanSections({
         </Field>
         <CharactersLeft length={plan.notes.length} max={GAME_PLAN_MAX_NOTES} />
         <SaveSign sign={sign} at="notes" />
-        <Text variant="hint">{playGamesCopy('onlyYouSeeThis')}</Text>
+        <Text variant="note">{playGamesCopy('onlyYouSeeThis')}</Text>
       </SlabSection>
       <SlabSection
         as="h2"

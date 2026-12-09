@@ -136,7 +136,7 @@ export function LaunchPlay({
       {/* Play is rust only as its role's door (§1.9): the one act whose look
           the viewer's role picks, so act-twin reads past it. */}
       <Button
-        variant={roleDoor ? 'primary' : 'default'}
+        variant={roleDoor ? 'primary' : 'ink'}
         size="compact"
         data-role-door=""
         onClick={openPicker}
