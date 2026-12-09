@@ -2,7 +2,7 @@
  * `/changelog.xml` — the changelog as an Atom feed (RFC 4287), for a reader
  * that follows the site: one entry a day, as the page sets them
  * (`gitChangelog.ts`), each linking that day's heading on `/changelog/`
- * (its id is its date, `astro/lib/headingAnchors.tsx`). The page names it
+ * (its id is its date, `src/lib/headingAnchors.tsx`). The page names it
  * in its head (`rel="alternate"`).
  *
  * A day's time is its date at midnight UTC: the history keeps the day

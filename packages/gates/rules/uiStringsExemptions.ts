@@ -352,6 +352,20 @@ export const EXEMPTIONS: readonly StringExemption[] = [
     reason: 'A `Content-Type` header value.',
   },
   {
+    file: 'apps/web/src/reference/endpoints/changelogFeed.ts',
+    strings: [
+      '<link href="',
+      '<content type="html">',
+      '<?xml version="1.0" encoding="utf-8"?>',
+      '<feed xmlns="http://www.w3.org/2005/Atom">',
+      '<link rel="alternate" type="text/html" href="',
+      '<link rel="self" type="application/atom+xml" href="',
+      'application/atom+xml; charset=utf-8',
+    ],
+    reason:
+      "The Atom feed's XML declaration and tags (RFC 4287), read by a feed reader, and a `Content-Type` header value: markup, never drawn.",
+  },
+  {
     file: 'apps/web/src/reference/endpoints/securityTxt.ts',
     strings: ['Preferred-Languages: en', 'text/plain; charset=utf-8'],
     reason:
