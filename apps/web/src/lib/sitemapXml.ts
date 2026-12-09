@@ -1,7 +1,9 @@
 /**
  * The app's public pages' urlset, `build/sitemap.xml` (`worker/publicPages.ts`),
  * in the shape `@astrojs/sitemap` gives the reference pages' (`sitemap-0.xml`):
- * no newlines, no indentation, no `<lastmod>` / `<changefreq>` / `<priority>`,
+ * no newlines, no indentation, no `<changefreq>` / `<priority>`, and no
+ * `<lastmod>`: the Starter Set's pages have no one file history could date
+ * (the reference's pages date theirs, `astro/build/sitemap.ts`),
  * and four namespace declarations on `<urlset>` that nothing uses but crawlers
  * accept. Pure: the Worker bundles its callers.
  */

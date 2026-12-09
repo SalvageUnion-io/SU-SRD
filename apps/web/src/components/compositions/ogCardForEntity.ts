@@ -12,14 +12,17 @@ import {
   extractVisibleActions,
   firstParagraphText,
   foldedActionOf,
+  getAssetUrl,
   getReferenceEntityName,
   isAbility,
   splitStatLine,
   toEntityModel,
 } from 'salvageunion-reference'
+import { assetDerivativeUrl } from 'salvageunion-reference/assetDerivatives'
 import { actionTypeStamps } from '../entity'
 import { isDoEntity, resolveDomainTone } from '../referenceEntity/card/entityCardTone'
 import type { OgCardProps, OgCardStat } from './ogCardText'
+import { OG_ART_SOURCE_WIDTH } from './ogCardText'
 
 /**
  * A reference entity's link preview: the `thing` or `do` card
@@ -50,6 +53,9 @@ export function ogCardForEntity(options: {
   const model = toEntityModel(entity, undefined, pattern ? { pattern } : undefined)
   const cite = citeLine(model.cite.printings)
   const stats = chipsOf(model)
+  // Its page's hero, a pattern's its chassis's: the art sits in the card.
+  const master = getAssetUrl(entity)
+  const art = master ? { art: assetDerivativeUrl(master, OG_ART_SOURCE_WIDTH) } : {}
 
   if (!pattern && isDoEntity(entity)) {
     return {
@@ -62,6 +68,7 @@ export function ogCardForEntity(options: {
       ...(model.cost ? { cost: model.cost } : {}),
       rules: rulesText(entity, selfAction(entity, name)),
       cite,
+      ...art,
       address,
     }
   }
@@ -74,6 +81,7 @@ export function ogCardForEntity(options: {
     stats,
     ...(model.cost ? { cost: model.cost } : {}),
     ...(cite ? { cite } : {}),
+    ...art,
     address,
   }
 }

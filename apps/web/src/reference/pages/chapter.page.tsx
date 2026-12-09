@@ -21,6 +21,7 @@ import {
   ChapterBand,
   ChapterBandTrail,
   ContentsChapter,
+  NeighbourRow,
 } from '../../components/index'
 import { indexLeadStat } from '../../components/islands/indexColumns.model'
 import { Tagline } from '../../components/Tagline'
@@ -117,8 +118,20 @@ function chapterRows(schemaId: string): { rows: ContentsRow[]; groups?: Contents
     : { rows: [], groups }
 }
 
+/** A chapter's Previous and Next in the Contents' order, as an entity's in its listing. */
+function chapterNeighbours(chapters: readonly SrdChapter[], at: number) {
+  const link = (chapter: SrdChapter | undefined) =>
+    chapter ? [{ name: chapter.title, href: chapter.href }] : []
+  return [
+    { label: pagesCopy('previousGuide'), entities: [], links: link(chapters[at - 1]) },
+    { label: pagesCopy('nextGuide'), entities: [], links: link(chapters[at + 1]), end: true },
+  ]
+}
+
 function chapterPage(chapterId: string): PageResult {
-  const chapter = buildChapters().find((c) => c.id === chapterId) as SrdChapter
+  const chapters = buildChapters()
+  const at = chapters.findIndex((c) => c.id === chapterId)
+  const chapter = chapters[at] as SrdChapter
   const title = pageTitle(chapter.title)
   const description = pagesCopy('chapterDescription', {
     chapter: chapter.title,
@@ -178,6 +191,7 @@ function chapterPage(chapterId: string): PageResult {
               />
             ))}
           </div>
+          <NeighbourRow as="h2" neighbours={chapterNeighbours(chapters, at)} />
         </div>
       </div>
     ),

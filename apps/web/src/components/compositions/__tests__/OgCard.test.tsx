@@ -140,9 +140,12 @@ function read(props: OgCardProps): Seen & { src: string | null } {
   host.innerHTML = renderToStaticMarkup(<OgCard {...props} />)
   const card = host.querySelector('article')
   const band = host.querySelector('.su-chapter-band')
-  const body = card?.children[1]
+  // With art, the page's parts stand in a column beside it, over the bar.
+  const art = host.querySelector('[data-og-art]')
+  const parts = art ? art.previousElementSibling : card
+  const body = parts?.children[1]
   // The page footer's row (kind and cite on the band's colour), then the bar.
-  const cite = card?.children.length === 4 ? card.children[2] : undefined
+  const cite = parts?.children.length === (art ? 3 : 4) ? parts?.children[2] : undefined
   const foot = card?.lastElementChild
   if (!card || !band || !body || !foot) throw new Error('the card lost a part')
   const text = (el: Element | null | undefined) => el?.textContent ?? ''
@@ -542,6 +545,22 @@ describe('OgCard', () => {
 })
 
 describe('ogCardForEntity', () => {
+  test('an entity with art carries its art, the CDN’s rendered width, and the card sets it beside its parts', () => {
+    if (THING.kind !== 'thing') throw new Error('Scrapper is a thing')
+    expect(THING.art).toBe('https://assets.salvageunion.io/chassis/scrapper-440q80.webp')
+    const host = document.createElement('div')
+    host.innerHTML = renderToStaticMarkup(<OgCard {...THING} />)
+    const art = host.querySelector('[data-og-art]')
+    expect(art?.getAttribute('src')).toBe(THING.art ?? '')
+    expect(art?.getAttribute('alt')).toBe('')
+    // The notch has the art's column less room, so a long name steps down.
+    const long = { ...THING, title: 'Scrapper Scrapper Scrapper' }
+    const { art: _, ...bare } = long
+    const size = (props: OgCardProps) =>
+      renderToStaticMarkup(<OgCard {...props} />).match(/font-size:(\d+)px/)?.[1]
+    expect(Number(size(long))).toBeLessThan(Number(size(bare)))
+  })
+
   test('a chassis is a thing: its tone, its model chips (TL first, MODS), its cite', () => {
     expect(THING.kind).toBe('thing')
     if (THING.kind !== 'thing') return

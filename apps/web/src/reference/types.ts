@@ -10,12 +10,13 @@ type BreadcrumbItem = { name: string; url: string }
 export type DocumentMeta = {
   title?: string
   description?: string
-  canonical?: string
+  /** A feed the page stands for (`<link rel="alternate">`): the changelog's Atom feed. */
+  feed?: { href: string; title: string }
+  /** The page's address; `false` for a page that names none (the 404, served at every miss). */
+  canonical?: string | false
   ogType?: string
   ogImage?: string
   ogImageAlt?: string
-  /** `ogImage` is an entity's art, not the site's 1200×630 card: the head claims no size for it. */
-  ogImageArt?: boolean
   /**
    * The link preview's own title and description, when they differ
    * from the page's: `og:title` is the thing's name and `og:description` its

@@ -14,7 +14,10 @@
  * Closing the sheet unshared is no failure.
  */
 
-/** The attribute that marks the button; its status is the element right after it. */
+/**
+ * The attribute that marks the button, or a section's permalink
+ * (`src/lib/headingAnchors.tsx`); its status is the element right after it.
+ */
 export const SHARE_PAGE_ATTRIBUTE = 'data-share-page'
 
 /** How long the Check shows, as `useCopied`'s. */
@@ -48,7 +51,8 @@ export function sharePageUrl(location: Pick<Location, 'origin' | 'pathname'>): s
 async function sharePage(button: HTMLElement, deps: SharePageDeps): Promise<void> {
   const doc = button.ownerDocument
   const status = button.nextElementSibling
-  const url = sharePageUrl(doc.location)
+  // A section's permalink (`headingAnchors`) shares its own hash.
+  const url = sharePageUrl(doc.location) + ((button as HTMLAnchorElement).hash ?? '')
   if (deps.share) {
     try {
       await deps.share({ title: doc.title, url })
@@ -78,6 +82,9 @@ export function watchSharePage(doc: Document, deps: () => SharePageDeps = browse
     const target = event.target
     if (!(target instanceof Element)) return
     const button = target.closest<HTMLElement>(`[${SHARE_PAGE_ATTRIBUTE}]`)
-    if (button) void sharePage(button, deps())
+    if (!button) return
+    // A permalink is a link to its section with no script; with one, it copies.
+    event.preventDefault()
+    void sharePage(button, deps())
   })
 }

@@ -145,7 +145,7 @@ export const pagesCopy = messages({
   privacyPolicy: 'Privacy Policy',
   changelog: 'Changelog',
   about: 'About',
-  pageNotFoundTitle: '404 - Page Not Found',
+  pageNotFoundTitle: 'Page not found',
   discordBotTermsTitle: 'Discord Bot Terms of Service',
   githubRepository: 'GitHub repository',
   table: 'table',

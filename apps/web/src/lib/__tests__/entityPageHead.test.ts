@@ -80,17 +80,16 @@ describe('previewDescriptionFor', () => {
 })
 
 describe('an entity page’s preview', () => {
-  it('with art: the image is the art, a rendered width of it, and claims no card size', () => {
+  it('with art: the image is its own card, the art inside it, never the bare portrait', () => {
     const meta = head('https://assets.salvageunion.io/chassis/mule.webp', 'Chassis · SP 12.')
-    expect(meta.ogImage).toBe('https://assets.salvageunion.io/chassis/mule-880q80.webp')
-    expect(meta.ogImageArt).toBe(true)
+    expect(meta.ogImage).toBe('https://salvageunion.io/chassis/mule.og.png')
     expect(meta.ogDescription).toBe('Chassis · SP 12.')
   })
 
   it('without art: the image is its own card, which the Worker renders', () => {
-    const meta = head(undefined, 'Chassis · SP 12.')
-    expect(meta.ogImage).toBe('https://salvageunion.io/chassis/mule.og.png')
-    expect(meta.ogImageArt).toBeUndefined()
+    expect(head(undefined, 'Chassis · SP 12.').ogImage).toBe(
+      'https://salvageunion.io/chassis/mule.og.png'
+    )
   })
 
   it('with no summary of its own: the kind and cite, as before', () => {
@@ -99,20 +98,19 @@ describe('an entity page’s preview', () => {
 })
 
 describe('metaTags', () => {
-  const tags = (sized: boolean) =>
+  const tags = () =>
     metaTags({
       title: 'Mule',
       description: 'd',
       url: 'https://salvageunion.io/chassis/mule/',
       themeColor: '#000',
-      image: { url: 'https://assets.salvageunion.io/chassis/mule-880q80.webp', alt: 'Mule', sized },
+      image: { url: 'https://salvageunion.io/chassis/mule.og.png', alt: 'Mule' },
     }).map((tag) => tag.attrs.property ?? tag.attrs.name)
 
-  it('claims 1200×630 only for the site’s own card, never for art of another shape', () => {
-    expect(tags(true)).toContain('og:image:width')
-    expect(tags(false)).not.toContain('og:image:width')
-    expect(tags(false)).not.toContain('og:image:height')
-    expect(tags(false)).toContain('og:image')
-    expect(tags(false)).toContain('twitter:image')
+  it('claims the card’s 1200×630 for every image, which is always a card', () => {
+    expect(tags()).toContain('og:image:width')
+    expect(tags()).toContain('og:image:height')
+    expect(tags()).toContain('og:image')
+    expect(tags()).toContain('twitter:image')
   })
 })

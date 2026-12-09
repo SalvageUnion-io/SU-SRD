@@ -99,26 +99,51 @@ function OgCardResolved() {
   }, [entity, target.pattern])
 
   const resolved = !!entity && (!target.pattern || !!pattern)
+  const card = useMemo(
+    () =>
+      entity && resolved
+        ? ogCardFor(
+            target.schema,
+            target.item,
+            entity,
+            pattern ?? undefined,
+            target.pattern || undefined
+          )
+        : null,
+    [entity, pattern, resolved, target]
+  )
+  const art = card && (card.kind === 'thing' || card.kind === 'do') ? card.art : undefined
 
-  // Publish which entity is now committed so the tool captures the right card.
+  // Publish which entity is now committed so the tool captures the right card:
+  // with art, once the art is decoded, so the screenshot never catches an
+  // empty plate. A failed load still publishes: the card stands without it.
   useEffect(() => {
     const key = targetKey(target)
-    document.documentElement.setAttribute('data-og-current', resolved ? key : `MISSING:${key}`)
-  }, [resolved, target])
+    const root = document.documentElement
+    if (!resolved) {
+      root.setAttribute('data-og-current', `MISSING:${key}`)
+      return
+    }
+    if (!art) {
+      root.setAttribute('data-og-current', key)
+      return
+    }
+    root.removeAttribute('data-og-current')
+    let live = true
+    const image = new Image()
+    image.src = art
+    const publish = () => {
+      if (live) root.setAttribute('data-og-current', key)
+    }
+    image.decode().then(publish, publish)
+    return () => {
+      live = false
+    }
+  }, [art, resolved, target])
 
-  if (!entity || !resolved) return null
+  if (!card) return null
 
-  return (
-    <OgCard
-      {...ogCardFor(
-        target.schema,
-        target.item,
-        entity,
-        pattern ?? undefined,
-        target.pattern || undefined
-      )}
-    />
-  )
+  return <OgCard {...card} />
 }
 
 /** The default preview's kicker; the Discord banner's says the app's. */

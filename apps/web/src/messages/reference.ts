@@ -24,6 +24,7 @@ export const referenceCopy = messages({
   copied: 'Copied',
   shareFailed: 'The page could not be shared. Try again.',
   copyLinkFailed: 'The link could not be copied. Try again.',
+  copySectionLink: 'Copy link to {name}',
   siteName: 'SalvageUnion.io',
   pitchValue: 'Everything you need to play the world’s best post-apocalyptic mech TTRPG.',
   usedBy: 'Used by',

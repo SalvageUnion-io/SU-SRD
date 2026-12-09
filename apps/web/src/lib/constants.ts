@@ -48,13 +48,13 @@ export const DEFAULT_OG_IMAGE = '/og-image.png'
 export const TITLE_MAX = 65
 
 /**
- * An entity page's title: `Name - Kind · SalvageUnion.io` (`pageTitle`),
+ * An entity page's title: `Name · Kind · SalvageUnion.io` (`pageTitle`),
  * shedding the kind and then the suffix when that runs past {@link TITLE_MAX},
  * so a long name (most are roll tables) reads whole in search results instead
  * of being cut.
  */
 export function entityTitle(name: string, kind: string): string {
-  const full = pageTitle(`${name} - ${kind}`)
+  const full = pageTitle(`${name} · ${kind}`)
   if (full.length <= TITLE_MAX) return full
   const named = pageTitle(name)
   return named.length <= TITLE_MAX ? named : name
@@ -66,7 +66,7 @@ const TITLE_SMALL_WORDS = new Set(['a', 'an', 'and', 'of', 'or', 'the', 'to', 'i
 /**
  * A glossary term's name as a title prints it. The data keeps keywords and
  * traits in sentence case ("Weapons system"); the book prints its terms
- * capitalised, and so does a browser tab: "Weapons System - Keyword". Any
+ * capitalised, and so does a browser tab: "Weapons System · Keyword". Any
  * other kind's name is its own.
  */
 export function titleName(schemaId: string, name: string): string {

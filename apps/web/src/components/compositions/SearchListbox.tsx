@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { color, fontSize, space, weight } from '../../design/tokens'
 import { schemaLabel } from '../../lib/schemaLabels'
 import { compositionsCopy } from '../../messages/components-compositions'
+import { Highlight } from '../atoms/Highlight'
 import { activateOnKey } from '../atoms/interaction'
 import { Stat } from '../atoms/Stat'
 import { EmptyState } from '../containers/EmptyState'
@@ -38,6 +39,8 @@ type SearchListboxProps = {
   style?: CSSProperties
   /** Under the empty line, the host's next step: a "Did you mean", or the ways on. */
   none?: ReactNode
+  /** What the reader typed: its words are marked in each result's name (`Highlight`). */
+  query?: string
 } & (
   | {
       /** In a dropdown hung under a field (the Union bar's): the entity results are a Ledger, each a link. */
@@ -127,6 +130,7 @@ export function SearchListbox({
   modelOf,
   style,
   none,
+  query,
   ...form
 }: SearchListboxProps) {
   const { target } = form
@@ -144,7 +148,9 @@ export function SearchListbox({
   const line = ({ result, index }: Indexed) => {
     const body = (
       <>
-        <div style={CATEGORY_TITLE}>{result.title}</div>
+        <div style={CATEGORY_TITLE}>
+          <Highlight text={result.title} query={query} />
+        </div>
         {result.group && <div style={CATEGORY_GROUP}>{result.group}</div>}
       </>
     )
@@ -220,6 +226,7 @@ export function SearchListbox({
               optionId={optionId}
               modelOf={modelOf}
               target={form.target}
+              query={query}
             />
           ) : (
             line(run)
@@ -273,7 +280,8 @@ function SearchLedger({
   optionId,
   modelOf,
   target,
-}: Pick<SearchListboxProps, 'selectedIndex' | 'optionId' | 'modelOf'> & {
+  query,
+}: Pick<SearchListboxProps, 'selectedIndex' | 'optionId' | 'modelOf' | 'query'> & {
   run: readonly Indexed[]
   target: LinkTarget
 }) {
@@ -287,7 +295,12 @@ function SearchLedger({
     return [
       {
         id: result.id,
-        name: shared.has(result.title) ? `${model.title} · ${kind}` : model.title,
+        name: (
+          <Highlight
+            text={shared.has(result.title) ? `${model.title} · ${kind}` : model.title}
+            query={query}
+          />
+        ),
         // A rules term says what it means, one line under its name (ledger L5, RR6-04).
         under: model.lead,
         entityRef: model.ref,
