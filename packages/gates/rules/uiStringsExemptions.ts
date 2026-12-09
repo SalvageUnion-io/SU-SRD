@@ -352,6 +352,12 @@ export const EXEMPTIONS: readonly StringExemption[] = [
     reason: 'A `Content-Type` header value.',
   },
   {
+    file: 'apps/web/src/lib/headingAnchors.tsx',
+    strings: ['<span id="'],
+    reason:
+      "Markup wrapping a heading's own words so `aria-labelledby` names it: never drawn copy.",
+  },
+  {
     file: 'apps/web/src/reference/endpoints/changelogFeed.ts',
     strings: [
       '<link href="',
