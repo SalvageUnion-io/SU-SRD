@@ -21,6 +21,4 @@ paths:
   failed render it answers the default `public/og-image.png` (`BrandCard` at
   `/og-card?brand`), uncached. The build runs no browser.
 - `og:title` names it and its kind, `og:description` its stats and summary,
-  `theme-color` the band's tone. Every entity's `og:image` is its card
-  (`entityPageHead`); with art, the art stands in the card's right column
-  (`OG_ART_WIDTH`), and `OgCardIsland` marks the card ready once it decodes.
+  `theme-color` the band's tone. Art sits inside the card (`OG_ART_WIDTH`).

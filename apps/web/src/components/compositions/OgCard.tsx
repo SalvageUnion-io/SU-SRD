@@ -208,11 +208,14 @@ const ADDRESS = {
  * A card with art: the page's parts in a column on the left, the art at the
  * right, the height of everything above the Union bar, as a show page sets its
  * hero beside the card. The art stands whole on a paper plate (`CardImage`'s
- * hero), its left edge the card's own ink frame.
+ * hero), the parts' right edge the card's own ink frame between them.
  */
 const WITH_ART = { display: 'flex', flex: '1 1 auto', minHeight: 0 } satisfies CSSProperties
 
 const PARTS = {
+  borderRightColor: color.ink,
+  borderRightStyle: 'solid',
+  borderRightWidth: FRAME_WIDTH,
   display: 'flex',
   flex: '1 1 auto',
   flexDirection: 'column',
@@ -221,9 +224,6 @@ const PARTS = {
 
 const ART = {
   backgroundColor: color.paper,
-  borderLeftColor: color.ink,
-  borderLeftStyle: 'solid',
-  borderLeftWidth: FRAME_WIDTH,
   boxSizing: 'border-box',
   display: 'block',
   flex: 'none',
