@@ -8,6 +8,7 @@ import { compositionsCopy } from '../../messages/components-compositions'
 import { Button } from '../atoms/Button'
 import { ChapterFoot } from '../atoms/ChapterFoot'
 import { CiteLine } from '../atoms/CiteLine'
+import { capsLabel } from '../atoms/capsLabel'
 import { FOCUS_RING } from '../atoms/interaction'
 import type { Area } from '../unionBar/areaNav.model'
 import { AREA_NAV } from '../unionBar/areaNav.model'
@@ -66,6 +67,9 @@ type FooterProps = {
 /** The measure when the host passes none: the app's (the SRD passes its page measure). */
 const SITE_MEASURE = '85rem'
 
+/** A column's head: caption caps over its links. */
+const HEAD = cn('su-footer__head', capsLabel({ size: 'caption', tracking: 'caps' }))
+
 /**
  * The licence's required legal text, word for word (Salvage Union Open Game
  * Licence 1.0b, "Required Legal Text": licensees "must include the following
@@ -107,14 +111,14 @@ function Column({
   )
   return label ? (
     <nav className="su-footer__column" aria-label={label}>
-      <p className="su-footer__head" aria-hidden="true">
+      <p className={HEAD} aria-hidden="true">
         {title}
       </p>
       {list}
     </nav>
   ) : (
     <div className="su-footer__column">
-      <p className="su-footer__head" id={id}>
+      <p className={HEAD} id={id}>
         {title}
       </p>
       {list}
@@ -131,7 +135,7 @@ function Directory({
   LinkComponent: ElementType
 }) {
   return (
-    <div className="su-footer__directory">
+    <div className="su-footer__directory su-grid">
       {(Object.keys(AREA_NAV) as Area[]).map((key) => (
         // Each column titled as the Union bar's tab is (`AppBar`).
         <Column

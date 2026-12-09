@@ -36,19 +36,18 @@
   font-weight: var(--font-weight-semibold);
 }
 
-/* The map: four columns on a desk, two on a phone, each column's links one
-   under another. */
+/* The map (`.su-grid`): four columns on a desk, two on a phone, each
+   column's links one under another. */
 .su-footer__directory {
-  display: grid;
-  gap: var(--space-24);
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  --su-grid-gap: var(--space-24);
+  --su-grid-max: 2;
   padding-block: var(--space-24) var(--space-12);
   width: 100%;
 }
 
 @media (width >= 48rem) {
   .su-footer__directory {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    --su-grid-max: 4;
   }
 }
 
@@ -64,12 +63,7 @@
 }
 
 .su-footer__head {
-  font-family: var(--font-cond);
-  font-size: var(--text-caption);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--tracking-caps);
   margin: 0 0 var(--space-4);
-  text-transform: uppercase;
 }
 
 .su-footer__links {

@@ -23,18 +23,18 @@ const AFTER_LIST = { marginTop: space[8] }
 
 const LAST_UPDATED = '7 December 2026'
 
-/** The policy's sections, in its order, for its "On this page". */
+/** The page's h2s, in order: its "On this page" rail. */
 const CONTENTS = [
-  'yourAccount',
-  'whatWeStore',
-  'whereItIsKept',
-  'whoCanSeeIt',
-  'onYourDevice',
-  'errorDiagnostics',
-  'analytics',
-  'thirdParties',
-  'exportAndDelete',
-] as const
+  pagesCopy('yourAccount'),
+  pagesCopy('whatWeStore'),
+  pagesCopy('whereItIsKept'),
+  pagesCopy('whoCanSeeIt'),
+  pagesCopy('onYourDevice'),
+  pagesCopy('errorDiagnostics'),
+  pagesCopy('analytics'),
+  pagesCopy('thirdParties'),
+  pagesCopy('exportAndDelete'),
+]
 
 const TITLE = pageTitle(pagesCopy('privacyPolicy'))
 const DESCRIPTION = pagesCopy('sitePrivacyDescription')
@@ -59,7 +59,7 @@ function page(): PageResult {
         title={pagesCopy('sitePrivacyHeading')}
         measure="48rem"
         gap={space[24]}
-        contents={CONTENTS.map((key) => pagesCopy(key))}
+        contents={CONTENTS}
       >
         <p style={SMALL_PRINT}>{pagesCopy('lastUpdated', { lastUpdated: LAST_UPDATED })}</p>
 

@@ -51,10 +51,9 @@ const fromLg = (width: string) => [`${widthAtLeast('lg')} ${width}`, '100vw'].jo
 export function heroImageSizes(url?: string): string {
   const zoom = heroArtZoom(url)
   if (zoom === 1) return fromLg('560px')
-  return [
-    `${widthAtLeast('lg')} ${Math.round(560 * zoom)}px`,
-    `${Math.round(100 * zoom)}vw`,
-  ].join(', ')
+  return [`${widthAtLeast('lg')} ${Math.round(560 * zoom)}px`, `${Math.round(100 * zoom)}vw`].join(
+    ', '
+  )
 }
 
 /**

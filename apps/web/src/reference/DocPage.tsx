@@ -66,7 +66,8 @@ export function DocPage({
   userMade?: boolean
   children: ReactNode
 }) {
-  const side = sidebar ?? (contents && contents.length > 1 ? <DocContents sections={contents} /> : null)
+  const side =
+    sidebar ?? (contents && contents.length > 1 ? <DocContents sections={contents} /> : null)
   return (
     <div style={DOC_PAGE}>
       <ChapterBand

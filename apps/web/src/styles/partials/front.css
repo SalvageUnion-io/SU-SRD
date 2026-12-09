@@ -82,15 +82,17 @@
   /* One block of equal buttons, two to a line: with an odd count the first
      (the rust one) takes the whole top line, so the block never ends ragged. */
   .su-front-pitch__actions {
-    display: grid;
     grid-column: 2;
     grid-row: 1;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     max-width: 30rem;
   }
 
+  .su-front-pitch__actions > * {
+    flex: 1 1 calc(50% - var(--space-8));
+  }
+
   .su-front-pitch__actions > :first-child:nth-last-child(2n + 1) {
-    grid-column: 1 / -1;
+    flex-basis: 100%;
   }
 
   .su-front-pitch__note {
@@ -209,10 +211,6 @@ body:has(.su-front--show) main {
   align-items: stretch;
   display: flex;
   flex-direction: column;
-}
-
-.su-front__show-fixed .su-front__show-act.su-btn {
-  flex: 1 1 auto;
 }
 
 .su-front__show-name {
@@ -566,4 +564,9 @@ html[data-srd-signed-in] .su-front__show-name {
   display: flex;
   margin-bottom: var(--space-6);
   margin-left: auto;
+}
+
+/* The show's fixed controls (Pause and its peers) share their plate's line. */
+.su-front__show-fixed .su-front__show-act.su-btn {
+  flex: 1 1 auto;
 }

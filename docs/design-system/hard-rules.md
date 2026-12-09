@@ -82,4 +82,6 @@ A gate fails the build unless its rule is **pending** (`e2e/_pendingRules.ts`): 
 - **K26 A found word is marked** — results mark the typed words `.su-mark` in K21's paint; nothing else.
 - **K27 A save answers only when slow** — a quick save says nothing; past 0.7 s "Saving…", then "Saved" for 2 s; leaving asks only while a write is unkept.
 - **K28 An arrival is said** — a new app path says its title politely and focuses its h1; a query or hash change moves nothing.
+- **K29 The foot maps the site** — a column per area and one for the site, then the line that it is an unofficial fan project.
+- **K30 Art never outgrows its file** — hero `sizes` carry the crop's zoom; derivatives are 440, 880, 1760.
 - **R52 One muted note** — a lede, hint or note is `Text variant="note"`; no style object pairs a muted ink with a font size.

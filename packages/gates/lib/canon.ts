@@ -216,6 +216,8 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
   K26: ['Highlight.test.tsx'],
   K27: ['SaveSign.test.tsx', 'unsaved.test.ts'],
   K28: ['arrivalFocus.test.ts'],
+  K29: ['Footer.test.tsx'],
+  K30: ['heroImageSizes.test.ts'],
   // ── entity-display-language.md ──
   E1: ['R35'],
   E2: ['R35', 'listingView.test.tsx', 'L9'],
