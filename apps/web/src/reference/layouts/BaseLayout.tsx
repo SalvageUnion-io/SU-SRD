@@ -110,6 +110,7 @@ export function BaseLayout({ meta, pathname, children, foot }: BaseLayoutProps) 
     preloadImageSrcSet,
     preloadImageSizes,
     breadcrumbs,
+    feed,
   } = meta
 
   const canonicalUrl = canonical || new URL(pathname, SITE_URL).href
@@ -161,6 +162,9 @@ export function BaseLayout({ meta, pathname, children, foot }: BaseLayoutProps) 
           <link key={icon.href} {...icon} />
         ))}
         <link rel="manifest" href={SITE_MANIFEST} />
+        {feed ? (
+          <link rel="alternate" type="application/atom+xml" href={feed.href} title={feed.title} />
+        ) : null}
 
         {noindex ? <meta name="robots" content="noindex, nofollow" /> : null}
 

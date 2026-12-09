@@ -16,6 +16,7 @@ import { pageTitle } from '../../lib/pageTitle'
 import { pagesCopy } from '../../messages/reference-pages'
 import { Changelog } from '../Changelog'
 import { DocPage } from '../DocPage'
+import { CHANGELOG_FEED_PATH } from '../endpoints/changelogFeed'
 import type { PageModule, PageResult } from '../types'
 
 const TITLE = pageTitle(pagesCopy('changelog'))
@@ -28,6 +29,8 @@ function page(): PageResult {
     meta: {
       title: TITLE,
       description: DESCRIPTION,
+      // Its Atom feed, for a reader that follows the site (`changelogFeed`).
+      feed: { href: CHANGELOG_FEED_PATH, title: TITLE },
       structuredData: {
         '@context': 'https://schema.org',
         '@type': 'WebPage',
