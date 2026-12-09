@@ -25,10 +25,20 @@
   --su-foot-ground: var(--color-paper);
 }
 
-/* The head strip: the band, its labels stamps. */
+/* The head strip: the band, its labels stamps. It stays at the top of the
+   view while its rows scroll under it, each cell carrying the band's paint
+   and speckle; the frame clips rather than scrolls, so it can. */
 .su-ledger__head > th {
+  background: inherit;
   padding-block: var(--space-6);
+  position: sticky;
+  top: 0;
   white-space: nowrap;
+  z-index: 1;
+}
+
+.su-ledger .su-entity-compact__frame {
+  overflow: clip;
 }
 
 /* A stamp on the strip's foot sits on its bottom, not on a baseline: the COST
