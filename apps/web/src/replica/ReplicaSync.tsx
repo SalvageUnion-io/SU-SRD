@@ -8,10 +8,13 @@
  *  - Signed out after a session: every held row and the device's copy go,
  *    whichever tab signed out, so the next account starts empty. Signed out
  *    from the start, a copy left by a session that ended while the device was
- *    away is nobody's to show, and goes too.
+ *    away is nobody's to show, and goes too. Unless the player signed out on
+ *    purpose, the edits still waiting to be sent stay on the device for the
+ *    same account's next sign-in (a lapsed sign-in loses nothing).
  */
 
 import { useEffect, useRef } from 'react'
+import { sessionEndedOnPurpose } from '../lib/auth/session'
 import { forgetOutbox } from './outbox'
 import { dropFromDevice, keepOnDevice, sessionAccount } from './persist'
 import { RoomFeed } from './RoomFeed'
@@ -54,7 +57,7 @@ export function ReplicaSync() {
     if (status === 'signedOut') {
       // A session that ended here, or one that ended while the device was
       // away: its rows are nobody's to show.
-      void dropFromDevice()
+      void dropFromDevice({ keepWaiting: !sessionEndedOnPurpose() })
       forgetOutbox()
       forgetGamesAnswers()
       if (was !== null && was !== 'signedOut') clear()

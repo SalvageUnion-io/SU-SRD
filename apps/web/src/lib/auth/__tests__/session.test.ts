@@ -15,8 +15,16 @@ import { SESSION_KEY } from '../storedSession'
 // A copy of its own: the session is the page's, and another file in the run
 // may have started the shared one already.
 const FRESH = '../session.ts?fresh'
-const { deleteAccount, sessionLapsed, signIn, signOut, testSignIn, useMyPerson, useSession } =
-  (await import(FRESH)) as typeof import('../session')
+const {
+  deleteAccount,
+  sessionEndedOnPurpose,
+  sessionLapsed,
+  signIn,
+  signOut,
+  testSignIn,
+  useMyPerson,
+  useSession,
+} = (await import(FRESH)) as typeof import('../session')
 
 type Answer = Response | Error
 let answers: Answer[] = []
@@ -102,7 +110,7 @@ describe('sessionLapsed', () => {
       lapsed = await sessionLapsed()
     })
     expect(lapsed).toBe(true)
-    expect(result.current.isAuthenticated).toBe(false)
+    expect(sessionEndedOnPurpose()).toBe(false)
     // Signed out already, it has nothing left to lapse.
     answers = [new Response(null, { status: 401 })]
     expect(await sessionLapsed()).toBe(false)
@@ -128,6 +136,8 @@ describe('signOut', () => {
     expect(result.current).toMatchObject({ isLoading: false, isAuthenticated: false })
     expect(renderHook(() => useMyPerson()).result.current).toBeNull()
     expect(localStore()?.getItem(SESSION_KEY)).toBeNull()
+    // Signed out by hand, not lapsed: the waiting edits go with the rows.
+    expect(sessionEndedOnPurpose()).toBe(true)
   })
 })
 

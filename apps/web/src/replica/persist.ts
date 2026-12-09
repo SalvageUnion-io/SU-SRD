@@ -31,7 +31,8 @@ export type ReplicaStorage = {
   account: () => Promise<string | null>
   rows: () => Promise<KeptRow[]>
   write: (account: string, puts: readonly KeptRow[], drops: readonly string[]) => Promise<void>
-  drop: () => Promise<void>
+  /** Drops every row and the stamp; with `keepWaiting`, the outbox's waiting ops stay. */
+  drop: (keepWaiting?: boolean) => Promise<void>
 }
 
 const DB = 'su-replica'
@@ -94,11 +95,12 @@ const indexedDbStorage: ReplicaStorage = {
       return undefined
     })
   },
-  async drop() {
+  async drop(keepWaiting = false) {
     if (!hasIdb()) return
     await withDb('readwrite', (rows, meta) => {
       rows.clear()
-      meta.clear()
+      if (keepWaiting) meta.delete('account')
+      else meta.clear()
       return undefined
     })
   },
@@ -178,11 +180,16 @@ export async function keepOnDevice(account: string): Promise<void> {
   }
 }
 
-/** The session ended: stop keeping, and drop what was kept. */
-export function dropFromDevice(): Promise<void> {
+/**
+ * The session ended: stop keeping, and drop what was kept. A session that
+ * lapsed (not signed out on purpose) keeps the outbox's waiting ops
+ * (`keepWaiting`): they are the player's edits made offline, sent once the
+ * same account signs in again (`readOutbox`), and dropped unread for another.
+ */
+export function dropFromDevice({ keepWaiting = false } = {}): Promise<void> {
   stopKeeping?.()
   stopKeeping = null
-  return enqueue(() => storage.drop())
+  return enqueue(() => storage.drop(keepWaiting))
 }
 
 // ── The outbox's waiting ops (`outbox.ts`), beside the rows ──────────────
