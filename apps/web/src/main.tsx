@@ -10,6 +10,7 @@ import { firstPaintSchemas, SIGNED_OUT_VIEW_ATTRIBUTE } from './build/account/si
 import { RouteErrorComponent } from './components/shared/RouteErrors'
 import { RouteNotFound, RoutePending } from './components/shared/RouteFallbacks'
 import { APP_BASE, APP_REWRITE } from './lib/appBase'
+import { announceArrivals } from './lib/arrivalFocus'
 import {
   initBrowserObservability,
   installChunkRecovery,
@@ -125,6 +126,9 @@ const whenIdle = (run: () => void): void => {
   if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 5000 })
   else setTimeout(run, 2000)
 }
+// Each new page of a client-side navigation is said, and its heading focused.
+announceArrivals(router)
+
 const stopWaiting = router.subscribe('onResolved', () => {
   stopWaiting()
   void firstRender.then(() => whenIdle(() => void preloadGameData('all', 'full')))
