@@ -16,7 +16,7 @@
 
 /**
  * The attribute that marks the button, or a section's permalink
- * (`astro/lib/headingAnchors.tsx`); its status is the element right after it.
+ * (`src/lib/headingAnchors.tsx`); its status is the element right after it.
  */
 export const SHARE_PAGE_ATTRIBUTE = 'data-share-page'
 

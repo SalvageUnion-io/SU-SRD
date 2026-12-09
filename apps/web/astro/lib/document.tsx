@@ -11,11 +11,11 @@
 
 import { renderToStaticMarkup } from 'react-dom/server'
 import { SITE_URL } from '../../src/lib/constants'
+import { anchorHeadings } from '../../src/lib/headingAnchors'
 import { BaseLayout } from '../../src/reference/layouts/BaseLayout'
 import type { BuiltAssets, PageModule } from '../../src/reference/types'
 import type { CollectedIslands } from '../../src/runtime/Island'
 import { beginIslandCollection, endIslandCollection } from '../../src/runtime/Island'
-import { anchorHeadings } from './headingAnchors'
 import type { AstroParams } from './routePath'
 import { fillPattern, withTrailingSlash } from './routePath'
 

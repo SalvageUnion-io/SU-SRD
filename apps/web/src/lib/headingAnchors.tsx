@@ -2,7 +2,7 @@
  * Section permalinks: every `<h2>` and `<h3>` a page renders gets a stable
  * `id`, and a quiet copy-link control at its end.
  *
- * One pass over the rendered body (`document.tsx`), so every page, every
+ * One pass over the rendered body (`astro/lib/document.tsx`), so every page, every
  * component's heading and the changelog's days are covered by one rule rather
  * than each heading remembering its own. An `id` a heading already carries
  * (`tree-hacking`) is kept; any other is its text as a slug (`hacking-kit`,
@@ -21,9 +21,9 @@
 import { Check, Link } from 'lucide-react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { nameToSlug } from 'salvageunion-reference'
-import { iconSize } from '../../src/design/tokens'
-import { SHARE_PAGE_ATTRIBUTE } from '../../src/lib/sharePage'
-import { referenceCopy } from '../../src/messages/reference'
+import { iconSize } from '../design/tokens'
+import { referenceCopy } from '../messages/reference'
+import { SHARE_PAGE_ATTRIBUTE } from './sharePage'
 
 const TAG = /<(\/?)([a-zA-Z][a-zA-Z0-9-]*)([^>]*)>/g
 const ID = /\sid="([^"]*)"/
@@ -31,13 +31,6 @@ const HEADINGS: ReadonlySet<string> = new Set(['h2', 'h3'])
 const INTERACTIVE: ReadonlySet<string> = new Set(['a', 'button'])
 /** A heading drawn for a screen reader alone, or hidden: no control to press. */
 const HIDDEN = /su-sr-only|\shidden(?:=|\s|$)|aria-hidden="true"/
-
-const ICONS = renderToStaticMarkup(
-  <>
-    <Link aria-hidden="true" size={iconSize.mini} className="su-permalink__rest" />
-    <Check aria-hidden="true" size={iconSize.mini} className="su-permalink__done" />
-  </>
-)
 
 const ENTITIES: Record<string, string> = {
   '&amp;': '&',
@@ -58,14 +51,22 @@ function textOf(markup: string): string {
     .trim()
 }
 
-function escapeAttribute(value: string): string {
-  return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
-}
-
 /** The control a heading ends with, and its polite status. */
 function permalink(id: string, name: string): string {
-  const label = escapeAttribute(referenceCopy('copySectionLink', { name }))
-  return `<a class="su-permalink su-focus-ring" href="#${id}" ${SHARE_PAGE_ATTRIBUTE}="" aria-label="${label}">${ICONS}</a><span role="status" class="su-sr-only"></span>`
+  return renderToStaticMarkup(
+    <>
+      <a
+        className="su-permalink su-focus-ring"
+        href={`#${id}`}
+        {...{ [SHARE_PAGE_ATTRIBUTE]: '' }}
+        aria-label={referenceCopy('copySectionLink', { name })}
+      >
+        <Link aria-hidden="true" size={iconSize.mini} className="su-permalink__rest" />
+        <Check aria-hidden="true" size={iconSize.mini} className="su-permalink__done" />
+      </a>
+      <span role="status" className="su-sr-only" />
+    </>
+  )
 }
 
 type Open = { start: number; tag: string; attrs: string; bare: boolean; interactive: boolean }
