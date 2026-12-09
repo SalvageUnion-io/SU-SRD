@@ -314,6 +314,8 @@ function SchemaViewer({
     [sourceFilter, treeFilter, traitFilter, rangeFilter, actionFilter, nameFilter].some(
       (filter) => filter !== ''
     )
+  // A sorted List offers its way back on the rail's status line.
+  const backTo = view === 'list' && filters.sort != null ? (byName ? 'az' : 'book') : undefined
   // A choice from a menu (or Weapons only) folds a phone's open panel, so the
   // list it changed is in view (r5 E8); the Tech Levels are picked several at
   // a time, so the panel stays open for them. Wider, the facets never fold.
@@ -365,10 +367,17 @@ function SchemaViewer({
       view={view}
       actions={serverRender ? undefined : railActions}
       awaitsIsland={serverRender}
-      // What is filtered, while something is: a token per filter that
-      // removes it, and Clear all, after the count on the rail's status line.
+      // After the count: a token per filter that removes it, and Clear all;
+      // a sorted List's way back to its own order.
       status={
-        hasActiveFilters && <ListingFilterStatus techLevels={orderedTechLevels} filters={filters} />
+        (hasActiveFilters || backTo) && (
+          <ListingFilterStatus
+            techLevels={orderedTechLevels}
+            filters={filters}
+            filtered={hasActiveFilters}
+            backTo={backTo}
+          />
+        )
       }
     />
   )
@@ -460,14 +469,8 @@ function SchemaViewer({
                       plain={!group.label || group.label === band?.title}
                       items={group.items}
                       all={hasActiveFilters ? unfiltered.get(group.key) : undefined}
-                      order={{
-                        sort: filters.sort,
-                        sortBy: filters.sortBy,
-                        clear: filters.clearSort,
-                      }}
+                      order={{ sort: filters.sort, sortBy: filters.sortBy }}
                       phone={{ columns: filters.columns, setColumns: filters.setColumns }}
-                      orderNote={groupIndex === 0}
-                      byName={byName}
                     />
                   ) : treeTracks.get(group.key) ? (
                     <ReferenceAbilityTrack

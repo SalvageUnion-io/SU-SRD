@@ -23,7 +23,10 @@ test.describe('Reference print', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Chassis' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Forge' })).toBeVisible()
     await expect(page.locator('.su-union-bar')).toBeHidden()
-    await expect(page.locator('.su-footer .su-chapter-foot__row')).toBeHidden()
+    // The footer's map and its licence row alike.
+    for (const row of await page.locator('.su-footer .su-chapter-foot__row').all()) {
+      await expect(row).toBeHidden()
+    }
     await expect(page.getByRole('button', { name: 'Catalog' })).toBeHidden()
     // A column keeps its label: it is the table's head.
     await expect(page.getByRole('button', { name: /^Sort by SP/ })).toBeVisible()
@@ -37,7 +40,10 @@ test.describe('Reference print', () => {
     await page.emulateMedia({ media: 'print' })
     await expect(page.getByRole('heading', { level: 1, name: 'Hacker' })).toBeVisible()
     await expect(page.locator('.su-union-bar')).toBeHidden()
-    await expect(page.locator('.su-footer .su-chapter-foot__row')).toBeHidden()
+    // The footer's map and its licence row alike.
+    for (const row of await page.locator('.su-footer .su-chapter-foot__row').all()) {
+      await expect(row).toBeHidden()
+    }
     // It says where it came from: the book and page, and its address (r5 E9).
     await expect(page.locator('.su-footer__citation')).toBeVisible()
     await expect(page.locator('.su-footer__address')).toHaveText(/\/classes\/hacker\/$/)

@@ -180,11 +180,12 @@ export function HomeHero() {
           >
             {slide.art && (
               // An <img>, not a background, so a phone takes the 880px
-              // derivative and the first slide (the page's LCP) loads first.
+              // derivative (1760px at 3x, never the whole master) and the
+              // first slide (the page's LCP) loads first.
               <img
                 className="su-front__show-art"
                 src={slide.art.url}
-                srcSet={`${assetDerivativeUrl(slide.art.url, 880)} 880w, ${slide.art.url} 2400w`}
+                srcSet={`${assetDerivativeUrl(slide.art.url, 880)} 880w, ${assetDerivativeUrl(slide.art.url, 1760)} 1760w, ${slide.art.url} 2400w`}
                 sizes="100vw"
                 alt=""
                 decoding="async"
@@ -294,10 +295,10 @@ export function HomeHero() {
           </Button>
         </nav>
       </div>
-      {/* The show's controls, bare icons at its lower left: Previous, Pause
+      {/* The show's controls, icons on their plate at its lower left: Previous, Pause
           (WCAG 2.2.2; Pause at rest, Play once pressed), Next. Hidden until
           the page's script can press them. */}
-      <div className="su-front__show-controls" data-show-controls="" hidden>
+      <div className="su-front__show-controls su-grain--paper" data-show-controls="" hidden>
         <Button
           variant="default"
           size="full"

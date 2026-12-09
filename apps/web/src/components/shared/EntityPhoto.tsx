@@ -22,7 +22,7 @@ import { PhotoRefused, shrinkPhoto, uploadPhoto } from '../../lib/photos/uploadP
 import { sharedCopy } from '../../messages/components-shared'
 import { assetSrcSetFor, Button, EmptyState, tokens } from '../index'
 
-/** Default art from the artwork CDN, which serves `-440q80`/`-880q80` derivatives. */
+/** Default art from the artwork CDN, which serves `-440q80`/`-880q80`/`-1760q80` derivatives. */
 export type DefaultArt = { url: string; alt: string }
 
 type EntityPhotoProps = {

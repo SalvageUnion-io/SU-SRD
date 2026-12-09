@@ -135,6 +135,26 @@
   color: var(--su-bar-fg);
 }
 
+/* Thumb first (ruleset §4.6: touch takes a bigger Size): under a coarse
+   pointer, and at a phone's width whatever the pointer, every control in the
+   bar is a Full target: its tabs, search, account controls and menu buttons.
+   The mark's tile keeps its drawn size inside its larger target. */
+@media (pointer: coarse), not (width >= 40rem) {
+  .su-union-bar {
+    --su-union-bar-control: var(--size-full);
+  }
+
+  .su-union-bar__mark {
+    height: calc(var(--size-compact) - var(--space-4));
+    width: calc(var(--size-compact) - var(--space-4));
+  }
+
+  .su-union-bar .su-header-menu-trigger {
+    min-height: var(--size-full);
+    min-width: var(--size-full);
+  }
+}
+
 /* On a phone the switcher is centred on the bar, between
    the mark and the controls whatever their width. */
 @media not (width >= 40rem) {

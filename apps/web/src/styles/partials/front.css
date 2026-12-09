@@ -79,11 +79,20 @@
     grid-column: 1;
   }
 
+  /* One block of equal buttons, two to a line: with an odd count the first
+     (the rust one) takes the whole top line, so the block never ends ragged. */
   .su-front-pitch__actions {
     grid-column: 2;
     grid-row: 1;
-    justify-content: flex-end;
     max-width: 30rem;
+  }
+
+  .su-front-pitch__actions > * {
+    flex: 1 1 calc(50% - var(--space-8));
+  }
+
+  .su-front-pitch__actions > :first-child:nth-last-child(2n + 1) {
+    flex-basis: 100%;
   }
 
   .su-front-pitch__note {
@@ -134,7 +143,9 @@ body:has(.su-front--show) main {
   background-color: var(--color-ink);
   flex: 1 1 auto;
   isolation: isolate;
-  min-height: 28rem;
+  /* The screen under the Union bar, with the foot's edge in view under it:
+     the footer's map waits below, never squeezing the art. */
+  min-height: max(28rem, calc(100svh - var(--space-64)));
   position: relative;
 }
 
@@ -193,9 +204,11 @@ body:has(.su-front--show) main {
   z-index: 2;
 }
 
-/* The site's name on its cut-out at the left. */
+/* The site's name on its cut-out at the left, its two actions under it on
+   one block of the same width: the name and the actions are one lockup, never
+   two steps of ink. */
 .su-front__show-brand {
-  align-items: flex-start;
+  align-items: stretch;
   display: flex;
   flex-direction: column;
 }
@@ -394,11 +407,16 @@ html[data-srd-signed-in] .su-front__show-name {
 
 /* The controls at the show's lower left, on the art: Previous, Pause, Next,
    each a square with its icon alone (Pause at rest, Play once pressed). */
+/* The show's controls on their own plate in the slides' dress (paper on
+   ink-deep, notched into the footer as a slide's words are), so they read on
+   every painting, light sky or dark. */
 .su-front__show-controls {
-  bottom: var(--space-12);
+  background-color: var(--color-ink-deep);
+  bottom: 0;
   display: flex;
   gap: var(--space-4);
   left: var(--su-shell-edge, var(--space-24));
+  padding: var(--space-4);
   position: absolute;
   z-index: 2;
 }
@@ -413,7 +431,7 @@ html[data-srd-signed-in] .su-front__show-name {
   padding: 0;
 }
 
-/* Hollow: a paper glyph alone over the art, no frame, a faint paper wash
+/* Hollow: a paper glyph alone on its plate, no frame, a faint paper wash
    under the pointer. */
 .su-front__show-control.su-btn--default {
   background-color: transparent;
@@ -457,7 +475,8 @@ html[data-srd-signed-in] .su-front__show-name {
 /* A phone: the plates span the width. */
 @media not (width >= 40rem) {
   .su-front__show {
-    min-height: 36rem;
+    /* A phone's bar carries the search too: twice the room. */
+    min-height: max(36rem, calc(100svh - var(--space-64) * 2));
   }
 
   .su-front__show-head {
@@ -472,7 +491,6 @@ html[data-srd-signed-in] .su-front__show-name {
   /* The controls in a row at the foot of the art, under the plate, never
      over the picture (RR7-14); each keeps the act's Full height (§4.7). */
   .su-front__show-controls {
-    bottom: var(--space-8);
     left: var(--space-12);
   }
 
@@ -546,4 +564,9 @@ html[data-srd-signed-in] .su-front__show-name {
   display: flex;
   margin-bottom: var(--space-6);
   margin-left: auto;
+}
+
+/* The show's fixed controls (Pause and its peers) share their plate's line. */
+.su-front__show-fixed .su-front__show-act.su-btn {
+  flex: 1 1 auto;
 }

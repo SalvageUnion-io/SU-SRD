@@ -26,7 +26,7 @@ function page(): PageResult {
       breadcrumbs: [SRD_CRUMB, { name: pagesCopy('searchResults'), url }],
     },
     children: (
-      <DocPage title={pagesCopy('searchResults')} measure="64rem" gap={space[24]}>
+      <DocPage title={pagesCopy('searchResults')} measure="full" gap={space[24]}>
         {/* Holds the list's room until it arrives (`.su-search-results`, shared.css). */}
         <div className="su-search-results">
           <Island name="SearchResultsIsland" client="load" props={{}}>

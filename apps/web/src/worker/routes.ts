@@ -75,8 +75,34 @@ async function auth(request: Request, env: Env): Promise<Response> {
       }),
     testAuth: env.TEST_AUTH === 'true',
   })
+  if (res?.status === 503 && request.method === 'GET' && isPage(request)) {
+    return unavailablePage(request, env, res)
+  }
   return res ?? serveMiss(request, env)
 }
+
+/** A navigation, not a script's fetch: it wants a page to read. */
+function isPage(request: Request): boolean {
+  return (request.headers.get('accept') ?? '').includes('text/html')
+}
+
+/**
+ * Sign-in with no Discord client set, pressed by a reader: the site's own
+ * page saying so (`/sign-in-unavailable`), still a 503 so a check of the
+ * route reads the same as before.
+ */
+async function unavailablePage(request: Request, env: Env, plain: Response): Promise<Response> {
+  const page = await env.ASSETS.fetch(
+    new Request(new URL(SIGN_IN_UNAVAILABLE_PAGE, request.url), { method: 'GET' })
+  )
+  if (!page.ok) return plain
+  const headers = new Headers(page.headers)
+  headers.set('cache-control', 'no-store')
+  return new Response(page.body, { status: 503, headers })
+}
+
+/** The built page `unavailablePage` answers with. */
+const SIGN_IN_UNAVAILABLE_PAGE = '/sign-in-unavailable/'
 
 /** `/__rooms/*`: the rooms answer for themselves. */
 function roomsRoute(request: Request, env: Env): Promise<Response> {

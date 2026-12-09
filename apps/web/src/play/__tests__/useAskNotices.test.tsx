@@ -28,7 +28,7 @@ describe('a roll asked of the seat', () => {
     const { result } = renderHook(() => useAskNotices('g1', ASK, true))
     expect(result.current).toHaveLength(1)
     expect(result.current[0]?.title).toBe('The Mediator asks you to roll Core Mechanic')
-    render(<>{result.current[0]?.actions}</>)
+    render(<div>{result.current[0]?.actions}</div>)
     expect(screen.getByRole('link').getAttribute('href')).toContain('p1')
     cleanup()
   })
@@ -38,7 +38,7 @@ describe('a roll asked of the seat', () => {
     const heard: { name: string; roll: boolean }[] = []
     const stop = onPlayTableAsked((name, ask) => heard.push({ name, roll: ask.roll }))
     const { result } = renderHook(() => useAskNotices('g1', ASK, true))
-    render(<>{result.current[0]?.actions}</>)
+    render(<div>{result.current[0]?.actions}</div>)
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Roll Core Mechanic' }))
     })

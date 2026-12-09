@@ -34,6 +34,7 @@ import { builtAssetUrl, ELDRIDGE_COAST_MAP } from '../../lib/builtAssets'
 import { SITE_URL, WEBSITE } from '../../lib/constants'
 import { BOLD, PROSE } from '../../lib/docPageStyles'
 import { pageTitle } from '../../lib/pageTitle'
+import { componentsCopy } from '../../messages/components'
 import { pagesCopy } from '../../messages/reference-pages'
 import { Island } from '../../runtime/Island'
 import { DocPage } from '../DocPage'
@@ -53,6 +54,18 @@ function repoRootFile(name: string): string {
 const aboutJrvsMd = readFileSync(repoRootFile('ABOUT_JRVS.md'), 'utf8')
 const llmStatementMd = readFileSync(repoRootFile('LLM_STATEMENT.md'), 'utf8')
 const specialThanksMd = readFileSync(repoRootFile('SPECIAL_THANKS.md'), 'utf8')
+
+/** A markdown document's first heading, as its section's `h2` reads. */
+const headingOf = (markdown: string) => /^#{1,6}\s+(.+?)\s*$/m.exec(markdown)?.[1] ?? ''
+
+/** The page's sections, in its order, for its "On this page". */
+const CONTENTS = [
+  pagesCopy('whatIsThis'),
+  headingOf(aboutJrvsMd),
+  componentsCopy('supportTheProject'),
+  headingOf(specialThanksMd),
+  headingOf(llmStatementMd),
+].filter(Boolean)
 
 /** The source both tools are built from, as the LLM statement below links it. */
 const REPO_URL = 'https://github.com/SalvageUnion-io/SU-SRD'
@@ -190,7 +203,12 @@ function page({ builtAssets }: RouteContext<Record<string, string>, unknown>): P
     },
     children: (
       <>
-        <DocPage title={pagesCopy('aboutTheSalvageUnionSrd')} measure="64rem" gap={space[32]}>
+        <DocPage
+          title={pagesCopy('aboutTheSalvageUnionSrd')}
+          measure="64rem"
+          gap={space[32]}
+          contents={CONTENTS}
+        >
           {/* The dedication, carved into a torn-off hull panel */}
           <div className="su-pilot-panel-shadow">
             <div className="su-pilot-panel" style={PANEL}>

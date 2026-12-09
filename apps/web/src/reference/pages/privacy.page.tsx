@@ -23,6 +23,19 @@ const AFTER_LIST = { marginTop: space[8] }
 
 const LAST_UPDATED = '7 December 2026'
 
+/** The page's h2s, in order: its "On this page" rail. */
+const CONTENTS = [
+  pagesCopy('yourAccount'),
+  pagesCopy('whatWeStore'),
+  pagesCopy('whereItIsKept'),
+  pagesCopy('whoCanSeeIt'),
+  pagesCopy('onYourDevice'),
+  pagesCopy('errorDiagnostics'),
+  pagesCopy('analytics'),
+  pagesCopy('thirdParties'),
+  pagesCopy('exportAndDelete'),
+]
+
 const TITLE = pageTitle(pagesCopy('privacyPolicy'))
 const DESCRIPTION = pagesCopy('sitePrivacyDescription')
 const PAGE_URL = `${SITE_URL}${DOC_PAGES.privacy.href}`
@@ -42,7 +55,12 @@ function page(): PageResult {
       },
     },
     children: (
-      <DocPage title={pagesCopy('sitePrivacyHeading')} measure="48rem" gap={space[24]}>
+      <DocPage
+        title={pagesCopy('sitePrivacyHeading')}
+        measure="48rem"
+        gap={space[24]}
+        contents={CONTENTS}
+      >
         <p style={SMALL_PRINT}>{pagesCopy('lastUpdated', { lastUpdated: LAST_UPDATED })}</p>
 
         <section style={BODY}>

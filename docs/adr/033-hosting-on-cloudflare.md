@@ -9,7 +9,7 @@ The one app's single `su-srd` Worker: [ADR-050](../architecture/one-app.md).
 bot a Worker answering HTTP interactions. Artwork is R2 `su-lp-assets` on the
 custom domain `assets.salvageunion.io` (the `su-assets` Worker it replaced was
 retired in 4.5). Zone rules on that host, descriptions starting "artwork":
-URL rewrites of `*-{440,880}[q80].webp` to `/cdn-cgi/image/width=W,quality=80,format=webp/…`;
+URL rewrites of `*-{440,880,1760}[q80].webp` to `/cdn-cgi/image/width=W,quality=80,format=webp/…`;
 response headers (CORS `*`, CSP `default-src 'none'; sandbox`, the site's
 security headers, `cache-control` immutable on 200 and `no-store` otherwise);
 a cache rule; and a WAF block on `raw.http.request.uri.path` starting

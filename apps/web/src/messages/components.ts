@@ -49,6 +49,11 @@ export const componentsCopy = messages({
     'This page has not been opened on this device, so there is no saved copy of it. Pages you have opened before still open.',
   offlineTryAgain: 'Try again',
   offlineHome: 'Home',
+  signInUnavailable: 'Sign-in unavailable',
+  signInUnavailableLead: 'Sign-in is not set up here.',
+  signInUnavailableBody:
+    'This copy of the site cannot sign anyone in with Discord. Every page of the Reference still opens with no account.',
+  signInUnavailableReference: 'Open the Reference',
   randsumDev: 'Randsum.dev',
   takeAbilitiesFromAnyOfThese: ': take Abilities from any of these.',
   upTo: 'Up to {count}',

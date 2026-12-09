@@ -11,7 +11,7 @@ import { useEntitySurface } from '../entity/entitySurfaceContext'
 import { Mention } from '../entity/forms/Mention'
 import type { LedgerRow, LedgerSort } from '../entity/Ledger'
 import { Ledger } from '../entity/Ledger'
-import { Button, Select } from '../index'
+import { Select } from '../index'
 import type { IndexTerm } from './indexColumns.model'
 import {
   DENSE_COLUMNS,
@@ -78,23 +78,18 @@ type IndexLedgerProps = {
   all?: readonly RefEntity[]
   /**
    * The listing's sort, where it keeps one (in the URL, `useListingFilters`):
-   * `sort`, what a pressed column asks, and the way back to the book's order.
+   * `sort`, and what a pressed column asks.
    * Without it the Ledger keeps its own.
    */
   order?: {
     sort: LedgerSort | undefined
     sortBy: (key: string, highFirst?: boolean) => void
-    clear: () => void
   }
-  /** The items come A to Z, not in the book's order (a tree listing's List): the way back says so. */
-  byName?: boolean
   /**
    * The columns a phone's row shows, where the reader chose them, and the
    * choice. With it the List offers its Columns control on a phone (RR-06).
    */
   phone?: { columns: readonly string[]; setColumns: (keys: readonly string[]) => void }
-  /** Once sorted, the way back to the book's order above the list (the first of a listing's lists). */
-  orderNote?: boolean
 }
 
 export function IndexLedger({
@@ -105,8 +100,6 @@ export function IndexLedger({
   all = items,
   order,
   phone,
-  orderNote = false,
-  byName = false,
 }: IndexLedgerProps) {
   const surface = useEntitySurface()
   // The listing's own order (the book's) until the reader sorts.
@@ -198,20 +191,10 @@ export function IndexLedger({
   return (
     <>
       {/* No caption says the order: the sorted column's head marks it
-          (`aria-sort`). Once sorted, the way back stands above the list, in a
-          line always drawn at its height, so a sort moves nothing (K17). */}
-      {orderNote && (
-        <p className="su-listing__order">
-          {sort && order && (
-            <Button variant="ghost" size="compact" onClick={order.clear}>
-              {islandsCopy(byName ? 'backToAzOrder' : 'backToBookOrder')}
-            </Button>
-          )}
-        </p>
-      )}
+          (`aria-sort`); the way back stands on the rail's status line. */}
       {phone && shown.length > PHONE_COLUMNS && (
         <fieldset className="su-listing__columns">
-          <legend>{islandsCopy('columns')}</legend>
+          <legend className="su-sr-only">{islandsCopy('columns')}</legend>
           {Array.from({ length: PHONE_COLUMNS }, (_, slot) => (
             <Select
               // biome-ignore lint/suspicious/noArrayIndexKey: the row's two fixed slots

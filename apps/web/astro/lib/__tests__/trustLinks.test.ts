@@ -18,7 +18,7 @@ const anchors = (html: string): string[] => html.match(/<a\b[^>]*>/g) ?? []
 /** The site pages a document's footer links (its Site nav, not a citation's books), in order. */
 function footerLinks(html: string): string[] {
   const footer = /<footer[\s\S]*<\/footer>/.exec(html)?.[0] ?? ''
-  const nav = /<nav aria-label="Site">[\s\S]*?<\/nav>/.exec(footer)?.[0] ?? ''
+  const nav = /<nav aria-label="Site"[^>]*>[\s\S]*?<\/nav>/.exec(footer)?.[0] ?? ''
   return anchors(nav).map((tag) => /href="([^"]*)"/.exec(tag)?.[1] ?? '')
 }
 

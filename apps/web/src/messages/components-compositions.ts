@@ -46,6 +46,7 @@ export const compositionsCopy = messages({
   salvageUnionIsCopyrightedBy:
     'Salvage Union is copyrighted by Leyline Press. Salvage Union and the “Powered by Salvage” logo are used with permission of Leyline Press, under the Salvage Union Open Game Licence 1.0b. All Workshop Manual Images are used with special permission from Leyline Press.',
   site: 'Site',
+  unofficialFanProject: '{site} is an unofficial fan project, not affiliated with Leyline Press.',
   installApp: 'Install app',
   installHow: 'To install, open the Share menu and choose Add to Home Screen.',
   poweredBySalvage: 'Powered by Salvage',
