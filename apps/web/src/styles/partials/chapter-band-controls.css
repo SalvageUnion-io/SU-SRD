@@ -283,55 +283,6 @@
   }
 }
 
-/* A phone's show page with no stamps on its band: the action shares the
-   title's line, at its bottom-right corner, where the two fit (C2b: the head
-   is never taller than it must be); where they do not, the fit sends it to
-   the body's first row. The row runs forward here, so the title leads the
-   line it notches into the page from, and a spring (no width of its own, so
-   the fit never counts it) takes the line's free room between them. */
-@media not (width >= 40rem) {
-  .su-chapter-band[data-aside='notch']
-    .su-chapter-band__row[data-chip-fill]:has(> .su-chapter-band__action):not(
-      :has([data-fill-item]:not(.su-chapter-band__action))
-    ) {
-    flex-direction: row;
-    flex-wrap: wrap-reverse;
-    /* An action on a line of its own stands flush right. */
-    justify-content: flex-end;
-  }
-
-  .su-chapter-band[data-aside='notch']
-    .su-chapter-band__row[data-chip-fill]:has(> .su-chapter-band__action):not(
-      :has([data-fill-item]:not(.su-chapter-band__action))
-    )
-    > [data-fill-name] {
-    /* Its own width, never narrower than its trail, so the trail stays one line. */
-    flex: none;
-    margin-inline-end: 0;
-    order: -2;
-  }
-
-  .su-chapter-band[data-aside='notch']
-    .su-chapter-band__row[data-chip-fill]:has(> .su-chapter-band__action):not(
-      :has([data-fill-item]:not(.su-chapter-band__action))
-    )::after {
-    content: '';
-    flex: 1 0 0;
-    order: -1;
-  }
-
-  .su-chapter-band[data-aside='notch']
-    .su-chapter-band__row[data-chip-fill]:has(> .su-chapter-band__action):not(
-      :has([data-fill-item]:not(.su-chapter-band__action))
-    )
-    > .su-chapter-band__action {
-    /* Under `wrap-reverse`, `flex-start` is the line's foot. */
-    align-self: flex-start;
-    flex: none;
-    order: 0;
-  }
-}
-
 /* The page's trail on its band (`ChapterBandTrail`): the notch's kicker, at
    every width, on the cut-out above the name (`.su-chapter-band__plate`). The
    ancestors in small ink caps, each followed by `//` (`SRD//CHASSIS//`); the

@@ -136,21 +136,22 @@
 }
 
 /* Thumb first (ruleset §4.6: touch takes a bigger Size): under a coarse
-   pointer, and at a phone's width whatever the pointer, the bar's tabs, its
-   mark and its menu button are Full targets. The mark's tile keeps its drawn
-   size inside its larger target. */
+   pointer, and at a phone's width whatever the pointer, every control in the
+   bar is a Full target: its tabs, search, account controls and menu buttons.
+   The mark's tile keeps its drawn size inside its larger target. */
 @media (pointer: coarse), not (width >= 40rem) {
-  .su-union-bar__tab,
-  .su-union-bar__brand,
-  .su-union-bar__mobile .su-btn--icon-only,
-  .su-union-bar__mobile .su-nav-drawer__trigger {
-    height: var(--size-full);
+  .su-union-bar {
+    --su-union-bar-control: var(--size-full);
   }
 
-  .su-union-bar__brand,
-  .su-union-bar__mobile .su-btn--icon-only,
-  .su-union-bar__mobile .su-nav-drawer__trigger {
-    width: var(--size-full);
+  .su-union-bar__mark {
+    height: calc(var(--size-compact) - var(--space-4));
+    width: calc(var(--size-compact) - var(--space-4));
+  }
+
+  .su-union-bar .su-header-menu-trigger {
+    min-height: var(--size-full);
+    min-width: var(--size-full);
   }
 }
 
@@ -176,7 +177,7 @@
    under that (a phone zoomed to 200%) the names wrap, as they must. */
 @media not (width >= 40rem) {
   .su-union-bar__switch {
-    max-width: calc(100% - 2 * (var(--size-full) + var(--space-16)));
+    max-width: calc(100% - 2 * (var(--su-union-bar-control) + var(--space-16)));
     width: max-content;
   }
 }
@@ -188,7 +189,7 @@
   .su-union-bar__tab[data-short] {
     justify-content: center;
     padding-inline: 0;
-    width: var(--size-full);
+    width: var(--su-union-bar-control);
   }
 
   .su-union-bar__tab[data-short] .su-union-bar__tab-long {
