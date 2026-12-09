@@ -28,6 +28,8 @@ type EntityPageHead = {
   source: string | undefined
   /** Facts the structured data adds after its main entity (a tech level). */
   additional?: StructuredData
+  /** When its data last changed (`dataModifiedFor`); none where history cannot say. */
+  dateModified?: string | undefined
   /** The entity's art: the page's hero, which the head preloads. */
   assetUrl: string | undefined
   /**
@@ -103,6 +105,7 @@ export function entityPageHead(head: EntityPageHead): DocumentMeta {
     name,
     description,
     url: canonical,
+    ...(head.dateModified ? { dateModified: head.dateModified } : {}),
     keywords: [...SITE_KEYWORDS, ...head.keywords],
     isPartOf: {
       '@type': head.parentPage.type,

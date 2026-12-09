@@ -21,6 +21,7 @@ import {
 } from '../components/index'
 import { libCopy } from '../messages/lib'
 import { itemHref, patternHref } from './entityHref'
+import { pageTitle } from './pageTitle'
 
 /**
  * og:image canvas. 1200×630 is the size BaseLayout declares for every image the
@@ -67,8 +68,8 @@ export function ogAddress(href: string): string {
 /**
  * The head tags a preview needs beyond the image: `og:title` is the name as
  * the book prints it (the card sets it in caps; the tag is plain text), then
- * its kind and the game, so a shared link says what it is ("Hot · Salvage
- * Union trait", RR7-15),
+ * its kind and the site, the one title pattern (`Hot · Trait ·
+ * SalvageUnion.io`, RR7-15),
  * `og:description` the kind and byline (an entity page says its stats and
  * summary instead, `previewDescriptionFor`), and `theme-color` the band's tone
  * so Discord's side bar matches the card.
@@ -82,10 +83,12 @@ export function ogMetaFor(card: OgCardProps): {
     ogTitle:
       card.kind === 'private'
         ? ogCardTitle(card)
-        : libCopy('previewTitle', {
-            name: displayTitle(ogCardTitle(card)),
-            kind: (card.kicker.split(' · ')[0] ?? card.kicker).toLowerCase(),
-          }),
+        : pageTitle(
+            libCopy('previewTitle', {
+              name: displayTitle(ogCardTitle(card)),
+              kind: card.kicker.split(' · ')[0] ?? card.kicker,
+            })
+          ),
     ogDescription: ogCardDescription(card),
     themeColor: ogCardThemeColor(card),
   }

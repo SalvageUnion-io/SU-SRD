@@ -10,7 +10,8 @@ type BreadcrumbItem = { name: string; url: string }
 export type DocumentMeta = {
   title?: string
   description?: string
-  canonical?: string
+  /** The page's address; `false` for a page that names none (the 404, served at every miss). */
+  canonical?: string | false
   ogType?: string
   ogImage?: string
   ogImageAlt?: string

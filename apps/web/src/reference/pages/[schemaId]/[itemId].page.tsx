@@ -35,6 +35,7 @@ import {
   previewDescriptionFor,
 } from '../../../lib/entityPageHead'
 import { extractStaticEntitySummary, getReferenceEntityData } from '../../../lib/gameData'
+import { dataModifiedFor } from '../../../lib/gitDataDates'
 import { ogCardFor, ogImagePath, ogMetaFor } from '../../../lib/ogCard'
 import { relationsFor, sideLinksOf } from '../../../lib/pageRelations'
 import { pageTitle } from '../../../lib/pageTitle'
@@ -156,6 +157,7 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
       name: itemName,
       description: metaDescription,
       canonical: canonicalUrl,
+      dateModified: dataModifiedFor(schemaId),
       cardImage: `${SITE_URL}${ogImagePath(schemaId, itemId)}`,
       keywords: [schemaName, itemName],
       parentPage: { type: 'CollectionPage', name: pageTitle(schemaName), url: listingUrl },

@@ -70,6 +70,11 @@ function metaContent(html: string, key: string): string | undefined {
 }
 
 describe('document head', () => {
+  it('names the page’s canonical, unless the page names none (the 404, served at every miss)', () => {
+    expect(renderAbout()).toContain(`<link rel="canonical" href="${SITE_URL}/about/"/>`)
+    expect(renderAbout({ canonical: false })).not.toContain('rel="canonical"')
+  })
+
   it('links the base stylesheet last in the head', () => {
     expect(renderAbout()).toContain('<link rel="stylesheet" href="/assets/base-CAFEBABE.css">')
   })

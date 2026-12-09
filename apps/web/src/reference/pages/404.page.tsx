@@ -22,6 +22,8 @@ function page(): PageResult {
       title: pageTitle(pagesCopy('pageNotFoundTitle')),
       description: pagesCopy('thePageYouAreLooking'),
       noindex: true,
+      // Served at every miss, so it names no address of its own.
+      canonical: false,
     },
     children: (
       <NotFound

@@ -142,7 +142,7 @@ export function BaseLayout({ meta, pathname, children, foot }: BaseLayoutProps) 
           description,
           previewDescription: ogDescription,
           url: canonicalUrl,
-          canonical: canonicalUrl,
+          ...(canonical === false ? {} : { canonical: canonicalUrl }),
           type: ogType,
           themeColor,
           image: { url: ogImageUrl, alt: ogImageAlt ?? ogTitle },
