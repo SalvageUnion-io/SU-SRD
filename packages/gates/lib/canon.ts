@@ -74,7 +74,12 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
   '§2.5': ['SlotGrid.test.tsx'],
   '§2.6': ['statOrder.test.tsx', 'ledgerColumns.test.tsx', '_ledger.ts#order'],
   '§3': ['§3.1', '§3.12'],
-  '§3.1': ['tokens/rust-allowlist', 'Btn.test.tsx', '_hierarchy.ts#use-rust'],
+  '§3.1': [
+    'tokens/rust-allowlist',
+    'Btn.test.tsx',
+    '_hierarchy.ts#use-rust',
+    'deleteMech.model.test.ts',
+  ],
   '§3.2': ['R1', 'C11'],
   '§3.3': [
     'Btn.test.tsx',
@@ -179,6 +184,7 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
     'copy/banned-variant',
     'SheetFallback.test.tsx',
     'signInNotice.test.tsx',
+    'failedToast.test.ts',
   ],
   K9: ['chrome/focus-ring', 'focusRing.contrast.test.ts'],
   K10: ['controls/tab-role', 'controls/pressed', '_tabLabels.ts'],
@@ -205,6 +211,8 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
   K21: ['globalDress.test.ts'],
   K22: ['installPrompt.test.ts', 'pwa.test.ts'],
   K23: ['copy/straight-apostrophe'],
+  K27: ['SaveSign.test.tsx', 'unsaved.test.ts'],
+  K28: ['arrivalFocus.test.ts'],
   // ── entity-display-language.md ──
   E1: ['R35'],
   E2: ['R35', 'listingView.test.tsx', 'L9'],
@@ -221,7 +229,7 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
   E16: ['peek-terminal.e2e.ts'],
   E17: ['C2', 'C2b'],
   E19: ['R35'],
-  E20: ['C2b', '_chipStrips.ts#fill', 'surfaces.test.ts'],
+  E20: ['C2b', '_chipStrips.ts#fill', 'surfaces.test.ts', 'EntityPageFrame.test.tsx'],
   E22: ['_chipStrips.ts#align', 'R45'],
   E23: ['peekSize.test.tsx', 'CompactBody.test.tsx'],
   E24: ['_hierarchy.ts#title-size', '_hierarchy.ts#slab-size'],
@@ -363,6 +371,7 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
   R68: ['_fillGrid.ts', 'fill-grid.e2e.ts', 'chrome-tokens/item-grid', 'Grid.test.tsx'],
   R70: ['Sheet-related-units.test.tsx', 'RelatedUnits.test.tsx'],
   R71: ['ruleBreakMark.test.tsx', 'ruleBreaks.test.ts', 'PatternTotals.test.tsx'],
+  R72: ['CharactersLeft.test.tsx'],
 }
 
 /** A law's id as the canon and its citations spell it. */

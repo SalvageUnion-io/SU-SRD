@@ -43,6 +43,7 @@ A gate fails the build unless its rule is **pending** (`e2e/_pendingRules.ts`): 
 - **R67 A guided build asks four things** (N6, R16, L9) — a wizard has at most four steps, each a decision; what the book only tells you is its step's cited `Callout`, never a step. A step's options are a Ledger in select, the pick's card beside it. The bar is a reserved strip, never over content: the budget's count, Cancel, one rust Next.
 - **R70 Related units are one section** (R49) — a sheet's crew, mech, crawler and companions, each a link; in Read even empty, a place per slot.
 - **R71 One rule-breaking mark** — a count over its cap (slots, Cargo, Inventory) wears `RuleBreakMark` by its count, in words; a save toasts what broke, by how much. A printed over-slot pattern wears none.
+- **R72 A limit shows near it** — a box the server limits has `maxLength`; `CharactersLeft` counts only in the last tenth, at least 10 from it.
 
 ## Measures
 
@@ -60,7 +61,7 @@ A gate fails the build unless its rule is **pending** (`e2e/_pendingRules.ts`): 
 - **K5 A notice has one job** — a toast is your own act's: one `Toaster`, one at a time, off dialog heads (an action's 20s, held on hover, focus); a `Banner` a lasting state; a `FieldError` a consequence there. Offline: the bar's `SyncBadge`. Copied is a `Check`, untoasted. No notice wears a roll-tier colour (§3.4).
 - **K6 One loading voice** — `Pending` in a screen, `Skeleton` a known shape, `RoutePending` a route; "Loading <thing>…" (search: "Searching…"), in `loadingCopy` alone; only K3's loops are `@keyframes`; `Pending` shows after `--dur-phase`.
 - **K7 Three dialog widths** — `ModalShell` is narrow (28rem), default (48rem) or page (72rem: the Page, the searcher); no per-dialog `max-width`. One pick dialog (§6.6): `PickDialog`, narrow, its Compacts in select in one radio group (toggles for several), Cancel and the act in `DialogActions`; `RadioCardGroup` only there and in the wizards' steps.
-- **K8 One empty state, one error per job** — `EmptyState` by place (a stamp on a Page or sheet section, quiet in app chrome, inline in a framed list), "No <things> yet."; a crash is `RecoveryPanel`, a missing record `NotFoundPanel` (signed out: its sign-in), a failed act `toast.error`; "Try again", never "Retry"; `role="alert"` only in `FieldError`, `RecoveryPanel` and `Banner`.
+- **K8 One empty state, one error per job** — `EmptyState` by place (a stamp on a Page or sheet section, quiet in app chrome, inline in a framed list), "No <things> yet."; a crash is `RecoveryPanel`, a missing record `NotFoundPanel` (signed out: its sign-in), a failed act `toast.error`; "Try again", never "Retry", offered only where trying again could land; `role="alert"` only in `FieldError`, `RecoveryPanel` and `Banner`.
 - **K9 One focus ring** — every focusable thing shows `--focus-ring-shadow` on `:focus-visible`, in ink, 3:1 on every ground; no outline, underline, dashed, colour-only or `:focus` ring.
 - **K10 Tabs, Segmented, Toggle, Switch by job** — `Tabs` pick a view (`role="tab"` only there), `Segmented` sets a value and `Toggle` is one press (`aria-pressed` only in those two), `Switch` a setting; no tab or segment label clipped.
 - **K11 Icons take their Size** (§5.11) — 12, 14 or 18px from `iconSize` (Mini, Compact, Full), stroke 2; ⋯ `Ellipsis`, close `X`, back `BackLabel` and next `NextLabel` (a chevron and the place's name), a value's change `ArrowRight`; never an arrow or ellipsis character in copy.
@@ -76,4 +77,6 @@ A gate fails the build unless its rule is **pending** (`e2e/_pendingRules.ts`): 
 - **K21 The browser's paint is the site's** — `::selection` is ink on `--color-caution`, `accent-color` ink; once each.
 - **K22 Install is never asked** — the browser's offer is held; the foot's "Install app" shows only while one is. A page with no saved copy, offline: the Offline page, at its address.
 - **K23 One apostrophe** — copy sets ’, never '.
+- **K27 A save answers only when slow** — a quick save says nothing; past 0.7 s "Saving…", then "Saved" for 2 s; leaving asks only while a write is unkept.
+- **K28 An arrival is said** — a new app path says its title politely and focuses its h1; a query or hash change moves nothing.
 - **R52 One muted note** — a lede, hint or note is `Text variant="note"`; no style object pairs a muted ink with a font size.
