@@ -110,7 +110,7 @@ function Column({
     </ul>
   )
   return label ? (
-    <nav className="su-footer__column" aria-label={label}>
+    <nav aria-label={label} className="su-footer__column">
       <p className={HEAD} aria-hidden="true">
         {title}
       </p>
