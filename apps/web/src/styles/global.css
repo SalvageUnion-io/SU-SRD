@@ -25,3 +25,44 @@ html[data-srd-signed-in] .su-sign-in {
 
 /* Buttons, masthead and section headers are the UI library's (`Button`,
    `AppBar`, `ChapterBand` / `Slab`); no srd class restates them. */
+
+/* A section's permalink (`astro/lib/headingAnchors.tsx`): the Link glyph at the
+   heading's end, taking no room (it hangs past the text), seen only on the
+   heading's hover or its own focus, and the Check for a moment after a copy
+   (K5, K18). A touch screen has no hover, so it draws none: nothing unseen
+   takes a press (K14). */
+.su-permalink {
+  align-items: center;
+  color: inherit;
+  display: inline-flex;
+  /* The glyph's 12px (`iconSize.mini`) and its gap, given back after it. */
+  margin-inline: var(--space-4) calc(-12px - var(--space-4));
+  opacity: 0;
+  vertical-align: middle;
+}
+.su-permalink > svg {
+  flex: none;
+}
+.su-permalink:focus-visible,
+.su-permalink[data-copied] {
+  opacity: 1;
+}
+.su-permalink:not([data-copied]) .su-permalink__done,
+.su-permalink[data-copied] .su-permalink__rest {
+  display: none;
+}
+@media (hover: hover) {
+  :is(h2, h3):hover > .su-permalink {
+    opacity: 1;
+  }
+}
+@media (hover: none) {
+  .su-permalink {
+    display: none;
+  }
+}
+@media print {
+  .su-permalink {
+    display: none;
+  }
+}

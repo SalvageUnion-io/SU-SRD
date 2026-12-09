@@ -15,6 +15,7 @@ import { BaseLayout } from '../../src/reference/layouts/BaseLayout'
 import type { BuiltAssets, PageModule } from '../../src/reference/types'
 import type { CollectedIslands } from '../../src/runtime/Island'
 import { beginIslandCollection, endIslandCollection } from '../../src/runtime/Island'
+import { anchorHeadings } from './headingAnchors'
 import type { AstroParams } from './routePath'
 import { fillPattern, withTrailingSlash } from './routePath'
 
@@ -74,7 +75,8 @@ export function renderDocument<Params extends Record<string, string>, Props>(
   const [, head = '', body = ''] = parts
   return {
     head: `${head}<link rel="stylesheet" href="${assets.stylesheet.href}">`,
-    body,
+    // Every section head a link can name (`headingAnchors`).
+    body: anchorHeadings(body),
     islands,
     scriptFont: Boolean(result.meta.preloadScriptFont),
   }
