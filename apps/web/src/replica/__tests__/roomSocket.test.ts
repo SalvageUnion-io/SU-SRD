@@ -4,7 +4,7 @@
  * rows, and a row leaves only when no room still holds it.
  */
 
-import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, jest, test } from 'bun:test'
 import { crawlerFixture, FIXTURE_NOW, pilotFixture } from '../../components/__tests__/fixtures'
 import { ROOM_GONE } from '../../rooms/protocol'
 import { gameScope, getView, hold } from '../replica'
@@ -13,7 +13,9 @@ import {
   gameGone,
   holdGames,
   onRoomOpen,
+  onRoomRefused,
   openRoom,
+  REFUSALS_BEFORE_ASKING,
   RoomDeclined,
   roomOf,
   roomReady,
@@ -282,6 +284,34 @@ describe('openRoom', () => {
     socket.opens()
     expect(heard).toBe(1)
     close()
+  })
+
+  test('a socket refused again and again is heard, so the session can be asked; one that opens starts the count again', () => {
+    jest.useFakeTimers()
+    let heard = 0
+    const stop = onRoomRefused(() => heard++)
+    const close = openRoom('/__rooms/account/socket', 'account')
+    try {
+      const refuse = () => {
+        ;(FakeSocket.all.at(-1) as FakeSocket).onclose?.({ code: 1006 })
+        jest.advanceTimersByTime(30_000)
+      }
+      for (let i = 1; i < REFUSALS_BEFORE_ASKING; i++) refuse()
+      expect(heard).toBe(0)
+      refuse()
+      expect(heard).toBe(1)
+      refuse()
+      expect(heard).toBe(2)
+      // Open, then dropped: a lost network, not a refusal.
+      const socket = FakeSocket.all.at(-1) as FakeSocket
+      socket.opens()
+      socket.onclose?.({ code: 1006 })
+      expect(heard).toBe(2)
+    } finally {
+      close()
+      stop()
+      jest.useRealTimers()
+    }
   })
 
   test('knows a Game the player is no longer in only once their Games are listed', () => {

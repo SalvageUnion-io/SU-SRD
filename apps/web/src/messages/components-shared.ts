@@ -19,6 +19,8 @@ export const sharedCopy = messages({
   offline: 'Offline',
   offlineReadOnly: 'Offline · read-only',
   notConnectedYourGamesAre: 'Not connected — your Games are read-only until the connection returns',
+  signInLapsed: 'You’ve been signed out. Sign in again to carry on.',
+  signInAgain: 'Sign in',
   offlineChangeDeclined: 'A change made offline was not saved: {reason}',
   offlineGameGone: 'its Game has ended, or you are no longer in it',
   somethingWentWrong: 'Something went wrong',

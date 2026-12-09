@@ -3,16 +3,20 @@
  * on each of their Games' rooms, each folded into its own scope
  * (`roomSocket.ts`). Mounted by `ReplicaSync` while live. A socket is signed
  * in by the session cookie on its upgrade, and the player's Games are the
- * Worker's `games.listMine`.
+ * Worker's `games.listMine`. A socket that never opens, again and again, has
+ * the session asked whether it lapsed (`askWhetherLapsed`).
  */
 
 import { useEffect, useRef } from 'react'
-import { useMyPerson } from '../lib/auth/session'
+import { toast } from '../components/containers/toast'
+import { sessionLapsed, signIn, useMyPerson } from '../lib/auth/session'
 import { useAssignmentNotices } from '../lib/games/assignmentNotices'
+import { hereInApp } from '../lib/hereInApp'
+import { sharedCopy } from '../messages/components-shared'
 import { accountSocketPath, gameSocketPath } from '../rooms/routes'
 import { gameScope, serve, TABLES } from './replica'
 import { useGamesQuery } from './roomCalls'
-import { holdGames, openRoom } from './roomSocket'
+import { holdGames, onRoomRefused, openRoom } from './roomSocket'
 import { forgetTableState } from './tableState'
 
 function GameFeed({ gameId }: { gameId: string }) {
@@ -21,9 +25,25 @@ function GameFeed({ gameId }: { gameId: string }) {
   return null
 }
 
+/**
+ * A room refused this tab's socket again and again: the session is asked
+ * whether it still stands. Lapsed, the page is signed out (which closes every
+ * socket, so nothing retries) and the player is told, with the way back in.
+ */
+function askWhetherLapsed(): void {
+  void sessionLapsed().then((lapsed) => {
+    if (!lapsed) return
+    toast(sharedCopy('signInLapsed'), {
+      id: 'session-lapsed',
+      action: { label: sharedCopy('signInAgain'), onClick: () => signIn(hereInApp()) },
+    })
+  })
+}
+
 export function RoomFeed() {
   const person = useMyPerson()
   const games = useGamesQuery('games.listMine', {})
+  useEffect(() => onRoomRefused(askWhetherLapsed), [])
   useEffect(() => {
     if (person === null) return
     return openRoom(accountSocketPath(), 'account')

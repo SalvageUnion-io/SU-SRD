@@ -53,6 +53,24 @@ async function ask(): Promise<void> {
   settle((await res.json()) as SessionAnswer)
 }
 
+/** The question in flight (`sessionLapsed`), so rooms refused together ask once. */
+let asking: Promise<void> | null = null
+
+/**
+ * Ask the Worker again whether the session stands (a room keeps refusing this
+ * tab's socket); answers true when it was signed in and is no longer: the
+ * sign-in lapsed, and the page is now signed out. Unreachable, it answers
+ * false and settles nothing.
+ */
+export async function sessionLapsed(): Promise<boolean> {
+  const was = cached !== null
+  asking ??= ask().finally(() => {
+    asking = null
+  })
+  await asking
+  return was && !state.isLoading && cached === null
+}
+
 function start(): void {
   if (started || typeof window === 'undefined') return
   started = true

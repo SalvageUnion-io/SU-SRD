@@ -15,9 +15,8 @@ import { SESSION_KEY } from '../storedSession'
 // A copy of its own: the session is the page's, and another file in the run
 // may have started the shared one already.
 const FRESH = '../session.ts?fresh'
-const { deleteAccount, signIn, signOut, testSignIn, useMyPerson, useSession } = (await import(
-  FRESH
-)) as typeof import('../session')
+const { deleteAccount, sessionLapsed, signIn, signOut, testSignIn, useMyPerson, useSession } =
+  (await import(FRESH)) as typeof import('../session')
 
 type Answer = Response | Error
 let answers: Answer[] = []
@@ -85,6 +84,34 @@ describe('useSession', () => {
     await waitFor(() => expect(result.current.isAuthenticated).toBe(true))
     expect(localStore()?.getItem(SESSION_KEY)).toBe('user1')
     expect(renderHook(() => useMyPerson()).result.current).toBe('d1')
+  })
+})
+
+describe('sessionLapsed', () => {
+  test('a session the Worker still holds has not lapsed; one it no longer does signs the page out', async () => {
+    const { result } = renderHook(() => useSession())
+    answers = [json({ account: 'user1', person: 'd1' })]
+    expect(await sessionLapsed()).toBe(false)
+    answers = [new TypeError('offline')]
+    expect(await sessionLapsed()).toBe(false)
+    expect(result.current.isAuthenticated).toBe(true)
+
+    answers = [new Response(null, { status: 401 })]
+    let lapsed = false
+    await act(async () => {
+      lapsed = await sessionLapsed()
+    })
+    expect(lapsed).toBe(true)
+    expect(result.current.isAuthenticated).toBe(false)
+    // Signed out already, it has nothing left to lapse.
+    answers = [new Response(null, { status: 401 })]
+    expect(await sessionLapsed()).toBe(false)
+
+    answers = [json({ account: 'user1', person: 'd1' })]
+    await act(async () => {
+      await sessionLapsed()
+    })
+    expect(result.current.isAuthenticated).toBe(true)
   })
 })
 
