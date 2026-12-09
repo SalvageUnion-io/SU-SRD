@@ -20,6 +20,8 @@ import sitemap from '@astrojs/sitemap'
 import type { AstroIntegration } from 'astro'
 import { appPath } from '../../src/lib/appBase'
 import { SITE_URL } from '../../src/lib/constants'
+import { readChangelog } from '../../src/lib/gitChangelog'
+import { dataModifiedFor } from '../../src/lib/gitDataDates'
 
 /**
  * The pages kept out of the sitemap: the 404, the og card's screenshot
@@ -51,9 +53,26 @@ export function passesSitemapFilter(page: string): boolean {
   )
 }
 
+/**
+ * A page's `<lastmod>`, only where history says it: an entity's page, its
+ * patterns' and its schema's listing carry the date its data last changed
+ * (`dataModifiedFor`), the changelog its newest day. Any other page, or a
+ * shallow clone, carries none rather than a guess.
+ */
+export function lastmodFor(page: string): string | undefined {
+  const [first] = new URL(page).pathname.split('/').filter(Boolean)
+  if (!first) return undefined
+  if (first === 'changelog') return readChangelog()[0]?.date
+  return dataModifiedFor(first)
+}
+
 export function siteSitemap(): AstroIntegration {
   return sitemap({
     filter: passesSitemapFilter,
+    serialize(item) {
+      const lastmod = lastmodFor(item.url)
+      return lastmod ? { ...item, lastmod } : item
+    },
     customSitemaps: [`${SITE_URL}${appPath('/sitemap.xml')}`],
   })
 }

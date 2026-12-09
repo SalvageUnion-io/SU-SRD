@@ -331,6 +331,7 @@ export function SearchIsland({ navigate, variant = 'bar' }: SearchIslandProps = 
         optionId={optionId}
         modelOf={(result) => models.get(result.id)}
         target={{ href: resultUrl }}
+        query={query}
         style={hero ? LISTBOX_HERO : LISTBOX_BAR}
         none={
           suggestion ? (

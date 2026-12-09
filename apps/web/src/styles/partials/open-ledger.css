@@ -21,11 +21,17 @@
   vertical-align: baseline;
 }
 
-/* The head row: the label on its rule, the column labels at the rule's end. */
+/* The head row: the label on its rule, the column labels at the rule's end.
+   It stays at the top of the view while its rows scroll under it, on the
+   ground it stands on. */
 .su-open thead th {
+  background-color: var(--su-ground);
   border-bottom: var(--bw-pill) solid var(--color-ink);
   padding-bottom: var(--space-4);
+  position: sticky;
+  top: 0;
   vertical-align: bottom;
+  z-index: 1;
 }
 
 .su-open__title {

@@ -4,7 +4,6 @@
  */
 
 import { truncate } from 'salvageunion-reference'
-import { assetDerivativeUrl } from 'salvageunion-reference/assetDerivatives'
 import { assetSrcSetFor, heroImageSizes } from '../components/index'
 import { libCopy } from '../messages/lib'
 import type { DocumentMeta, StructuredData } from '../reference/types'
@@ -29,12 +28,14 @@ type EntityPageHead = {
   source: string | undefined
   /** Facts the structured data adds after its main entity (a tech level). */
   additional?: StructuredData
+  /** When its data last changed (`dataModifiedFor`); none where history cannot say. */
+  dateModified?: string | undefined
   /** The entity's art: the page's hero, which the head preloads. */
   assetUrl: string | undefined
   /**
    * The entity's own link-preview card, absolute (`ogImagePath`): its
-   * `og:image` when it has no art, rendered on request by the Worker
-   * (`src/worker/referenceOgImage.ts`).
+   * `og:image`, its art inside it when it has art, rendered on request by the
+   * Worker (`src/worker/referenceOgImage.ts`).
    */
   cardImage: string
   /** The link preview's words and colour (`ogMetaFor`). */
@@ -72,9 +73,6 @@ export function metaDescriptionOf(prose: string): string {
 /** A preview's room for words: Discord and Slack show about this much. */
 const PREVIEW_DESCRIPTION_MAX = 200
 
-/** The art's width in a preview: the widest the artwork CDN renders. */
-const PREVIEW_ART_WIDTH = 880
-
 /**
  * What a shared link says of an entity: its kind and stats as its page prints
  * them, its traits, then its own summary ("System · TL 4, RNG Long, DMG 9 SP
@@ -107,6 +105,7 @@ export function entityPageHead(head: EntityPageHead): DocumentMeta {
     name,
     description,
     url: canonical,
+    ...(head.dateModified ? { dateModified: head.dateModified } : {}),
     keywords: [...SITE_KEYWORDS, ...head.keywords],
     isPartOf: {
       '@type': head.parentPage.type,
@@ -122,10 +121,10 @@ export function entityPageHead(head: EntityPageHead): DocumentMeta {
     ...head.additional,
   }
 
-  // An entity with art previews as its art (r4 F7): the artwork CDN's own
-  // rendered width of it, never the print-scan master. One without previews as
-  // its own card, which the Worker renders on its first request and which
-  // falls back to the site-wide default when it cannot be drawn.
+  // Every entity previews as its own 1200 × 630 card, its art inside it when
+  // it has art: a portrait under `summary_large_image` is cropped to a strip
+  // with no name. The Worker renders the card on its first request and falls
+  // back to the site-wide default when it cannot be drawn.
   //
   // The preload MUST carry the same srcset/sizes as the <img>, or it selects a
   // different candidate and the page downloads both files. See `cardImageSizes`.
@@ -136,9 +135,7 @@ export function entityPageHead(head: EntityPageHead): DocumentMeta {
     description,
     ...head.og,
     ...(head.previewDescription ? { ogDescription: head.previewDescription } : {}),
-    ...(assetUrl
-      ? { ogImage: assetDerivativeUrl(assetUrl, PREVIEW_ART_WIDTH), ogImageArt: true }
-      : { ogImage: head.cardImage }),
+    ogImage: head.cardImage,
     componentEmbed: head.componentEmbed,
     canonical,
     ogType: 'article',

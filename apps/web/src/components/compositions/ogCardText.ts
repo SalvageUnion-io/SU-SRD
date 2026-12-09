@@ -59,6 +59,8 @@ export type OgCardProps =
       cost?: string
       /** The page cite, every printing on one line: "Workshop Manual · p.104 // … · p.12". */
       cite?: string
+      /** The entity's art, a rendered width of it (`OG_ART_SOURCE_WIDTH`): its page's hero. */
+      art?: string
     })
   | (OgCardBase & {
       kind: 'do'
@@ -73,6 +75,8 @@ export type OgCardProps =
       /** The rules text, clamped to two lines. */
       rules?: string
       cite?: string
+      /** The entity's art, as a `thing`'s. */
+      art?: string
     })
   | (OgCardBase & {
       kind: 'sheet'
@@ -197,6 +201,24 @@ export function ogCardPrintedTitle(props: OgCardProps): string {
 
 /** The notch's room for text, in px: the card less its gutters and the notch's padding. */
 const NOTCH_ROOM = 1028
+
+/**
+ * The art's column, in px: a card with art sets it at the right, the height
+ * of everything above the Union bar, as a show page sets its hero beside the
+ * card. Its frame is the card's own ink edge.
+ */
+export const OG_ART_WIDTH = 400
+
+/** The rendered width of the art the card loads: the CDN's narrower one covers the column. */
+export const OG_ART_SOURCE_WIDTH = 440
+
+/** The notch's room beside the art column. */
+const NOTCH_ROOM_ART = NOTCH_ROOM - OG_ART_WIDTH
+
+/** The art a card sets, if any. */
+export function ogCardArt(props: OgCardProps): string | undefined {
+  return props.kind === 'thing' || props.kind === 'do' ? props.art : undefined
+}
 /** The display size, and the source floor (34px at 1200 is 11px at 400). */
 const TITLE_MAX = 120
 const TITLE_MIN = 34
@@ -215,8 +237,8 @@ const TITLE_ADVANCE = 0.62
  * line, never under the 34px source floor. A name still too long at the floor
  * is ellipsized by the notch (`.su-chapter-band[data-scale='og']`).
  */
-export function ogTitleSize(printed: string, chipsWidth = 0): number {
-  const room = chipsWidth > 0 ? NOTCH_ROOM - chipsWidth - CHIPS_GAP : NOTCH_ROOM
+export function ogTitleSize(printed: string, chipsWidth = 0, notch = NOTCH_ROOM): number {
+  const room = chipsWidth > 0 ? notch - chipsWidth - CHIPS_GAP : notch
   const fit = Math.floor(room / (TITLE_ADVANCE * Math.max(printed.length, 1)))
   return Math.max(TITLE_MIN, Math.min(TITLE_MAX, fit))
 }
@@ -310,8 +332,13 @@ export type OgCardLayout = {
  * chips that could stack. A name that would still be cut keeps its whole
  * line, and the chips go under it, on the page ground.
  */
-export function ogCardLayout(printed: string, chips: readonly OgCardChip[]): OgCardLayout {
-  const alone = ogTitleSize(printed)
+export function ogCardLayout(
+  printed: string,
+  chips: readonly OgCardChip[],
+  art = false
+): OgCardLayout {
+  const notch = art ? NOTCH_ROOM_ART : NOTCH_ROOM
+  const alone = ogTitleSize(printed, 0, notch)
   if (chips.length === 0) {
     return { chips: 'beside', chipsWidth: 0, bandHeight: OG_BAND_HEIGHT, titleSize: alone }
   }
@@ -319,7 +346,7 @@ export function ogCardLayout(printed: string, chips: readonly OgCardChip[]): OgC
   const layouts: OgCardLayout[] = []
   for (let rows = 1; rows <= Math.min(CHIP_ROWS_MAX, widths.length); rows++) {
     const chipsWidth = widthFor(widths, rows)
-    const titleSize = ogTitleSize(printed, chipsWidth)
+    const titleSize = ogTitleSize(printed, chipsWidth, notch)
     const stack =
       BAND_HEADROOM + rows * CHIP_HEIGHT + (rows - 1) * OG_CHIP_GAP + ogChipsLift(titleSize)
     layouts.push({
@@ -331,13 +358,13 @@ export function ogCardLayout(printed: string, chips: readonly OgCardChip[]): OgC
   }
   const biggest = Math.max(...layouts.map((layout) => layout.titleSize))
   const beside = layouts.find((layout) => layout.titleSize >= biggest * STACK_GAIN) as OgCardLayout
-  if (!cutBeside(printed, beside.chipsWidth)) return beside
+  if (!cutBeside(printed, beside.chipsWidth, notch)) return beside
   return { chips: 'below', chipsWidth: 0, bandHeight: OG_BAND_HEIGHT, titleSize: alone }
 }
 
 /** Whether the title, beside chips `chipsWidth` wide, would be cut even at the floor. */
-function cutBeside(printed: string, chipsWidth: number): boolean {
-  const room = NOTCH_ROOM - chipsWidth - CHIPS_GAP
+function cutBeside(printed: string, chipsWidth: number, notch: number): boolean {
+  const room = notch - chipsWidth - CHIPS_GAP
   return room / (TITLE_ADVANCE * Math.max(printed.length, 1)) < TITLE_MIN
 }
 

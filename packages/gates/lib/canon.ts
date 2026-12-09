@@ -189,7 +189,7 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
   K9: ['chrome/focus-ring', 'focusRing.contrast.test.ts'],
   K10: ['controls/tab-role', 'controls/pressed', '_tabLabels.ts'],
   K11: ['controls/icon-size', 'copy/glyph'],
-  K12: ['OgCard.test.tsx', 'ogCard.test.ts', 'entityPageHead.test.ts'],
+  K12: ['OgCard.test.tsx', 'ogCard.test.ts', 'entityPageHead.test.ts', 'OgCardIsland.test.tsx'],
   K13: ['chromeMatch.test.ts'],
   K14: ['controls-in-reach.e2e.ts'],
   K15: ['TableNotices.connected.test.tsx', 'PlayFrame.test.tsx'],
@@ -211,6 +211,9 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
   K21: ['globalDress.test.ts'],
   K22: ['installPrompt.test.ts', 'pwa.test.ts'],
   K23: ['copy/straight-apostrophe'],
+  K24: ['constants.test.ts', 'document.test.tsx'],
+  K25: ['headingAnchors.test.ts'],
+  K26: ['Highlight.test.tsx'],
   K27: ['SaveSign.test.tsx', 'unsaved.test.ts'],
   K28: ['arrivalFocus.test.ts'],
   // ── entity-display-language.md ──
@@ -276,6 +279,7 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
   L8: ['Ledger.test.tsx', '_pageWhole.ts#scroll'],
   L9: ['_ledger.ts', 'Ledger.test.tsx', 'ledgerColumns.test.tsx', 'Shelves.test.tsx'],
   L10: ['SchemaViewerIsland.test.tsx', 'ListingRail.test.tsx'],
+  L11: ['ledgerHead.test.ts'],
   // ── hard-rules.md ──
   R0: ['designRoutes.test.ts', 'design-walk.e2e.ts'],
   R1: ['chrome/slab-section', 'chrome/slab-style', 'SlabSection.test.tsx', '_cutouts.ts#alone:'],

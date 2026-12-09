@@ -43,7 +43,7 @@ describe('the site name', () => {
 
 describe('entityTitle', () => {
   it('names the kind and the site when they fit', () => {
-    expect(entityTitle('Mule', 'Chassis')).toBe('Mule - Chassis · SalvageUnion.io')
+    expect(entityTitle('Mule', 'Chassis')).toBe('Mule · Chassis · SalvageUnion.io')
   })
 
   it('drops the kind first when the title would run long', () => {

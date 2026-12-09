@@ -26,6 +26,7 @@ import {
   previewDescriptionFor,
 } from '../../../../../lib/entityPageHead'
 import { getReferenceEntityData } from '../../../../../lib/gameData'
+import { dataModifiedFor } from '../../../../../lib/gitDataDates'
 import { ogCardFor, ogImagePath, ogMetaFor } from '../../../../../lib/ogCard'
 import { pageTitle } from '../../../../../lib/pageTitle'
 import { patternStaticSummary } from '../../../../../lib/patternSummary'
@@ -73,6 +74,7 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
       name: summary.name,
       description: metaDescription,
       canonical: canonicalUrl,
+      dateModified: dataModifiedFor(schemaId),
       cardImage: `${SITE_URL}${ogImagePath(schemaId, itemId, patternId)}`,
       keywords: ['Pattern', hostName, patternName],
       parentPage: { type: 'ItemPage', name: pageTitle(hostName), url: hostUrl },

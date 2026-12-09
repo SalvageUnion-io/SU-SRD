@@ -43,10 +43,11 @@ describe('endpoint routes', () => {
       expect(path.endsWith('/')).toBe(false)
       // `_redirects` is the one dotless output: Workers Static Assets reads it
       // by that exact name.
-      if (path !== '_redirects') expect(path).toMatch(/\.(json|txt)$/)
+      if (path !== '_redirects') expect(path).toMatch(/\.(json|txt|xml)$/)
     }
     // The dotted shapes, named so a pattern regression is a readable diff.
     expect(paths).toContain('llms.txt')
+    expect(paths).toContain('changelog.xml')
     expect(paths).toContain('_redirects')
     expect(paths).toContain('.well-known/security.txt')
     expect(paths).toContain('search-index.json')

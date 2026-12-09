@@ -65,7 +65,7 @@ A gate fails the build unless its rule is **pending** (`e2e/_pendingRules.ts`): 
 - **K9 One focus ring** — every focusable thing shows `--focus-ring-shadow` on `:focus-visible`, in ink, 3:1 on every ground; no outline, underline, dashed, colour-only or `:focus` ring.
 - **K10 Tabs, Segmented, Toggle, Switch by job** — `Tabs` pick a view (`role="tab"` only there), `Segmented` sets a value and `Toggle` is one press (`aria-pressed` only in those two), `Switch` a setting; no tab or segment label clipped.
 - **K11 Icons take their Size** (§5.11) — 12, 14 or 18px from `iconSize` (Mini, Compact, Full), stroke 2; ⋯ `Ellipsis`, close `X`, back `BackLabel` and next `NextLabel` (a chevron and the place's name), a value's change `ArrowRight`; never an arrow or ellipsis character in copy.
-- **K12 Link previews** — an entity with art: its art; else a 1200 × 630 card, its Page in small: band, name, chips, cite, path at the foot; canon solid, homebrew dashed; no type under 34px; theme-color the band.
+- **K12 Link previews** — every entity: a 1200 × 630 card, its Page in small: band, name, chips, cite, path at the foot; art whole on a paper plate at the right; canon solid, homebrew dashed; no type under 34px; theme-color the band; size declared.
 - **K13 Chrome matches** — header and footer: `--color-paper` on `--color-ink-deep`; the rail: its band, words `--su-on-kind`.
 - **K14 Every control in reach** — every control sits in its frame at every width; nothing invisible takes its press.
 - **K15 Table notices pin as one** (K5) — one strip of what a seat acts on: Stop Sign, Your turn, You now mediate, a Down, answers, alerts; the rest is the Feed's; a press opens it.
@@ -77,6 +77,9 @@ A gate fails the build unless its rule is **pending** (`e2e/_pendingRules.ts`): 
 - **K21 The browser's paint is the site's** — `::selection` is ink on `--color-caution`, `accent-color` ink; once each.
 - **K22 Install is never asked** — the browser's offer is held; the foot's "Install app" shows only while one is. A page with no saved copy, offline: the Offline page, at its address.
 - **K23 One apostrophe** — copy sets ’, never '.
+- **K24 One title** — `Name · Kind · SalvageUnion.io`, `<title>` and `og:title` alike; the 404 is "Page not found" and names no canonical.
+- **K25 A heading links itself** — a Reference h2 or h3 has an id; holding no link, it ends in the Link glyph, hung past it, shown on hover or focus; a press copies (K5).
+- **K26 A found word is marked** — results mark the typed words `.su-mark` in K21's paint; nothing else.
 - **K27 A save answers only when slow** — a quick save says nothing; past 0.7 s "Saving…", then "Saved" for 2 s; leaving asks only while a write is unkept.
 - **K28 An arrival is said** — a new app path says its title politely and focuses its h1; a query or hash change moves nothing.
 - **R52 One muted note** — a lede, hint or note is `Text variant="note"`; no style object pairs a muted ink with a font size.

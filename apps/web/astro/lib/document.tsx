@@ -11,6 +11,7 @@
 
 import { renderToStaticMarkup } from 'react-dom/server'
 import { SITE_URL } from '../../src/lib/constants'
+import { anchorHeadings } from '../../src/lib/headingAnchors'
 import { BaseLayout } from '../../src/reference/layouts/BaseLayout'
 import type { BuiltAssets, PageModule } from '../../src/reference/types'
 import type { CollectedIslands } from '../../src/runtime/Island'
@@ -74,7 +75,8 @@ export function renderDocument<Params extends Record<string, string>, Props>(
   const [, head = '', body = ''] = parts
   return {
     head: `${head}<link rel="stylesheet" href="${assets.stylesheet.href}">`,
-    body,
+    // Every section head a link can name (`headingAnchors`).
+    body: anchorHeadings(body),
     islands,
     scriptFont: Boolean(result.meta.preloadScriptFont),
   }
