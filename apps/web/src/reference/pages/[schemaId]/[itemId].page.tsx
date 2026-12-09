@@ -48,6 +48,7 @@ import { CrawlerTechLevelPage } from '../../CrawlerTechLevelPage'
 import { EntityPageFrame } from '../../EntityPageFrame'
 import { EntityView } from '../../EntityView'
 import { guideNeighbours } from '../../guideNeighbours'
+import { listingNeighbours } from '../../listingNeighbours'
 import { PageRelations } from '../../PageRelations'
 import { ColumnsTablePage, RollTablePage } from '../../RollTablePage'
 import { SparseRail } from '../../SparseRail'
@@ -116,7 +117,7 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
   // An ability's Preceding and Next in its tree, at the Page's foot; a
   // guide's Previous and Next in the book's order (r5 E6).
   // A granted item's grantor heads them, "Granted by" (R63).
-  const neighbours = [
+  const own = [
     ...grantedByNeighbours(schemaId, item as RefMetaEntity).map(({ label, abilities }) => ({
       label,
       entities: abilities,
@@ -128,6 +129,8 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
     })),
     ...guideNeighbours(schemaId, item),
   ]
+  // Any other entity's are its listing's (`listingNeighbours`).
+  const neighbours = own.length > 0 ? own : listingNeighbours(schemaId, item)
   const canonicalUrl = `${SITE_URL}${itemHref(schemaId, itemId)}`
 
   const displayData = item ? getReferenceEntityData(item) : null

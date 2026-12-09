@@ -313,12 +313,12 @@ describe('a listing (a Ledger under a visible heading)', () => {
 })
 
 describe('a sparse Page fills its side track (EDL form 5)', () => {
-  it('a trait’s rail wears Used by, its users as Mentions; no Previous or Next', () => {
+  it('a trait’s rail wears Used by, its users as Mentions; its listing’s Previous and Next at the foot', () => {
     const html = page('/traits/hacking')
     const rail = html.slice(html.indexOf('su-sparse-rail'), html.indexOf('<footer'))
     expect(rail).toContain('Used by')
-    // No Previous or Next on a reference entry's Page.
-    expect(html).not.toContain('su-entity-page__neighbour-row')
+    // A reference entry's Page reads on through its listing (`listingNeighbours`).
+    expect(html).toMatch(/su-entity-page__neighbour-row[\s\S]*Previous:[\s\S]*Next:/)
     expect(rail).toContain('Hacking Kit')
     // Every user, each with its kind, under the full count: never "and N more".
     expect(rail).toContain('22 uses')
@@ -331,7 +331,6 @@ describe('a sparse Page fills its side track (EDL form 5)', () => {
     const html = page('/keywords/corporate-scrip')
     expect(html).not.toContain('su-sparse-rail')
     expect(html).not.toContain('>Used by<')
-    expect(html).not.toContain('su-entity-page__neighbour-row')
   })
 
   it('an ability keeps its Preceding and Next: cut-outs at the Page’s foot', () => {
