@@ -19,7 +19,18 @@ type RecoveryPanelProps = {
    * DEV-only error dump. Omitted, the panel is just title / message / button.
    */
   children?: ReactNode
+  /** Quieter acts beside the action, after it: a crash screen's Copy details and Report it. */
+  more?: ReactNode
 }
+
+/** The action and its quieter acts: one line, wrapping on a phone. */
+const ACTS = {
+  alignItems: 'center',
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: space[8],
+  justifyContent: 'center',
+} satisfies CSSProperties
 
 /** The card's width. */
 const PANEL = { width: '100%', maxWidth: '36rem' } satisfies CSSProperties
@@ -46,15 +57,25 @@ const MESSAGE = {
  * announced wherever it mounts; the app supplies only the surrounding layout
  * (full-viewport centering, inline island slot, …).
  */
-export function RecoveryPanel({ title, message, action, children }: RecoveryPanelProps) {
+export function RecoveryPanel({ title, message, action, children, more }: RecoveryPanelProps) {
+  const button = (
+    <Button variant="primary" onClick={action.onClick}>
+      {action.label}
+    </Button>
+  )
   return (
     <div role="alert" style={PANEL}>
       <TitledBox title={title} titleAs="h1" bodyClassName="su-recovery-panel" bodyStyle={BODY}>
         <p style={MESSAGE}>{message}</p>
         {children}
-        <Button variant="primary" onClick={action.onClick}>
-          {action.label}
-        </Button>
+        {more ? (
+          <div style={ACTS}>
+            {button}
+            {more}
+          </div>
+        ) : (
+          button
+        )}
       </TitledBox>
     </div>
   )

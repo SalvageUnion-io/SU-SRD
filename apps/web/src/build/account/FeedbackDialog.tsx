@@ -12,6 +12,7 @@ import {
 } from '../../components/index'
 import { useSubmitFeedback } from '../../lib/account/accountApi'
 import { failureMessage } from '../../lib/connection/useServerAction'
+import { ISSUES_URL } from '../../lib/reportIssue'
 import { buildAccountCopy } from '../../messages/build-account'
 
 /**
@@ -29,8 +30,6 @@ type Kind = 'suggestion' | 'report'
 /** The bounds the server holds a note to (`FEEDBACK_MIN`, `FEEDBACK_MAX`). */
 const MIN = 10
 const MAX = 2000
-
-const ISSUES_URL = 'https://github.com/SalvageUnion-io/SU-SRD/issues'
 
 const NOTE = { margin: 0 } satisfies CSSProperties
 
