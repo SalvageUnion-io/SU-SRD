@@ -143,7 +143,7 @@ export function entityPageHead(head: EntityPageHead): DocumentMeta {
     preloadImage: assetUrl,
     preloadImageSrcSet,
     // The art is the page's hero, so the preload repeats ITS `sizes`.
-    preloadImageSizes: preloadImageSrcSet ? heroImageSizes() : undefined,
+    preloadImageSizes: preloadImageSrcSet ? heroImageSizes(assetUrl) : undefined,
     breadcrumbs: [SRD_CRUMB, ...head.crumbs, { name: head.crumb, url: canonical }],
   }
 }

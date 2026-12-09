@@ -1,12 +1,16 @@
-import type { ElementType } from 'react'
+import type { ElementType, ReactNode } from 'react'
+import { useId } from 'react'
 import { citeLine } from 'salvageunion-reference'
 import { bookHrefs } from '../../lib/bookHref'
 import { cn } from '../../lib/cn'
+import { SITE_NAME } from '../../lib/documentHead'
 import { compositionsCopy } from '../../messages/components-compositions'
 import { Button } from '../atoms/Button'
 import { ChapterFoot } from '../atoms/ChapterFoot'
 import { CiteLine } from '../atoms/CiteLine'
 import { FOCUS_RING } from '../atoms/interaction'
+import type { Area } from '../unionBar/areaNav.model'
+import { AREA_NAV } from '../unionBar/areaNav.model'
 
 /**
  * Footer — where every page of both tools ends, as the Workshop Manual's pages
@@ -20,9 +24,11 @@ import { FOCUS_RING } from '../atoms/interaction'
  *   (ruleset Source 2, E9). It has no ink rule: the band's colour runs edge
  *   to edge. A player-made page (a saved pattern) puts its `credit` there
  *   instead: "Homebrew // Made by alxjrvs".
- * - **Every page** carries the licence's required legal text, the tool's own
- *   pages (`links`, through `LinkComponent`) and the "Powered by Salvage"
- *   mark, reversed to paper on a ground that prints paper.
+ * - **Every page** carries the site's map, a column an area of the Union bar
+ *   (its links as the bar lists them) and the site's own pages (`links`,
+ *   through `LinkComponent`); under it the licence's required legal text
+ *   and the "Powered by Salvage" mark, reversed to paper on a ground that
+ *   prints paper.
  */
 
 /** One printing a book page cites: the book (and booklet), and its page. */
@@ -70,71 +76,131 @@ const SITE_MEASURE = '85rem'
  * §3.1), and the band holds no action. The About pages link the licence.
  */
 function Legal() {
-  return <p className="su-footer__legal">{compositionsCopy('salvageUnionIsCopyrightedBy')}</p>
+  return (
+    <div className="su-footer__legal">
+      <p>{compositionsCopy('unofficialFanProject', { site: SITE_NAME })}</p>
+      <p>{compositionsCopy('salvageUnionIsCopyrightedBy')}</p>
+    </div>
+  )
 }
 
-function End({
+/**
+ * One column of the map: its area's name over its links, in the band's text.
+ * The name is a caption, not a heading: the page's outline (and its section
+ * links, `headingAnchors`) ends with the page.
+ */
+function Column({
+  title,
+  label,
+  children,
+}: {
+  title: string
+  /** A landmark's name: the column is a `nav` (the site's own pages). Without it, a named list. */
+  label?: string
+  children: ReactNode
+}) {
+  const id = useId()
+  const list = (
+    <ul className="su-footer__links" aria-labelledby={label ? undefined : id}>
+      {children}
+    </ul>
+  )
+  return label ? (
+    <nav className="su-footer__column" aria-label={label}>
+      <p className="su-footer__head" aria-hidden="true">
+        {title}
+      </p>
+      {list}
+    </nav>
+  ) : (
+    <div className="su-footer__column">
+      <p className="su-footer__head" id={id}>
+        {title}
+      </p>
+      {list}
+    </div>
+  )
+}
+
+/** The site's map: the Union bar's areas, then the site's own pages. */
+function Directory({
   links,
-  src,
   LinkComponent,
 }: {
   links: readonly FooterLink[]
-  src: string
   LinkComponent: ElementType
 }) {
   return (
-    <div className="su-footer__end">
-      <nav aria-label={compositionsCopy('site')}>
-        <ul className="su-footer__links">
-          {links.map((link) => (
+    <div className="su-footer__directory">
+      {(Object.keys(AREA_NAV) as Area[]).map((key) => (
+        // Each column titled as the Union bar's tab is (`AppBar`).
+        <Column
+          key={key}
+          title={key === 'reference' ? compositionsCopy('reference') : AREA_NAV[key].name}
+        >
+          {AREA_NAV[key].links.map((link) => (
             <li key={link.href}>
-              <LinkComponent href={link.href} className={cn('su-footer__link', FOCUS_RING)}>
+              <a href={link.href} className={cn('su-footer__link', FOCUS_RING)}>
                 {link.label}
-              </LinkComponent>
+              </a>
             </li>
           ))}
-          {/* The one "Install app" control: drawn only while the browser
+        </Column>
+      ))}
+      <Column title={SITE_NAME} label={compositionsCopy('site')}>
+        {links.map((link) => (
+          <li key={link.href}>
+            <LinkComponent href={link.href} className={cn('su-footer__link', FOCUS_RING)}>
+              {link.label}
+            </LinkComponent>
+          </li>
+        ))}
+        {/* The one "Install app" control: drawn only while the browser
               holds an install to offer (`runtime/installPrompt.ts`). A quiet
               `Button` in the links' dress (`footer.css`), never rust: the
               band holds no action. */}
-          <li className="su-footer__install">
-            <Button variant="quiet" size="compact" data-install-action>
-              {compositionsCopy('installApp')}
-            </Button>
-          </li>
-          {/* iOS has no install dialog to open: there the same words open
+        <li className="su-footer__install">
+          <Button variant="quiet" size="compact" data-install-action>
+            {compositionsCopy('installApp')}
+          </Button>
+        </li>
+        {/* iOS has no install dialog to open: there the same words open
               one line saying where its own is (`footer.css` draws it on iOS
               alone, outside an installed app). */}
-          <li className="su-footer__install-how">
-            <details>
-              <summary className={cn('su-footer__link', FOCUS_RING)}>
-                {compositionsCopy('installApp')}
-              </summary>
-              <p>{compositionsCopy('installHow')}</p>
-            </details>
-          </li>
-        </ul>
-      </nav>
-      {/*
-        Square, 40px, with its box declared 1:1 so nothing reflows as it loads:
-        a wrong `width`/`height` ratio causes the very shift it exists to
-        prevent. The source is 192px (4x DPR headroom). On a ground that
-        prints paper the black mark reverses to paper, as Leyline's white one
-        is (`--su-foot-mark`).
-      */}
-      <img
-        src={src}
-        alt={compositionsCopy('poweredBySalvage')}
-        className="su-footer__mark"
-        width={40}
-        height={40}
-        // Below the fold on every page. Lazy also stops React's SSR from
-        // hoisting a `<link rel="preload">` for it into every reference page's `<head>`,
-        // where it competed with the fonts and the hero art.
-        loading="lazy"
-        decoding="async"
-      />
+        <li className="su-footer__install-how">
+          <details>
+            <summary className={cn('su-footer__link', FOCUS_RING)}>
+              {compositionsCopy('installApp')}
+            </summary>
+            <p>{compositionsCopy('installHow')}</p>
+          </details>
+        </li>
+      </Column>
     </div>
+  )
+}
+
+function Mark({ src }: { src: string }) {
+  return (
+    /*
+      Square, 40px, with its box declared 1:1 so nothing reflows as it loads:
+      a wrong `width`/`height` ratio causes the very shift it exists to
+      prevent. The source is 192px (4x DPR headroom). On a ground that
+      prints paper the black mark reverses to paper, as Leyline's white one
+      is (`--su-foot-mark`).
+    */
+    <img
+      src={src}
+      alt={compositionsCopy('poweredBySalvage')}
+      className="su-footer__mark"
+      width={40}
+      height={40}
+      // Below the fold on every page. Lazy also stops React's SSR from
+      // hoisting a `<link rel="preload">` for it into every reference page's `<head>`,
+      // where it competed with the fonts and the hero art.
+      loading="lazy"
+      decoding="async"
+    />
   )
 }
 
@@ -157,8 +223,9 @@ export function Footer({ links, poweredBySalvageUrl, foot, LinkComponent = 'a' }
             </>
           ) : undefined
         }
+        lead={<Directory links={links} LinkComponent={LinkComponent} />}
         start={<Legal />}
-        end={<End links={links} src={poweredBySalvageUrl} LinkComponent={LinkComponent} />}
+        end={<Mark src={poweredBySalvageUrl} />}
       />
     </footer>
   )

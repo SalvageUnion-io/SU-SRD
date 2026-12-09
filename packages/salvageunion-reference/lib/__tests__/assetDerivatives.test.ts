@@ -12,7 +12,7 @@ describe('the derivative contract', () => {
   test('two widths, at one quality', () => {
     // Pinned: each one is a zone rewrite rule, and widens what Image
     // Transformations bills per unique transformation.
-    expect([...ASSET_RENDER_WIDTHS]).toEqual([440, 880])
+    expect([...ASSET_RENDER_WIDTHS]).toEqual([440, 880, 1760])
     expect(ASSET_RENDER_QUALITY).toBe(80)
   })
 

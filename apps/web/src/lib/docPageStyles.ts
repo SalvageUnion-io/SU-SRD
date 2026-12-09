@@ -20,21 +20,22 @@ export const DOC_PAGE = {
   width: '100%',
 } satisfies CSSProperties
 
-/** The reading column inside the page body — 48rem (the policies) or 64rem —
- *  on the page's one gutter, as a guide's prose column is. */
-export function docMeasure(maxWidth: '48rem' | '64rem', gap: string): CSSProperties {
+/** The reading column inside the page body — 48rem (the policies), 64rem, or
+ *  the page's whole measure (a list of results) — on the page's one gutter,
+ *  as a guide's prose column is. */
+export function docMeasure(maxWidth: '48rem' | '64rem' | 'full', gap: string): CSSProperties {
   return {
     display: 'flex',
     flexDirection: 'column',
     gap,
-    maxWidth,
+    maxWidth: maxWidth === 'full' ? 'none' : maxWidth,
     paddingTop: space[8],
     width: '100%',
   }
 }
 
 /** Body prose at the reading size. */
-export const PROSE = { fontSize: fontSize.body, lineHeight: 1.625 } satisfies CSSProperties
+export const PROSE = { fontSize: fontSize.lede, lineHeight: 1.625 } satisfies CSSProperties
 
 /** A column of prose blocks. */
 export function proseColumn(gap: string): CSSProperties {

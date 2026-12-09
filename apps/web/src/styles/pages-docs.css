@@ -75,10 +75,18 @@
   padding-top: var(--space-8);
 }
 
+/* A document's "On this page" (`DocContents`): the rail beside it from `lg`;
+   narrower, the page's contents button stands for it, so its aside goes too. */
+.su-doc-page__sidebar:has(> .su-doc-page__contents) {
+  display: none;
+}
+
 @media (width >= 64rem) {
   .su-doc-page__grid {
     align-items: flex-start;
     flex-direction: row;
+    /* A narrow reading column still puts its sidebar at the page's edge. */
+    justify-content: space-between;
   }
 
   .su-doc-page__grid > :first-child {
@@ -89,6 +97,11 @@
     flex: 0 0 24rem;
     position: sticky;
     top: var(--space-24);
+  }
+
+  .su-doc-page__sidebar:has(> .su-doc-page__contents) {
+    display: block;
+    flex-basis: 16rem;
   }
 }
 

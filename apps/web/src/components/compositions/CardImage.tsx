@@ -127,7 +127,7 @@ export function CardImage({
         ref={imgRef}
         src={url}
         srcSet={srcSet}
-        sizes={srcSet ? (plate ? plateImageSizes() : heroImageSizes()) : undefined}
+        sizes={srcSet ? (plate ? plateImageSizes() : heroImageSizes(url)) : undefined}
         alt={alt}
         className={crop ? 'su-entity-hero__img su-entity-hero__img--crop' : 'su-entity-hero__img'}
         style={{ ...crop?.image, opacity: loaded ? 1 : 0 }}

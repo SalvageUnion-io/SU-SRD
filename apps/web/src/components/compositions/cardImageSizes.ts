@@ -1,4 +1,5 @@
 import { widthAtLeast } from '../../design/tokens'
+import { heroArtZoom } from './heroArtCrop'
 
 /**
  * The rendered width of the entity-illustration slot, and the `sizes` that
@@ -42,10 +43,18 @@ const fromLg = (width: string) => [`${widthAtLeast('lg')} ${width}`, '100vw'].jo
 /**
  * The `sizes` of the entity page's HERO art (`CardImage hero`): half
  * of the page's 1200px measure beside the stat column from `lg`, the full
- * width of the column under it. The reference site's item pages preload with it.
+ * width of the column under it. A cropped hero (`heroArtCrop`) draws its
+ * image wider than its window by the crop's zoom, so it asks for that much
+ * more: art is never drawn wider than the file the browser chose. The
+ * reference site's item pages preload with it, from the same URL.
  */
-export function heroImageSizes(): string {
-  return fromLg('560px')
+export function heroImageSizes(url?: string): string {
+  const zoom = heroArtZoom(url)
+  if (zoom === 1) return fromLg('560px')
+  return [
+    `${widthAtLeast('lg')} ${Math.round(560 * zoom)}px`,
+    `${Math.round(100 * zoom)}vw`,
+  ].join(', ')
 }
 
 /**

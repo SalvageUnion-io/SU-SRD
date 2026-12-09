@@ -26,6 +26,12 @@ describe('the global dress', () => {
     expect(rule).toContain('color: var(--color-ink);')
   })
 
+  test('the window’s scrollbar is an ink thumb on the desk, set once', () => {
+    expect(css.match(/scrollbar-color:[^;]*;/g)).toEqual([
+      'scrollbar-color: var(--color-ink-60) var(--color-desk);',
+    ])
+  })
+
   test('headings and prose never end on a word alone', () => {
     const rule = ruleOf(css, 'h1,\nh2,\nh3,\nh4,\nh5,\nh6,\np,\nli,\ndd,\nblockquote,\nfigcaption')
     expect(rule).toContain('text-wrap: pretty;')

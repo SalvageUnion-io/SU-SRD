@@ -23,6 +23,19 @@ const AFTER_LIST = { marginTop: space[8] }
 
 const LAST_UPDATED = '7 December 2026'
 
+/** The policy's sections, in its order, for its "On this page". */
+const CONTENTS = [
+  'yourAccount',
+  'whatWeStore',
+  'whereItIsKept',
+  'whoCanSeeIt',
+  'onYourDevice',
+  'errorDiagnostics',
+  'analytics',
+  'thirdParties',
+  'exportAndDelete',
+] as const
+
 const TITLE = pageTitle(pagesCopy('privacyPolicy'))
 const DESCRIPTION = pagesCopy('sitePrivacyDescription')
 const PAGE_URL = `${SITE_URL}${DOC_PAGES.privacy.href}`
@@ -42,7 +55,12 @@ function page(): PageResult {
       },
     },
     children: (
-      <DocPage title={pagesCopy('sitePrivacyHeading')} measure="48rem" gap={space[24]}>
+      <DocPage
+        title={pagesCopy('sitePrivacyHeading')}
+        measure="48rem"
+        gap={space[24]}
+        contents={CONTENTS.map((key) => pagesCopy(key))}
+      >
         <p style={SMALL_PRINT}>{pagesCopy('lastUpdated', { lastUpdated: LAST_UPDATED })}</p>
 
         <section style={BODY}>

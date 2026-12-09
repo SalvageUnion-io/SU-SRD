@@ -27,12 +27,39 @@ function FilterToken({
 /**
  * What a listing is filtered by, on its rail's status line after the count
  * (`ListingRail`'s `status`): a token per filter that removes it, and Clear all.
+ * A sorted List's way back to its own order shares the line, so the listing
+ * holds one reserved line above its results, not two.
  */
 export function ListingFilterStatus({
   techLevels,
   filters,
+  filtered = true,
+  backTo,
 }: {
   /** Every Tech Level the listing offers, in the book's order. */
+  techLevels: readonly TechLevel[]
+  filters: ReturnType<typeof useListingFilters>
+  /** Something is filtered: its tokens and Clear all are drawn. */
+  filtered?: boolean
+  /** Sorted, the way back to the listing's own order: `book` or `az` (a by-name listing). */
+  backTo?: 'book' | 'az'
+}) {
+  return (
+    <>
+      {backTo && (
+        <Button variant="ghost" size="compact" onClick={filters.clearSort}>
+          {islandsCopy(backTo === 'az' ? 'backToAzOrder' : 'backToBookOrder')}
+        </Button>
+      )}
+      {filtered && <FilterTokens techLevels={techLevels} filters={filters} />}
+    </>
+  )
+}
+
+function FilterTokens({
+  techLevels,
+  filters,
+}: {
   techLevels: readonly TechLevel[]
   filters: ReturnType<typeof useListingFilters>
 }) {

@@ -284,3 +284,26 @@ describe('a path a route has nothing at is the site miss', () => {
     expect(await res.text()).toBe(PAGE)
   })
 })
+
+describe('/auth/sign-in with no Discord client set', () => {
+  const PAGE_BODY = '<!doctype html><title>Sign-in unavailable · SalvageUnion.io</title>'
+
+  it('answers a reader the site’s own page, still a 503 and never cached', async () => {
+    const env = envWith({ '/sign-in-unavailable/': PAGE_BODY })
+    const res = await worker.fetch(
+      new Request('https://salvageunion.io/auth/sign-in', { headers: { accept: 'text/html' } }),
+      env
+    )
+    expect(res.status).toBe(503)
+    expect(res.headers.get('cache-control')).toBe('no-store')
+    expect(await res.text()).toBe(PAGE_BODY)
+  })
+
+  it('answers a script’s fetch the plain line, as before', async () => {
+    const env = envWith({ '/sign-in-unavailable/': PAGE_BODY })
+    const res = await worker.fetch(req('/auth/sign-in'), env)
+    expect(res.status).toBe(503)
+    expect(await res.text()).toBe('Sign-in is not configured here')
+    expect(env.ASSETS.asked).toEqual([])
+  })
+})

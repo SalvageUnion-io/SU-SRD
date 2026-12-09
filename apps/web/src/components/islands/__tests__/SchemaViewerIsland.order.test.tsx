@@ -318,7 +318,7 @@ describe("the List's columns", () => {
   it('a Hybrid Class advances into its Legendary class alone, and a short list asks no sort (RR7-13)', () => {
     const hybrids = all('classes').filter((item) => !('coreTrees' in item))
     const { container } = render(
-      <IndexLedger schemaId="classes" noun="Hybrid Classes" items={hybrids} orderNote />
+      <IndexLedger schemaId="classes" noun="Hybrid Classes" items={hybrids} />
     )
     const at = heads(container).indexOf('Advances into')
     const row = Array.from(container.querySelectorAll('tbody:not(.su-ledger__sizer) tr')).find(

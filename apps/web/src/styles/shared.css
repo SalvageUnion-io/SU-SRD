@@ -110,27 +110,27 @@
  * page ground. Ink on paper throughout; a chapter's colour is only its
  * swatch (ruleset §3.8).
  */
-/* A one-off: the lede centred on the page, a step up. */
+/* A one-off: the lede a step up, on the page's left edge as every block
+   under it is. */
 .su-not-found__lede {
   font-size: var(--text-title);
   line-height: 1.4;
-  margin: 0 auto;
+  margin: 0;
   max-width: 40rem;
-  text-align: center;
 }
 
-/* The offline page's exits (`offline.page.tsx`): one row under the lede, centred as it is. */
+/* The offline page's exits (`offline.page.tsx`): one row under the lede, from its edge. */
 .su-offline__exits {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-12);
-  justify-content: center;
 }
 
-/* The band's search: an index's width beside the title. */
+/* The band's search: an index's width beside the title, wide enough that its
+   placeholder's examples are read whole. */
 .su-not-found__search {
-  flex: 1 1 18rem;
-  max-width: 28rem;
+  flex: 1 1 22rem;
+  max-width: 32rem;
   min-width: 0;
 }
 

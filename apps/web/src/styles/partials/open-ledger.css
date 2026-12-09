@@ -340,6 +340,15 @@
   gap: var(--space-4) var(--space-6);
 }
 
+/* Past a phone a pair keeps one line, so every row of its ledger is one
+   height (a Mech named apart from its chassis: "Mr Dig BOBCAT"). */
+@media (width >= 40rem) {
+  .su-open__pair {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+}
+
 /* The second name on a paired line (a pilot's mech): a name, not a value. */
 .su-open__pair-name {
   font-weight: var(--font-weight-semibold);

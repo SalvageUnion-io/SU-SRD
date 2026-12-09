@@ -314,6 +314,8 @@ function SchemaViewer({
     [sourceFilter, treeFilter, traitFilter, rangeFilter, actionFilter, nameFilter].some(
       (filter) => filter !== ''
     )
+  // A sorted List offers its way back on the rail's status line.
+  const sortedList = view === 'list' && filters.sort != null
   // A choice from a menu (or Weapons only) folds a phone's open panel, so the
   // list it changed is in view (r5 E8); the Tech Levels are picked several at
   // a time, so the panel stays open for them. Wider, the facets never fold.
@@ -366,9 +368,17 @@ function SchemaViewer({
       actions={serverRender ? undefined : railActions}
       awaitsIsland={serverRender}
       // What is filtered, while something is: a token per filter that
-      // removes it, and Clear all, after the count on the rail's status line.
+      // removes it, and Clear all, after the count on the rail's status line;
+      // a sorted List's way back to its own order on the same line.
       status={
-        hasActiveFilters && <ListingFilterStatus techLevels={orderedTechLevels} filters={filters} />
+        (hasActiveFilters || sortedList) && (
+          <ListingFilterStatus
+            techLevels={orderedTechLevels}
+            filters={filters}
+            filtered={hasActiveFilters}
+            backTo={sortedList ? (byName ? 'az' : 'book') : undefined}
+          />
+        )
       }
     />
   )
@@ -463,11 +473,8 @@ function SchemaViewer({
                       order={{
                         sort: filters.sort,
                         sortBy: filters.sortBy,
-                        clear: filters.clearSort,
                       }}
                       phone={{ columns: filters.columns, setColumns: filters.setColumns }}
-                      orderNote={groupIndex === 0}
-                      byName={byName}
                     />
                   ) : treeTracks.get(group.key) ? (
                     <ReferenceAbilityTrack

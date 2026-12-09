@@ -153,6 +153,12 @@
   align-items: stretch;
 }
 
+/* A name's note (a pilot's class) on the name's middle, as the name's link
+   is: never hung from the line's top when the opener stretches it. */
+.su-open__name-line > .su-open__meta {
+  align-self: center;
+}
+
 /* The opener and the name it opens share one height (§4.7): the name's link
    is at least the opener's 24px, and the opener stretches with a name that
    wraps to a second line. */

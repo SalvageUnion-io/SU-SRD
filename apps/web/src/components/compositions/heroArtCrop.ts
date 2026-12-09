@@ -45,3 +45,14 @@ export function heroArtCrop(url: string): HeroArtCrop | null {
     },
   }
 }
+
+/**
+ * How far the crop scales its image up (`1 / w`): the image is that many
+ * times its window's width, so its `sizes` asks for that much more, or the
+ * browser picks a file narrower than it draws and the line art goes soft.
+ */
+export function heroArtZoom(url: string | undefined): number {
+  const key = url ? artKey(url) : undefined
+  const box = key ? HERO_ART_CROP[key] : undefined
+  return box ? 1 / box[2] : 1
+}

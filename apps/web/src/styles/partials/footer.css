@@ -5,10 +5,11 @@
 
 /* ══ The Footer ════════════════════════════════════════════════════════════ */
 /*
- * The Footer (`compositions/Footer.tsx`): both tools' page foot band. Its licence
- * row is one slim row — the licence in one small paragraph at the start, the
- * tool's pages and the mark at the end. The row wraps (`.su-chapter-foot__row`), so a phone
- * stacks the licence over the links.
+ * The Footer (`compositions/Footer.tsx`): both tools' page foot band. Its first
+ * row is the site's map, a column an area of the Union bar and one for the
+ * site's own pages; under a paper hairline, the licence row: the fan-project
+ * line and the licence at the start, the mark at the end. The row wraps
+ * (`.su-chapter-foot__row`), so a phone stacks the licence over the mark.
  */
 .su-footer {
   display: block;
@@ -16,24 +17,64 @@
 }
 
 .su-footer__legal {
+  display: flex;
+  flex-direction: column;
   font-family: var(--font-body);
-  font-size: var(--text-chip);
+  font-size: var(--text-caption);
   font-weight: var(--font-weight-normal);
+  gap: var(--space-4);
   line-height: 1.5;
-  margin: 0;
   max-width: 52rem;
 }
 
-.su-footer__end {
+.su-footer__legal > p {
+  margin: 0;
+}
+
+/* The fan-project line leads the licence, in its weight. */
+.su-footer__legal > p:first-child {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The map: four columns on a desk, two on a phone, each column's links one
+   under another. */
+.su-footer__directory {
+  display: grid;
+  gap: var(--space-24);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-block: var(--space-24) var(--space-12);
+  width: 100%;
+}
+
+@media (width >= 48rem) {
+  .su-footer__directory {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Its row is a block, not the licence row's two ends; the licence row under
+   it starts at a paper hairline. */
+.su-chapter-foot__lead {
+  display: block;
+}
+
+.su-chapter-foot__lead + .su-chapter-foot__row {
   align-items: center;
-  display: flex;
-  gap: var(--space-16);
+  border-top: var(--bw-hairline) solid var(--color-paper-30);
+}
+
+.su-footer__head {
+  font-family: var(--font-cond);
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-caps);
+  margin: 0 0 var(--space-4);
+  text-transform: uppercase;
 }
 
 .su-footer__links {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-16);
+  flex-direction: column;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -150,7 +191,6 @@
  * footer's links at 32px. */
 @media (pointer: coarse), not (width >= 40rem) {
   .su-footer__link {
-    justify-content: center;
     min-height: var(--size-full);
     min-width: var(--size-full);
   }

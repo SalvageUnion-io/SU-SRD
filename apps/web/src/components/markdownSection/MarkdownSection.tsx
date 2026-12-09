@@ -13,7 +13,7 @@ const SECTION = {
   display: 'flex',
   flexDirection: 'column',
   gap: space[12],
-  fontSize: fontSize.body,
+  fontSize: fontSize.lede,
   lineHeight: 1.625,
 } satisfies CSSProperties
 

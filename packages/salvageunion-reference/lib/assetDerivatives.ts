@@ -3,7 +3,7 @@
  * CDN renders from a master, and the URL that names one.
  *
  * The CDN is the `su-lp-assets` R2 bucket on `assets.salvageunion.io`. Zone
- * URL-rewrite rules map `*-440q80.webp` and `*-880q80.webp` (and the older bare
+ * URL-rewrite rules map `*-440q80.webp`, `*-880q80.webp` and `*-1760q80.webp` (and the older bare
  * `-440`/`-880` names) onto Image Transformations; nothing else renders, and a
  * WAF rule blocks a direct `/cdn-cgi/` request (ADR-033). The app builds
  * `srcset` candidates with {@link assetDerivativeUrl}. A width the app knew and
@@ -20,7 +20,9 @@
  * ## Why these numbers
  *
  * `CardImage` sizes artwork into 220 CSS px, so 440 covers a 2x display and 880
- * a 4x one. The masters are print scans (up to 6098x7016), so serving one whole
+ * a 4x one. An entity page's hero draws its art up to ~770 CSS px wide once
+ * cropped to the ink (`heroImageSizes`), so 1760 keeps it sharp on a 2x
+ * display. The masters are print scans (up to 6098x7016), so serving one whole
  * into a 220px slot is a ~28x linear oversample.
  *
  * The quality is named in the URL (`mule-440q80.webp`) because the bare
@@ -30,7 +32,7 @@
  */
 
 /** The rendered widths the artwork CDN serves. */
-export const ASSET_RENDER_WIDTHS = [440, 880] as const
+export const ASSET_RENDER_WIDTHS = [440, 880, 1760] as const
 
 /** One of {@link ASSET_RENDER_WIDTHS}. */
 export type AssetRenderWidth = (typeof ASSET_RENDER_WIDTHS)[number]
