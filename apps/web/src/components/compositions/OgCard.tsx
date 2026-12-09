@@ -14,10 +14,12 @@ import type { OgCardChip, OgCardProps, OgCardStat } from './ogCardText'
 import {
   bandColor,
   footOf,
+  OG_ART_WIDTH,
   OG_CARD_HEIGHT,
   OG_CARD_WIDTH,
   OG_CHIP_GAP,
   OG_GUTTER,
+  ogCardArt,
   ogCardLayout,
   ogCardPrintedTitle,
   ogCardTitle,
@@ -202,6 +204,35 @@ const ADDRESS = {
   whiteSpace: 'nowrap',
 } satisfies CSSProperties
 
+/**
+ * A card with art: the page's parts in a column on the left, the art at the
+ * right, the height of everything above the Union bar, as a show page sets its
+ * hero beside the card. The art stands whole on a paper plate (`CardImage`'s
+ * hero), its left edge the card's own ink frame.
+ */
+const WITH_ART = { display: 'flex', flex: '1 1 auto', minHeight: 0 } satisfies CSSProperties
+
+const PARTS = {
+  display: 'flex',
+  flex: '1 1 auto',
+  flexDirection: 'column',
+  minWidth: 0,
+} satisfies CSSProperties
+
+const ART = {
+  backgroundColor: color.paper,
+  borderLeftColor: color.ink,
+  borderLeftStyle: 'solid',
+  borderLeftWidth: FRAME_WIDTH,
+  boxSizing: 'border-box',
+  display: 'block',
+  flex: 'none',
+  height: '100%',
+  objectFit: 'contain',
+  padding: space[16],
+  width: OG_ART_WIDTH,
+} satisfies CSSProperties
+
 /** The chips under a name too long to share its line: a left-aligned row on the page ground. */
 const CHIPS_BELOW = { textAlign: 'start', textWrap: 'wrap' } satisfies CSSProperties
 
@@ -293,7 +324,8 @@ export function OgCard({ markSrc = MARK_SRC, ...props }: OgCardProps & { markSrc
     ...stats.map((stat) => ({ kind: 'stat', label: stat.label, value: stat.value }) as const),
     ...(cost ? [{ kind: 'cost', text: cost } as const] : []),
   ]
-  const layout = ogCardLayout(tier ? `${tier} ${printed}` : printed, chips)
+  const art = ogCardArt(props)
+  const layout = ogCardLayout(tier ? `${tier} ${printed}` : printed, chips, art !== undefined)
   const titlePx = layout.titleSize
   const titleSize = `${titlePx}px`
   const chipGroup =
@@ -309,12 +341,8 @@ export function OgCard({ markSrc = MARK_SRC, ...props }: OgCardProps & { markSrc
       />
     ) : undefined
 
-  return (
-    <article
-      aria-label={title}
-      data-og-card={props.kind}
-      style={{ ...CARD, borderStyle: userMade ? 'dashed' : 'solid' }}
-    >
+  const parts = (
+    <>
       <div style={{ ...BAND_SLOT, minHeight: layout.bandHeight }}>
         <ChapterBand
           scale="og"
@@ -343,6 +371,24 @@ export function OgCard({ markSrc = MARK_SRC, ...props }: OgCardProps & { markSrc
           )}
           {foot.byline && <p style={FOOT_BYLINE}>{foot.byline}</p>}
         </div>
+      )}
+    </>
+  )
+
+  return (
+    <article
+      aria-label={title}
+      data-og-card={props.kind}
+      style={{ ...CARD, borderStyle: userMade ? 'dashed' : 'solid' }}
+    >
+      {art ? (
+        <div style={WITH_ART}>
+          <div style={PARTS}>{parts}</div>
+          {/* The page's hero: decoration here, the title names the card. */}
+          <img src={art} alt="" data-og-art="" style={ART} />
+        </div>
+      ) : (
+        parts
       )}
       <UnionFoot
         // An invite leads to a Game, which is Play's; every other app card is

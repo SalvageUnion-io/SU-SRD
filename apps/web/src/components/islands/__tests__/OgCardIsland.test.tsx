@@ -6,7 +6,7 @@
  */
 
 import { afterEach, describe, expect, test } from 'bun:test'
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import { OgCardIsland } from '../OgCardIsland'
 
 const html = document.documentElement
@@ -30,21 +30,26 @@ describe('OgCardIsland', () => {
     expect(container.querySelector('[data-og-card]')).toBeNull()
   })
 
-  test('draws the card the query names and marks the page ready with that entity', () => {
+  test('draws the card the query names, its art in it, and marks the page ready once the art is in', async () => {
     const { container } = renderAt('?schema=chassis&item=mule')
     const card = container.querySelector('[data-og-card]')
     expect(card?.getAttribute('aria-label')).toContain('Mule')
+    expect(card?.querySelector('[data-og-art]')?.getAttribute('src')).toBe(
+      'https://assets.salvageunion.io/chassis/mule-440q80.webp'
+    )
     expect(html.hasAttribute('data-og-ready')).toBe(true)
-    expect(html.getAttribute('data-og-current')).toBe('chassis/mule')
+    await waitFor(() => expect(html.getAttribute('data-og-current')).toBe('chassis/mule'))
   })
 
-  test('swaps the entity in place through window.__ogSetEntity, a pattern under its chassis', () => {
+  test('swaps the entity in place through window.__ogSetEntity, a pattern under its chassis', async () => {
     const { container } = renderAt('?schema=chassis&item=mule')
     const swap = window.__ogSetEntity
     if (!swap) throw new Error('no __ogSetEntity hook')
 
     act(() => swap('chassis', 'mule', 'hauler'))
-    expect(html.getAttribute('data-og-current')).toBe('chassis/mule/pattern/hauler')
+    await waitFor(() =>
+      expect(html.getAttribute('data-og-current')).toBe('chassis/mule/pattern/hauler')
+    )
     expect(container.querySelector('[data-og-card]')?.getAttribute('aria-label')).toContain(
       'Hauler'
     )

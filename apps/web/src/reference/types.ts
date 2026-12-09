@@ -14,8 +14,6 @@ export type DocumentMeta = {
   ogType?: string
   ogImage?: string
   ogImageAlt?: string
-  /** `ogImage` is an entity's art, not the site's 1200×630 card: the head claims no size for it. */
-  ogImageArt?: boolean
   /**
    * The link preview's own title and description, when they differ
    * from the page's: `og:title` is the thing's name and `og:description` its
