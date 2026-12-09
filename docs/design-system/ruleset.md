@@ -38,7 +38,7 @@ Canon for every primitive: a component breaking a rule is wrong; [the origin](ht
    5. **Cargo** — `SlotGrid`; Reference shows the cap only.
    6. **Stat order** — one everywhere; a form drops stats, never moves them: TL, Slots, SV · SP or HP, EP, Bio · SYS, MODS, Heat, Cargo; Upkeep, Upgrade · action type, RNG (Page `Close`, else `C`), DMG · traits A–Z, Uses last · cost, the book's pointy box (`2 EP`), the last read chip; action slots follow it (C8). A Ledger's columns too (L5).
 3. **§3 Cross-cutting laws**
-   1. **§3.1 Rust = action, only action** — painted only by `Button` / `buttonVariants` and `InlineRef`, never aliased; destruction is rust behind `ConfirmDialog`; no state colour fills a button. Focus, selection and chrome accents are ink.
+   1. **§3.1 Rust = action, only action** — painted only by `Button` / `buttonVariants` and `InlineRef`, never aliased; destruction is rust behind `ConfirmDialog`, or at once with Undo where Undo restores it whole; no state colour fills a button. Focus, selection and chrome accents are ink.
    2. **§3.2 Stamps label · slabs section · tags cite** — a section head is a Slab (R1), a related thing a relation chip (C11).
    3. **§3.3 State is a treatment, not a hue** — strike / X / redline ride on the ontology hue; `status-bad` is the one damaged / redline / over-cap colour. Damaged dulls a band toward grey, Destroyed greys it; a Peek wears its trigger's band.
    4. **§3.4 Roll-tier colours are Discord-bot-only** — the web marks every outcome alike.

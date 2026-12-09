@@ -434,7 +434,8 @@ describe('Disconnected', () => {
     const menu = await openMenu('Nia Vale')
     // No row offers a Copy it could not write (r6 E9).
     expect(screen.queryByRole('button', { name: /^Make a copy of/ })).toBeNull()
-    for (const verb of ['Move to a Game…', 'Delete…']) {
+    // A Training Bay pilot's Delete asks nothing (its notice undoes it), so it wears no ellipsis.
+    for (const verb of ['Move to a Game…', 'Delete']) {
       expect(within(menu).getByRole('menuitem', { name: verb }).hasAttribute('data-disabled')).toBe(
         true
       )

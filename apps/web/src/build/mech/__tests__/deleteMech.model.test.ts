@@ -4,13 +4,19 @@
  */
 
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
-import { mechFixture, pilotFixture } from '../../../components/__tests__/fixtures'
+import { waitFor } from '@testing-library/react'
+import {
+  crawlerFixture,
+  mechFixture,
+  npcFixture,
+  pilotFixture,
+} from '../../../components/__tests__/fixtures'
 import { toast } from '../../../components/index'
 import { ROW_ACTION_COPY } from '../../../lib/games/rowActionCopy'
 import { resetStores } from '../../../replica/__tests__/resetStores'
 import { withSignedInBackend } from '../../../replica/__tests__/signedInBackend'
 import { useUnits } from '../../../replica/units'
-import { deleteMech, deleteMechs, putBack } from '../deleteMech.model'
+import { deleteMech, deleteMechs, deleteUnitNow, putBack, undoesDelete } from '../deleteMech.model'
 
 withSignedInBackend()
 
@@ -49,7 +55,7 @@ describe('deleteMech', () => {
     expect(line?.action?.label).toBe('Undo')
     expect(line?.duration).toBe(20_000)
 
-    await putBack(mech, [
+    await putBack('mech', mech, [
       {
         id: 'l1',
         type: 'mech-to-pilot',
@@ -79,5 +85,64 @@ describe('deleteMech', () => {
     expect(useUnits.getState().get('mech', b.id)).toBeNull()
     const lines = open().filter((t) => t.action)
     expect(lines.map((t) => t.title)).toEqual(['Deleted 2 Mechs.'])
+  })
+})
+
+describe('deleteUnitNow', () => {
+  test('a Training Bay Pilot goes at once, and its Undo brings back the same Pilot and its Mech link', async () => {
+    const units = useUnits.getState()
+    await Promise.all(['pilot', 'mech', 'softLink'].map((t) => units.hydrate(t as never)))
+    const pilot = await units.create(
+      'pilot',
+      pilotFixture({ id: 'p-ace', callsign: 'Ace', gameId: null })
+    )
+    const mech = await units.create('mech', mechFixture({ id: 'm-ace', gameId: null }))
+    await units.create('softLink', {
+      type: 'mech-to-pilot',
+      from: { type: 'mech', id: mech.id },
+      to: { type: 'pilot', id: pilot.id },
+    })
+
+    await deleteUnitNow('pilot', pilot.id)
+    expect(useUnits.getState().get('pilot', pilot.id)).toBeNull()
+    expect(useUnits.getState().get('mech', mech.id)).not.toBeNull()
+    const line = toast.getToasts().find((t) => 'action' in t && t.action) as
+      | { title?: unknown; action?: { label: string; onClick: (e: never) => void } }
+      | undefined
+    expect(line?.title).toBe('Deleted Ace.')
+    line?.action?.onClick(undefined as never)
+    await waitFor(() => expect(useUnits.getState().get('pilot', pilot.id)?.callsign).toBe('Ace'))
+    await waitFor(() =>
+      expect(
+        useUnits
+          .getState()
+          .list('softLink')
+          .some((l) => l.from.id === mech.id && l.to.id === pilot.id)
+      ).toBe(true)
+    )
+  })
+})
+
+describe('undoesDelete', () => {
+  test('only where the Undo truly restores: the Training Bay, and an NPC nothing else holds', async () => {
+    const units = useUnits.getState()
+    await Promise.all(['crawler', 'npc', 'softLink'].map((t) => units.hydrate(t as never)))
+    expect(undoesDelete('pilot', { id: 'p', gameId: null })).toBe(true)
+    expect(undoesDelete('crawler', crawlerFixture({ id: 'c', gameId: null }))).toBe(true)
+    // In a Game it is gone for the whole table.
+    expect(undoesDelete('mech', { id: 'm', gameId: 'g1' })).toBe(false)
+    // An NPC an encounter fields leaves it.
+    expect(undoesDelete('npc', { id: 'n', gameId: null }, true)).toBe(false)
+    expect(undoesDelete('npc', { id: 'n', gameId: null })).toBe(true)
+    // One a crawler crews leaves the crew.
+    const npc = await units.create('npc', npcFixture({ id: 'n-crew', gameId: null }))
+    const crawler = await units.create('crawler', crawlerFixture({ id: 'c-crew', gameId: null }))
+    await units.create('softLink', {
+      type: 'npc-to-crawler',
+      from: { type: 'npc', id: npc.id },
+      to: { type: 'crawler', id: crawler.id },
+      slot: { kind: 'type' },
+    })
+    expect(undoesDelete('npc', npc)).toBe(false)
   })
 })

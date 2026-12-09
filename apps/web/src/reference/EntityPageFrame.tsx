@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Flag } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { EntityRef } from 'salvageunion-reference'
 import { NextLabel } from '../components/app'
@@ -9,6 +9,7 @@ import { ReferenceSurface } from '../components/ReferenceSurface'
 import { iconSize } from '../design/tokens'
 import type { BuildLink, GuideExits, MediatorLinks } from '../lib/buildLink'
 import { PAGE_MEASURE } from '../lib/pageMeasure'
+import { newIssueUrl } from '../lib/reportIssue'
 import { referenceCopy } from '../messages/reference'
 import { PageContentsMenu } from './PageContentsMenu'
 import { SharePageButton } from './SharePageButton'
@@ -17,7 +18,7 @@ import { SharePageButton } from './SharePageButton'
  * EntityPageFrame — a Workshop Manual page around one entity: its chapter's
  * band at the head, the title notched in and, right of
  * it, one cluster of everything else the head carries — the parent link, the
- * stamps, then Share and "Build With This" (EDL E20: nothing but the
+ * stamps, then Share, its quiet Report a correction, and "Build With This" (EDL E20: nothing but the
  * breadcrumb sits above a show page's title; on a phone the cluster follows
  * the title, the band's `asideAt="notch"`, and the buttons, the band's
  * `action`, stay on the band beside it); then the body. The page's foot — its printings on one
@@ -154,6 +155,29 @@ export function EntityPageFrame({
             <>
               {contents && <PageContentsMenu entries={contents} />}
               <SharePageButton />
+              {typeof title === 'string' && (
+                // A quiet way to say the page is wrong: its glyph alone, a
+                // new public issue naming the page (`lib/reportIssue.ts`).
+                <Button
+                  href={newIssueUrl({
+                    title: referenceCopy('correctionTitle', { name: title }),
+                    body: referenceCopy('correctionBody', {
+                      name: title,
+                      kind: meta.typeLabel ?? '',
+                    }),
+                  })}
+                  linkAs="a"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="default"
+                  size="iconOnly"
+                  title={referenceCopy('reportACorrection')}
+                  aria-label={`${referenceCopy('reportACorrection')} ${referenceCopy('opensInNewTab')}`}
+                  className="su-page-action"
+                >
+                  <Flag aria-hidden="true" size={iconSize.compact} />
+                </Button>
+              )}
               {buy && (
                 // The store is off the site: a new tab, outlined on the band
                 // (§3.13), never the page's rust.

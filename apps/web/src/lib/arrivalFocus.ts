@@ -1,4 +1,11 @@
 /**
+ * Arriving on a page of the app (WCAG 2.4.3, 4.1.3): a client-side navigation
+ * to a new path says the new page's title in a polite live region and moves
+ * focus to its heading (`announceArrivals`, wired on the router in
+ * `main.tsx`), as a full page load would put a screen reader at the top. A
+ * change of the query or the hash alone moves nothing; focus the new page
+ * already placed (a name selected for typing) is left where it is.
+ *
  * Focus lands on what you made (r6 F7, WCAG 2.4.3): after a create that opens
  * its page (Create Pilot, Create Mech, a Blank create), the
  * new page's heading takes focus, so a keyboard user carries on from it
@@ -45,8 +52,85 @@ export function focusHeadingOnArrival({ schedule, path }: ArrivalDeps = {}): voi
       next(tick)
       return
     }
-    if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1')
-    heading.focus({ preventScroll: true })
+    focusHeading(heading)
   }
   next(tick)
+}
+
+function focusHeading(heading: HTMLElement): void {
+  if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1')
+  heading.focus({ preventScroll: true })
+}
+
+/** Focus the new page placed on purpose (a name selected for typing, a dialog): left there. */
+function focusPlaced(doc: Document): boolean {
+  const active = doc.activeElement
+  if (active === null || active === doc.body || active.tagName === 'H1') return false
+  return active.closest('main') !== null || active.closest('[role$=dialog]') !== null
+}
+
+/** The router's navigation events, as much of them as an arrival reads. */
+type Navigations = {
+  subscribe(
+    event: 'onBeforeNavigate' | 'onResolved',
+    listener: (event: { fromLocation?: { pathname: string }; pathChanged: boolean }) => void
+  ): () => void
+}
+
+/** The one polite region an arrival is said in, made on first use. */
+function liveRegion(doc: Document): HTMLElement {
+  const held = doc.getElementById('su-route-announcer')
+  if (held !== null) return held
+  const region = doc.createElement('div')
+  region.id = 'su-route-announcer'
+  region.className = 'su-sr-only'
+  region.setAttribute('role', 'status')
+  region.setAttribute('aria-live', 'polite')
+  doc.body.append(region)
+  return region
+}
+
+/**
+ * Say each new page of a client-side navigation and put focus on its heading.
+ * It waits, a frame at a time, for a heading that is not the one being left
+ * (a new element, or new words in the same one), up to `MAX_FRAMES`, then says
+ * the document's title. Answers the unsubscribe.
+ */
+export function announceArrivals(
+  router: Navigations,
+  { schedule, doc = document }: Pick<ArrivalDeps, 'schedule'> & { doc?: Document } = {}
+): () => void {
+  const next = schedule ?? ((run: () => void) => window.requestAnimationFrame(run))
+  let leaving: { heading: HTMLElement | null; words: string } = { heading: null, words: '' }
+  let arrival = 0
+  const stopBefore = router.subscribe('onBeforeNavigate', () => {
+    const heading = arrivedHeading()
+    leaving = { heading, words: heading?.textContent ?? '' }
+  })
+  const stopResolved = router.subscribe('onResolved', (event) => {
+    // The first load is the browser's own, and a query or hash change stays on the page.
+    if (event.fromLocation === undefined || !event.pathChanged) return
+    arrival += 1
+    const mine = arrival
+    let frames = 0
+    const tick = () => {
+      if (mine !== arrival) return
+      frames += 1
+      const heading = arrivedHeading()
+      const fresh =
+        heading !== null && (heading !== leaving.heading || heading.textContent !== leaving.words)
+      if (!fresh && frames <= MAX_FRAMES) {
+        next(tick)
+        return
+      }
+      const region = liveRegion(doc)
+      region.textContent = doc.title
+      if (heading !== null && !focusPlaced(doc)) focusHeading(heading)
+    }
+    next(tick)
+  })
+  return () => {
+    stopBefore()
+    stopResolved()
+  }
 }

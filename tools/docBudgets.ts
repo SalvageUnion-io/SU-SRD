@@ -26,9 +26,9 @@ export const COLLAPSED_DOCS: Record<string, number> = {
   'docs/architecture/surfaces.md': 4_400,
   'docs/design-system/chips-and-actions.md': 7_100,
   'docs/design-system/entity-display-language.md': 5_800,
-  'docs/design-system/hard-rules.md': 16_400,
+  'docs/design-system/hard-rules.md': 16_900,
   'docs/design-system/ledger.md': 4_210,
-  'docs/design-system/ruleset.md': 14_250,
+  'docs/design-system/ruleset.md': 14_300,
   'docs/ops/cloud-environment.md': 3_800,
 }
 

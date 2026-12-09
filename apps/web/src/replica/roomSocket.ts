@@ -217,6 +217,27 @@ export function onRoomOpen(listener: () => void): () => void {
   return () => opened.delete(listener)
 }
 
+/** Who hears a room refuse this tab's socket again and again (`onRoomRefused`). */
+const refusedHeard = new Set<() => void>()
+
+/**
+ * How many sockets in a row a room may close before they open before the
+ * session is asked whether it still stands: the Worker answers a socket whose
+ * sign-in has lapsed with a 403, and a browser hides a failed upgrade's
+ * status, so the only sign is that it never opens.
+ */
+export const REFUSALS_BEFORE_ASKING = 2
+
+/**
+ * Hear each time a room's socket closes before it opens, from the
+ * `REFUSALS_BEFORE_ASKING`th time in a row, so the session can be asked
+ * whether it has lapsed (`RoomFeed`); answers the unsubscribe.
+ */
+export function onRoomRefused(listener: () => void): () => void {
+  refusedHeard.add(listener)
+  return () => refusedHeard.delete(listener)
+}
+
 /** The player's Games, as the Worker last listed them (`RoomFeed`); null before it answers. */
 let games: ReadonlySet<string> | null = null
 
@@ -340,6 +361,8 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
   let socket: WebSocket | null = null
   let retry: ReturnType<typeof setTimeout> | undefined
   let attempt = 0
+  /** Sockets in a row that closed before they opened. */
+  let refused = 0
   let closed = false
   const send = ({ ops, replayed }: Pick<Batch, 'ops' | 'replayed'>) => {
     if (socket?.readyState !== WebSocket.OPEN) return
@@ -354,8 +377,11 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
   const connect = () => {
     coming.set(gameId ?? ACCOUNT, room)
     socket = new WebSocket(url.href, [ROOM_PROTOCOL])
+    let answered = false
     socket.onopen = () => {
+      answered = true
       attempt = 0
+      refused = 0
       notComing(gameId ?? ACCOUNT, room)
       open.set(gameId ?? ACCOUNT, room)
       if (gameId !== null && seated.has(gameId)) tellSeat(gameId)
@@ -409,6 +435,8 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
         notComing(gameId ?? ACCOUNT, room)
         return
       }
+      if (!answered && ++refused >= REFUSALS_BEFORE_ASKING)
+        for (const listener of refusedHeard) listener()
       retry = setTimeout(connect, RETRY_MS[Math.min(attempt++, RETRY_MS.length - 1)])
     }
   }

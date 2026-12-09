@@ -6,7 +6,9 @@
  */
 
 import { resetReplica } from '../replica'
+import { resetUnsaved } from '../unsaved'
 
 export function resetStores(): void {
   resetReplica()
+  resetUnsaved()
 }

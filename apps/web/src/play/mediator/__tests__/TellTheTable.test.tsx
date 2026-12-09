@@ -163,12 +163,14 @@ describe('what was sent', () => {
     await renderTell({ alerts })
     const list = within(screen.getByRole('list', { name: 'Sent to the table' }))
     const rows = list.getAllByRole('listitem').map((li) => li.textContent)
+    // In the viewer's own locale's words (`formatAgo`).
+    const ago = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto', style: 'short' })
     expect(rows).toEqual([
       'Alert 1just nowWithdraw',
-      'Alert 25 min agoWithdraw',
-      'Alert 31 h agoWithdraw',
-      'Alert 41 day agoWithdraw',
-      'Alert 57 min agoWithdraw',
+      `Alert 2${ago.format(-5, 'minute')}Withdraw`,
+      `Alert 3${ago.format(-1, 'hour')}Withdraw`,
+      `Alert 4${ago.format(-1, 'day')}Withdraw`,
+      `Alert 5${ago.format(-7, 'minute')}Withdraw`,
     ])
     expect(list.queryByText('Alert 6')).toBeNull()
   })

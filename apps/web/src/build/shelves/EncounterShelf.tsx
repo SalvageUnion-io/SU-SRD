@@ -12,26 +12,24 @@
 import type { Encounter } from 'game-domain/schemas/encounter'
 import type { HeaderMenuItem } from '../../components/index'
 import { Button } from '../../components/index'
-import type { Confirm } from '../../components/shared/useConfirm'
 import { useGo } from '../../components/shared/useGo'
 import { makeACopy } from '../../lib/copiedToast'
 import { namesOn } from '../../lib/copyEntity'
 import { useHydrateOnMount } from '../../lib/entities/useHydrateEntities'
-import { ROW_ACTION_COPY } from '../../lib/games/rowActionCopy'
 import { runWrite } from '../../lib/runWrite'
 import { encounterReading } from '../../lib/shelves/shelfItems'
 import { buildPrepCopy } from '../../messages/build-prep'
+import { buildShelvesCopy } from '../../messages/build-shelves'
 import { useEncounters } from '../../replica/collections'
 import { useSync } from '../../replica/syncContext'
+import { deleteEncounterNow } from '../prep/deleteEncounter.model'
 import { blankEncounter, encounterCopy, encounterHref } from '../prep/encounter.model'
 import { typeNameOnArrival } from '../sheet/nameOnArrival.model'
 import { ShelfLedger } from './ShelfLedger'
 
 export function EncounterShelf({
-  confirm,
   games,
 }: {
-  confirm: Confirm
   /** The viewer's Games, to name the one an encounter is prepared for. */
   games?: readonly { _id: string; name: string }[] | undefined
 }) {
@@ -74,14 +72,10 @@ export function EncounterShelf({
       [
         {
           id: 'delete',
-          label: 'Delete…',
+          // At once: its notice's Undo is the way back.
+          label: buildShelvesCopy('deleteNow'),
           tone: 'danger',
-          onSelect: writable(() =>
-            confirm({
-              ...ROW_ACTION_COPY.deleteBuild(encounter.name),
-              onConfirm: () => useEncounters.getState().delete(encounter.id),
-            })
-          ),
+          onSelect: writable(() => runWrite(() => deleteEncounterNow(encounter.id))),
         },
       ],
     ]

@@ -153,6 +153,29 @@ describe('the device’s copy, in IndexedDB', () => {
     expect(device.stores.get('meta')?.has('account')).toBe(false)
   })
 
+  test('a lapsed session keeps the waiting edits for the same account, and only for it', async () => {
+    localStorage.setItem(SESSION_KEY, 'u1')
+    await keepOnDevice('u1')
+    holdPilot('p1', 'Kept')
+    await settle()
+    await keepOutbox([{ unit: 'pilot', op: { unitId: 'p1' } }])
+    await dropFromDevice({ keepWaiting: true })
+    expect(device.stores.get('rows')?.size).toBe(0)
+    expect(device.stores.get('meta')?.has('account')).toBe(false)
+
+    reload()
+    expect(await readOutbox()).toEqual([{ unit: 'pilot', op: { unitId: 'p1' } }])
+    localStorage.setItem(SESSION_KEY, 'u2')
+    expect(await readOutbox()).toEqual([])
+  })
+
+  test('signing out on purpose drops the waiting edits too', async () => {
+    localStorage.setItem(SESSION_KEY, 'u1')
+    await keepOutbox([{ unit: 'pilot', op: { unitId: 'p1' } }])
+    await dropFromDevice()
+    expect(await readOutbox()).toEqual([])
+  })
+
   test('a database that will not open starts from the server alone, and keeps nothing', async () => {
     device.state.refuse = 'open'
     await keepOnDevice('u1')

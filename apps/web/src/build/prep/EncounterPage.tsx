@@ -27,7 +27,11 @@
  */
 
 import type { Encounter, EncounterGroup, EncounterOpponent } from 'game-domain/schemas/encounter'
-import { ENCOUNTER_MAX_BRIEFING, ENCOUNTER_MAX_NOTES } from 'game-domain/schemas/encounter'
+import {
+  ENCOUNTER_MAX_BRIEFING,
+  ENCOUNTER_MAX_NAME,
+  ENCOUNTER_MAX_NOTES,
+} from 'game-domain/schemas/encounter'
 import type { CSSProperties, ReactNode } from 'react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Grid } from '../../components/app'
@@ -47,11 +51,9 @@ import {
 } from '../../components/index'
 import { NotFoundPanel } from '../../components/shared/RouteFallbacks'
 import { UnitRow } from '../../components/shared/UnitRow'
-import { useConfirm } from '../../components/shared/useConfirm'
 import { useGo } from '../../components/shared/useGo'
 import { useOwnUnits } from '../../lib/entities/entities'
 import { flagOn } from '../../lib/flags'
-import { ROW_ACTION_COPY } from '../../lib/games/rowActionCopy'
 import { areaTitle } from '../../lib/pageTitle'
 import { reportWriteFailure } from '../../lib/runWrite'
 import { useTabTitle } from '../../lib/useTabTitle'
@@ -72,6 +74,7 @@ import { SheetPickerModal } from '../sheet/SheetPickerModal'
 import { useSheetModeStore } from '../sheet/sheetMode.model'
 import { undoToast } from '../sheet/undoToast.model'
 import { AutosavedText } from './AutosavedText'
+import { deleteEncounterNow } from './deleteEncounter.model'
 import { EncounterGameField } from './EncounterGame'
 import { GroupedOpposition, GroupNameDialog } from './EncounterGroups'
 import { EncounterTables } from './EncounterTables'
@@ -187,7 +190,6 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
   useEffect(() => {
     if (typeName) nameTyped(encounter.id)
   }, [typeName, encounter.id])
-  const { confirm, dialog } = useConfirm()
   const patterns = usePatterns((s) => s.mechPatterns)
   const ownNpcs = useOwnUnits('npc')
   const [picking, setPicking] = useState(false)
@@ -309,14 +311,12 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
     ? { href: inGame.href, label: buildPrepCopy('gamePrep') }
     : { href: KIT_PATH, label: buildPrepCopy('mediatorsKit') }
 
+  // At once: its notice's Undo is the way back (`deleteEncounterNow`).
   const deleteEncounter = () =>
-    confirm({
-      ...ROW_ACTION_COPY.deleteBuild(encounter.name),
-      onConfirm: async () => {
-        await useEncounters.getState().delete(encounter.id)
-        go(home.href)
-      },
-    })
+    void deleteEncounterNow(encounter.id).then(
+      () => go(home.href),
+      (err: unknown) => reportWriteFailure(err)
+    )
 
   return (
     <>
@@ -369,6 +369,7 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
                   fire(() => ({ name }))
                 }}
                 startEditing={typeName}
+                maxLength={ENCOUNTER_MAX_NAME}
               />
             )}
             {canWrite && (
@@ -557,7 +558,6 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
         onClose={() => setNaming(undefined)}
         onSave={saveGroupName}
       />
-      {dialog}
     </>
   )
 }

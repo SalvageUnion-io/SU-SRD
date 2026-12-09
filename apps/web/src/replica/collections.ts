@@ -38,6 +38,8 @@ type CollectionApi<T, Input> = {
   create: (input: Input) => Promise<T>
   update: (id: string, patch: Partial<T>) => Promise<T>
   delete: (id: string) => Promise<void>
+  /** Send a just-deleted row back whole, under its own id (a delete's Undo), then hold it. */
+  restore: (record: T) => Promise<T>
   /** Hold a row the server sent: nothing is sent back. */
   adopt: (record: T) => Promise<T>
   /** Drop this tab's copy, never a server delete. */
@@ -72,6 +74,12 @@ function collection<K extends RecordTable, Input>(table: K, send: Send) {
       requireWritable()
       await send({ kind: 'delete', id })
       drop(table, id)
+    },
+    async restore(record) {
+      requireWritable()
+      const parsed = kind.schema.parse(record) as T
+      await send({ kind: 'upsert', record: parsed as { id: string } })
+      return hold(table, parsed)
     },
     async adopt(record) {
       return hold(table, kind.schema.parse(record) as T)

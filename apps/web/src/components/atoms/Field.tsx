@@ -97,6 +97,8 @@ type FieldEditableProps = FieldCommon & {
    * made, whose name the player is about to give (r7 G5).
    */
   startEditing?: boolean
+  /** The most characters the value takes, where the server holds it to a limit. */
+  maxLength?: number
 }
 
 type FieldProps = FieldStaticProps | FieldEditableProps
@@ -288,6 +290,7 @@ export function Field(props: FieldProps) {
     prominent = false,
     readValue,
     startEditing = false,
+    maxLength,
   } = props
   const labelText = ariaLabel ?? (typeof label === 'string' ? label : '')
 
@@ -355,6 +358,7 @@ export function Field(props: FieldProps) {
         multiline={multiline}
         placeholder={placeholder}
         startEditing={startEditing}
+        maxLength={maxLength}
         ariaLabel={atomsCopy('edit', { lowerCase: labelText.toLowerCase() })}
         // `fill` and `prominent` reach the readout through the box's class:
         // the box is a flex row, so stretching it and its child span is all
@@ -386,6 +390,7 @@ function FieldEditor({
   ariaLabel,
   className,
   startEditing,
+  maxLength,
 }: {
   value: string
   onSave: (next: string) => Promise<void> | void
@@ -394,6 +399,7 @@ function FieldEditor({
   ariaLabel: string
   className: string
   startEditing: boolean
+  maxLength: number | undefined
 }) {
   const [editing, setEditing] = useState(startEditing)
   const [draft, setDraft] = useState(startEditing ? value : '')
@@ -472,6 +478,7 @@ function FieldEditor({
           ref={areaRef}
           value={draft}
           rows={3}
+          maxLength={maxLength}
           aria-label={ariaLabel}
           placeholder={placeholder}
           onChange={(e) => setDraft(e.target.value)}
@@ -491,6 +498,7 @@ function FieldEditor({
         <Input
           ref={inputRef}
           value={draft}
+          maxLength={maxLength}
           aria-label={ariaLabel}
           placeholder={placeholder}
           onChange={(e) => setDraft(e.target.value)}

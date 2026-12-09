@@ -22,11 +22,14 @@ type AuthState = { isLoading: boolean; isAuthenticated: boolean }
 let state: AuthState = { isLoading: true, isAuthenticated: false }
 let cached: SessionAnswer | null = null
 let started = false
+/** Whether the last session ended by the player's own hand (sign-out, deletion), not a lapse. */
+let endedOnPurpose = false
 const listeners = new Set<() => void>()
 
 function settle(answer: SessionAnswer | null): void {
   const before = cached?.person ?? null
   cached = answer
+  if (answer !== null) endedOnPurpose = false
   writeStoredSession(localStore(), answer?.account ?? null)
   const next = { isLoading: false, isAuthenticated: answer !== null }
   const same = next.isLoading === state.isLoading && next.isAuthenticated === state.isAuthenticated
@@ -51,6 +54,24 @@ async function ask(): Promise<void> {
     return
   }
   settle((await res.json()) as SessionAnswer)
+}
+
+/** The question in flight (`sessionLapsed`), so rooms refused together ask once. */
+let asking: Promise<void> | null = null
+
+/**
+ * Ask the Worker again whether the session stands (a room keeps refusing this
+ * tab's socket); answers true when it was signed in and is no longer: the
+ * sign-in lapsed, and the page is now signed out. Unreachable, it answers
+ * false and settles nothing.
+ */
+export async function sessionLapsed(): Promise<boolean> {
+  const was = cached !== null
+  asking ??= ask().finally(() => {
+    asking = null
+  })
+  await asking
+  return was && !state.isLoading && cached === null
 }
 
 function start(): void {
@@ -99,10 +120,20 @@ export function signIn(route = '/'): void {
   window.location.assign(`${AUTH_PATHS.signIn}?to=${encodeURIComponent(appPath(route))}`)
 }
 
+/**
+ * Whether the session ended by the player's own hand (signed out, or the
+ * account deleted) rather than lapsing: a lapse keeps the edits still
+ * waiting on the device (`replica/persist.ts`'s `dropFromDevice`).
+ */
+export function sessionEndedOnPurpose(): boolean {
+  return endedOnPurpose
+}
+
 /** Ends the session; throws when the Worker could not. */
 export async function signOut(): Promise<void> {
   const res = await fetch(AUTH_PATHS.signOut, { method: 'POST', credentials: 'same-origin' })
   if (!res.ok) throw new Error(`sign-out answered ${res.status}`)
+  endedOnPurpose = true
   settle(null)
 }
 
@@ -117,6 +148,7 @@ export async function deleteAccount(): Promise<void> {
     if (res.status === 409 && body.errorMessage) throw new RoomDeclined(body.errorMessage)
     throw new Error(`account deletion answered ${res.status}: ${body.errorMessage ?? ''}`)
   }
+  endedOnPurpose = true
   settle(null)
 }
 

@@ -52,6 +52,7 @@ import {
 } from './liveSheetBarStyles.model'
 import { RailActs } from './RailActs'
 import { SheetBannerContext } from './readOnlyBanner.model'
+import { SaveSign } from './SaveSign'
 import { SheetBarStrip } from './SheetBarStrip'
 import { swapHere, useSheetEmbed } from './sheetEmbed.model'
 import type { SheetBand } from './sheetViewProps.model'
@@ -396,6 +397,8 @@ export function LiveSheet({
           band?.actions || actions ? (
             // The acts ride the area rail.
             <RailActs>
+              {/* Quiet unless one of the sheet's own saves is slow (K18). */}
+              {actions && <SaveSign />}
               {band?.actions}
               {actions}
             </RailActs>
