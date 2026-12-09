@@ -25,7 +25,6 @@ const { useEncounters } = await import('../../../replica/collections')
 const { usePatterns } = await import('../../../replica/collections')
 const { EncounterPage } = await import('../EncounterPage')
 const { EncounterShelf } = await import('../../shelves/EncounterShelf')
-const { useConfirm } = await import('../../../components/shared/useConfirm')
 const { useSheetModeStore } = await import('../../sheet/sheetMode.model')
 const { WritesBlockedOffline } = await import('../../../replica/sync')
 
@@ -371,11 +370,11 @@ describe('an encounter page', () => {
     }
   })
 
-  test('Delete, under the corner ⋯, asks first, then returns to the Mediator’s Kit', async () => {
+  test('Delete, under the corner ⋯, goes at once (its notice undoes it), then returns to the Mediator’s Kit', async () => {
     await renderPage()
     await click(screen.getByRole('button', { name: 'More actions' }))
     await click(screen.getByRole('button', { name: 'Delete Ambush' }))
-    await click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+    expect(screen.queryByRole('alertdialog')).toBeNull()
     await settle(() => assigned.length > 0)
     expect(current()).toBeNull()
     expect(assigned).toEqual(['/campaigns/#mediators-kit'])
@@ -383,13 +382,7 @@ describe('an encounter page', () => {
 })
 
 function ShelfHarness() {
-  const { confirm, dialog } = useConfirm()
-  return (
-    <>
-      <EncounterShelf confirm={confirm} />
-      {dialog}
-    </>
-  )
+  return <EncounterShelf />
 }
 
 async function renderShelf() {
@@ -462,14 +455,18 @@ describe('the Encounters shelf', () => {
     ).toEqual(['Ambush', 'Ambush 2', 'Ambush 3'])
   })
 
-  test('Delete asks, then takes it off the shelf', async () => {
+  test('Delete takes it off the shelf at once, and its notice’s Undo puts the same one back', async () => {
     await renderShelf()
+    const before = useEncounters.getState().get('enc-1')
     await click(screen.getByRole('button', { name: 'More for Ambush' }))
-    await click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Delete…' }))
-    await click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+    await click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Delete' }))
+    expect(screen.queryByRole('alertdialog')).toBeNull()
     await settle(() => useEncounters.getState().encounters.length === 0)
-    expect(useEncounters.getState().encounters).toEqual([])
     expect(screen.getByText('No encounters yet. Prep one before the session.')).toBeTruthy()
+    expect(await screen.findByText('Deleted Ambush.')).toBeTruthy()
+    await click(screen.getByRole('button', { name: 'Undo' }))
+    await settle(() => useEncounters.getState().encounters.length === 1)
+    expect(useEncounters.getState().get('enc-1')).toEqual(before)
   })
 
   test('Open goes to the encounter page', async () => {

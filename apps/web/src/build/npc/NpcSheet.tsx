@@ -63,6 +63,7 @@ import { isSignedIn } from '../../replica/sync'
 import { useSync } from '../../replica/syncContext'
 import { useUnits } from '../../replica/units'
 import { MoveToContainerControl } from '../entityContainer/MoveToContainerControl'
+import { deleteUnitNow, undoesDelete } from '../mech/deleteMech.model'
 import { encountersFielding } from '../prep/encounter.model'
 import { useEncounterGame } from '../prep/useEncounterGame'
 import { ShareStatusDialog } from '../sharing/ShareStatusDialog'
@@ -179,7 +180,11 @@ export function NpcSheet({
     })
   }
 
-  /** Delete asks once, naming the encounters the NPC leaves with it (MD3-08). */
+  /**
+   * Delete: at once, its notice's Undo the way back, when nothing else holds
+   * the NPC (`undoesDelete`); else it asks once, naming the encounters and
+   * the crew it leaves with it (MD3-08), which no Undo could put back.
+   */
   async function remove() {
     // A list that will not load names none; the delete still clears what it finds.
     await useEncounters
@@ -187,6 +192,10 @@ export function NpcSheet({
       .hydrate()
       .catch(() => undefined)
     const fielding = encountersFielding(useEncounters.getState().encounters, npc.id)
+    if (!crewing && undoesDelete('npc', npc, fielding.length > 0)) {
+      runWrite(() => deleteUnitNow('npc', npc.id), onDeleted)
+      return
+    }
     const asked = ROW_ACTION_COPY.deleteNpc(
       npc.name,
       fielding.map((encounter) => encounter.name)

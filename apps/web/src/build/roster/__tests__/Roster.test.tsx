@@ -496,48 +496,18 @@ describe('Training Bay — Make a copy', () => {
 })
 
 describe('Training Bay — delete flow', () => {
-  test('Delete… opens the confirm, naming the build', async () => {
-    await seedEntity('pilot', 'Mira Cole')
-    await renderShelves()
-
-    const menu = await openMenu('Ghost')
-    await act(async () => {
-      fireEvent.click(within(menu).getByRole('menuitem', { name: 'Delete…' }))
-    })
-
-    expect(screen.getByRole('alertdialog')).toBeTruthy()
-    expect(screen.getAllByText(/Delete Ghost/i).length).toBeGreaterThan(0)
-  })
-
-  test('confirming removes it from the shelf', async () => {
+  // A Training Bay unit's Delete asks nothing: its notice's Undo is the way back (r6 E3).
+  test('Delete takes it off the shelf at once, behind no confirm', async () => {
     await seedEntity('pilot', 'Tov Heln')
     await renderShelves()
 
     const menu = await openMenu('Ghost')
     await act(async () => {
-      fireEvent.click(within(menu).getByRole('menuitem', { name: 'Delete…' }))
+      fireEvent.click(within(menu).getByRole('menuitem', { name: 'Delete' }))
     })
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
-    })
+    expect(screen.queryByRole('alertdialog')).toBeNull()
     await settle(() => screen.queryAllByText('Ghost').filter((n) => n.isConnected).length === 0)
 
     expect(screen.queryAllByText('Ghost').filter((n) => n.isConnected)).toHaveLength(0)
-  })
-
-  test('cancelling leaves it where it was', async () => {
-    await seedEntity('pilot', 'Fen Oya')
-    await renderShelves()
-
-    const menu = await openMenu('Ghost')
-    await act(async () => {
-      fireEvent.click(within(menu).getByRole('menuitem', { name: 'Delete…' }))
-    })
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
-    })
-
-    expect(screen.getByText('Ghost')).toBeTruthy()
-    expect(screen.queryByRole('alertdialog')).toBeFalsy()
   })
 })

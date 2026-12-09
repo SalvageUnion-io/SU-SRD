@@ -1,7 +1,8 @@
 /**
- * The sheet ⋯ menu's Delete. A Training Bay Mech asks nothing: its notice
- * undoes it (r5 D9, r6 E3). Anything else asks first through the page's one
- * confirm, which names a pilot's Mech or the Game it leaves.
+ * The sheet ⋯ menu's Delete. A Training Bay unit asks nothing: its notice
+ * undoes it (r5 D9, r6 E3, `undoesDelete`). One in a Game asks first through
+ * the page's one confirm, which names the Game it leaves for everyone (why no
+ * Undo could put it back) and a pilot's Mech.
  */
 import type { SheetKind } from 'game-domain/entityKinds'
 import type { HeaderMenuItem } from '../../components/index'
@@ -23,18 +24,16 @@ export function sheetDeleteItem(
   writable: (run: () => void) => (() => void) | undefined
 ): HeaderMenuItem {
   const { kind, id, name, inGame } = sheet
-  const undoable = kind === 'mech' && !inGame
+  const undoable = !inGame
   const run = () =>
     undoable
       ? void import('../mech/deleteMech.model')
-          .then((m) => m.deleteMech(id))
+          .then((m) => m.deleteUnitNow(kind, id))
           .then(leave, (err) =>
             toast.error(failureMessage(err, libGamesCopy('deleteFailed', { name })))
           )
       : confirm({
-          ...(inGame
-            ? ROW_ACTION_COPY.deleteFromGame(name, keptMech(kind, id, units))
-            : ROW_ACTION_COPY.deleteBuild(name, keptMech(kind, id, units))),
+          ...ROW_ACTION_COPY.deleteFromGame(name, keptMech(kind, id, units)),
           onConfirm: async () => {
             await units.delete(kind, id)
             leave()

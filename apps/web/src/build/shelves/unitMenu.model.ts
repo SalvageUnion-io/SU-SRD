@@ -3,7 +3,8 @@
  * Move to a Game…, Rename…, Save as pattern, Export and Delete; its Copy is
  * the row's own button (`copyNow`, r6 E9).
  * A verb that takes something away asks first through the page's one confirm,
- * except a Training Bay Mech's delete, whose notice undoes it (r6 E3).
+ * except a Training Bay unit's delete, whose notice undoes it (r6 E3,
+ * `undoesDelete`).
  */
 import type { EntityKind } from 'game-domain/entityKinds'
 import { pilotLabel } from 'game-domain/pilotLabel'
@@ -18,8 +19,9 @@ import { buildExportCopy } from '../../messages/build-export'
 import { buildShelvesCopy } from '../../messages/build-shelves'
 import { LIVE_SHEET_MANUAL } from '../../replica/provenance'
 import { useUnits } from '../../replica/units'
-import { deleteMechs } from '../mech/deleteMech.model'
+import { deleteMechs, deleteUnitNow, undoesDelete } from '../mech/deleteMech.model'
 import { npcDeleteConfirm } from '../npc/redesign.model'
+import { encountersFielding } from '../prep/encounter.model'
 import type { MoveSubject } from './MoveToGameDialog'
 import type { RenameSubject } from './shelfMenu.model'
 import { deleteItem, renameItem } from './shelfMenu.model'
@@ -81,21 +83,31 @@ function exportItem(type: EntityKind, unit: Unit, host: UnitMenuHost): HeaderMen
   }
 }
 
-/** The delete: an NPC's confirm names its encounters; a Training Bay Mech asks nothing. */
+/** Delete this Training Bay unit now; its notice undoes it, a failure says so. */
+function deleteNow(type: EntityKind, unit: Unit): void {
+  deleteUnitNow(type, unit.id).catch((err) => {
+    toast.error(failureMessage(err, buildShelvesCopy('mechNotDeleted', { name: unit.name })))
+  })
+}
+
+/**
+ * The delete: a Training Bay unit at once, its notice's Undo the way back
+ * (`undoesDelete`); a unit in a Game, or an NPC an encounter fields, asks
+ * first, saying what it takes with it.
+ */
 function deleteOf(type: EntityKind, unit: Unit, host: UnitMenuHost): HeaderMenuItem {
   const { confirm } = host
-  const inGame = typeof unit.gameId === 'string'
-  const undoable = type === 'mech' && !inGame
+  const fielded = type === 'npc' && encountersFielding(host.encounters, unit.id).length > 0
+  const undoable = undoesDelete(type, unit, fielded)
   const run = () =>
-    type === 'npc'
-      ? // An NPC is its maker's alone: the confirm names the encounters it leaves (MD3-08).
-        confirm(npcDeleteConfirm(unit, host.encounters))
-      : undoable
-        ? deleteMechsNow([unit])
-        : confirm({
-            ...(inGame
-              ? ROW_ACTION_COPY.deleteFromGame(unit.name, keptMech(type, unit.id))
-              : ROW_ACTION_COPY.deleteBuild(unit.name, keptMech(type, unit.id))),
+    undoable
+      ? deleteNow(type, unit)
+      : type === 'npc'
+        ? // An NPC is its maker's alone: the confirm names the encounters it leaves (MD3-08).
+          confirm(npcDeleteConfirm(unit, host.encounters))
+        : // In a Game: gone for the whole table, which no Undo puts back.
+          confirm({
+            ...ROW_ACTION_COPY.deleteFromGame(unit.name, keptMech(type, unit.id)),
             onConfirm: () => useUnits.getState().delete(type, unit.id),
           })
   return deleteItem(host.canWrite ? run : undefined, undoable)
