@@ -17,7 +17,8 @@ import { NESTING_SELECTORS } from './_nestingDepth'
  * - **stat-label** a stat column label not set at 14px, a short label at 12px
  *   (Source 3).
  *
- * A block is what the Page stacks at level 1: a headed frame no other frame
+ * The Page's foot (`.su-entity__foot`, its neighbours) is no block: it stands
+ * at the page's bottom. A block is what the Page stacks at level 1: a headed frame no other frame
  * holds (a Card, a Compact, a Box: a pattern row, a class's path), a Mini list or
  * lone Mini no frame holds, a Slab no frame holds, and the page's own parts:
  * the art, the stat column, a pattern's opening, the table, a Legendary
@@ -139,7 +140,11 @@ function scanRhythm(a: RhythmSelectors): RhythmFinding[] {
         .map((s) => s.closest('table.su-open') ?? s)
         .filter((s) => !inFrame(s)),
       ...body.querySelectorAll(a.parts),
-    ].filter(visible)
+    ]
+      // The Page's foot (its neighbours) stands at the page's bottom, under the
+      // body and the rail both, outside the body's rhythm.
+      .filter((el) => !el.closest('.su-entity__foot'))
+      .filter(visible)
     // The prose's text: each run of children that hold no other block is one block.
     const blocks: Block[] = []
     for (const prose of body.querySelectorAll(a.prose)) {

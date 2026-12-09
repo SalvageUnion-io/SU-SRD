@@ -114,9 +114,14 @@ export function anchorHeadings(body: string): string {
     const existing = ID.exec(open.attrs)?.[1]
     const id = existing ?? (nameToSlug(text) ? unique(nameToSlug(text)) : undefined)
     if (id) {
-      const openTag = existing ? `<${tag}${open.attrs}>` : `<${tag} id="${id}"${open.attrs}>`
       const control = open.bare && !open.interactive && text ? permalink(id, text) : ''
-      out += `${body.slice(last, open.start)}${openTag}${inner}${control}${whole}`
+      // A heading with its control is named by its own words alone, never the control's label.
+      const named = control ? ` aria-labelledby="${id}-name"` : ''
+      const openTag = existing
+        ? `<${tag}${named}${open.attrs}>`
+        : `<${tag} id="${id}"${named}${open.attrs}>`
+      const words = control ? `<span id="${id}-name">${inner}</span>` : inner
+      out += `${body.slice(last, open.start)}${openTag}${words}${control}${whole}`
       last = index + whole.length
     }
     open = null
