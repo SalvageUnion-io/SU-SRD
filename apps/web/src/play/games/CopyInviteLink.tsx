@@ -16,7 +16,7 @@ import { Link2 } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { useEffect, useState } from 'react'
 import { ConfirmDialog, CopiedIcon, CopiedStatus, useCopied } from '../../components/app'
-import { Button, Text, toast, tokens } from '../../components/index'
+import { Button, toast, tokens } from '../../components/index'
 import { useServerAction } from '../../lib/connection/useServerAction'
 import { inviteUrl } from '../../lib/games/inviteLink'
 import { playGamesCopy } from '../../messages/play-games'
@@ -44,11 +44,11 @@ async function writeClipboardPromise(text: Promise<string>): Promise<void> {
   await navigator.clipboard.writeText(await text)
 }
 
-/** The link as text, its own line over the buttons, wrapping anywhere and selected whole. */
-const LINK_TEXT = {
-  flexBasis: '100%',
-  overflowWrap: 'anywhere',
-  userSelect: 'all',
+/** Copy, Share and Reset: one row under the link, wrapping on a phone. */
+const ACTIONS = {
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: tokens.space[8],
 } satisfies CSSProperties
 
 /**
@@ -114,32 +114,33 @@ function ConnectedInviteLink({
 
   return (
     <>
-      {url !== null && (
-        <Text variant="note" style={LINK_TEXT}>
-          {url}
-        </Text>
-      )}
-      <Button size="compact" disabled={copyLink.pending} onClick={() => void copy()}>
-        <CopiedIcon
-          copied={copied}
-          size="compact"
-          icon={<Link2 aria-hidden="true" size={tokens.iconSize.compact} />}
-        />
-        {playGamesCopy('copyInviteLink')}
-      </Button>
-      <CopiedStatus copied={copied} />
-      {share !== undefined && url !== null && (
-        <Button
-          size="compact"
-          onClick={() =>
-            // Closing the sheet unshared is no failure.
-            void share({ url }).catch(() => undefined)
-          }
-        >
-          {playGamesCopy('shareInviteLink')}
+      {/* The link in its own framed well, selected whole; a beat of "…" until it is read. */}
+      <p className="su-play-invite__url" aria-busy={url === null || undefined}>
+        {url ?? '…'}
+      </p>
+      <div style={ACTIONS}>
+        <Button size="compact" disabled={copyLink.pending} onClick={() => void copy()}>
+          <CopiedIcon
+            copied={copied}
+            size="compact"
+            icon={<Link2 aria-hidden="true" size={tokens.iconSize.compact} />}
+          />
+          {playGamesCopy('copyInviteLink')}
         </Button>
-      )}
-      <ConnectedResetInviteLink gameId={gameId} onReset={setUrl} />
+        <CopiedStatus copied={copied} />
+        {share !== undefined && url !== null && (
+          <Button
+            size="compact"
+            onClick={() =>
+              // Closing the sheet unshared is no failure.
+              void share({ url }).catch(() => undefined)
+            }
+          >
+            {playGamesCopy('shareInviteLink')}
+          </Button>
+        )}
+        <ConnectedResetInviteLink gameId={gameId} onReset={setUrl} />
+      </div>
     </>
   )
 }
@@ -172,7 +173,8 @@ function ConnectedResetInviteLink({
 
   return (
     <>
-      <Button size="compact" onClick={() => setConfirming(true)}>
+      {/* Quiet beside Copy: the act most visits never need. */}
+      <Button variant="ghost" size="compact" onClick={() => setConfirming(true)}>
         {playGamesCopy('resetLink')}
       </Button>
       <ConfirmDialog

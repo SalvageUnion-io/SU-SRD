@@ -24,6 +24,8 @@
  * - On a live sheet a section of entities is this, unframed: the cards carry
  *   their own frames, so a second would stack two enclosures into one block.
  *   A section of fields and gauges is a hairline `Box` (`SheetHero`'s panel).
+ * - **A panel** (`panel`): its body is paper under the band, as a section
+ *   whose body is words already is (`containers.css`).
  * - The column is a class (`.su-slab-section`, `containers.css`), so a page
  *   whose layout law sets a section's own grid (the class page's trees, a
  *   subgrid) can say so in its stylesheet.
@@ -64,6 +66,12 @@ type SlabSectionProps = {
   page?: boolean
   /** What this section heads are rows (`RowDress`), as on a Page. */
   rows?: boolean
+  /**
+   * Its body is a paper panel under the band, whatever it starts with (a list
+   * of people, a field): a management page's sections read as one set of
+   * panels, not a band over words and a ruled label over the rest (R1).
+   */
+  panel?: boolean
   /** `mini`: inside a contentful Mini, its head and fold at the Mini Size (18px), 6px over the body. */
   size?: 'mini'
   /** The section's name when it has no `id` to be labelled by. */
@@ -109,6 +117,7 @@ export function SlabSection({
   foldLabel,
   page = false,
   rows = false,
+  panel = false,
   size,
   'aria-label': ariaLabel,
   className,
@@ -150,6 +159,7 @@ export function SlabSection({
       className={cn(
         'su-slab-section',
         page && 'su-slab-section--page',
+        panel && 'su-slab-section--panel',
         size === 'mini' && 'su-slab-section--mini',
         'su-sheet-section',
         className

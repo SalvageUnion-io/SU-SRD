@@ -46,7 +46,7 @@ const STAMP_AT_COMPACT = {
   height: 'var(--size-compact)',
 } satisfies CSSProperties
 
-/** Mediate and Prep in one row, the session's state under it (r6 C3, r7 C12). */
+/** Every door in one row, the session's state under it (r6 C3, r7 C12). */
 const DOOR = {
   alignItems: 'flex-start',
   display: 'inline-flex',
@@ -95,13 +95,12 @@ export function GameBand({
       asideAt="controls"
       aside={
         mediates || actions || live ? (
-          // One cluster, so a phone's strip under the band keeps the doors on a line.
-          <Cluster gap={12}>
-            {mediates && (
-              // The Mediator's door says who mediates: no stamp beside it. Its
-              // doors are one row, the session's state under the row (r7 C12).
-              <span style={DOOR}>
-                <Cluster gap={8}>
+          // One row of doors, so a phone's strip under the band keeps them on a
+          // line; the session's state under the whole row (r7 C12).
+          <span style={DOOR}>
+            <Cluster gap={8}>
+              {mediates && (
+                <>
                   {/* The table's first act on Mediate starts the session (r6
                       C3), so the band holds no Start of its own. The band's one
                       rust button (ruleset §3.13). */}
@@ -119,30 +118,32 @@ export function GameBand({
                   </Button>
                   {/* Ending tells the whole table, so it asks first (`SessionControl`). */}
                   {live && <SessionControl session={session ?? null} />}
-                </Cluster>
-                <span id={`${gameId}-session-state`} style={DOOR_STATE}>
-                  {live
-                    ? playCopy('sessionLive')
-                    : PLAY_STARTS_SESSION === 'auto'
-                      ? playGamesCopy('sessionStartsWithPlay')
-                      : playGamesCopy('noSessionYet')}
-                </span>
+                </>
+              )}
+              {/* A condition left on says so outside Play too (r4 A11). */}
+              {/* Only while the table plays: left on after it, it is stale (r6 C2). */}
+              {scene !== '' && live && (
+                <Badge shape="stamp" size="compact" style={STAMP_AT_COMPACT}>
+                  {mediatorCopy('sceneUnderStamp', { scene })}
+                </Badge>
+              )}
+              {live && !mediates && (
+                <Badge shape="stamp" size="compact" style={STAMP_AT_COMPACT}>
+                  {playCopy('sessionLive')}
+                </Badge>
+              )}
+              {actions}
+            </Cluster>
+            {mediates && (
+              <span id={`${gameId}-session-state`} style={DOOR_STATE}>
+                {live
+                  ? playCopy('sessionLive')
+                  : PLAY_STARTS_SESSION === 'auto'
+                    ? playGamesCopy('sessionStartsWithPlay')
+                    : playGamesCopy('noSessionYet')}
               </span>
             )}
-            {/* A condition left on says so outside Play too (r4 A11). */}
-            {/* Only while the table plays: left on after it, it is stale (r6 C2). */}
-            {scene !== '' && live && (
-              <Badge shape="stamp" size="compact" style={STAMP_AT_COMPACT}>
-                {mediatorCopy('sceneUnderStamp', { scene })}
-              </Badge>
-            )}
-            {live && !mediates && (
-              <Badge shape="stamp" size="compact" style={STAMP_AT_COMPACT}>
-                {playCopy('sessionLive')}
-              </Badge>
-            )}
-            {actions}
-          </Cluster>
+          </span>
         ) : undefined
       }
     >

@@ -57,7 +57,7 @@ import { FormerNotes } from './FormerNotes'
 import { GameBand } from './GameBand'
 import { GameRoster } from './GameRoster'
 import { GameSafety } from './GameSafety'
-import { HUB_ACTIONS, HUB_COLUMNS, HUB_MAIN, HUB_SIDEBAR } from './hubStyles.model'
+import { HUB_BODY, HUB_COLUMNS, HUB_MAIN, HUB_SIDEBAR } from './hubStyles.model'
 import { LastSession } from './LastSession'
 import { LaunchPlay } from './LaunchPlay'
 import { MediatorPrep } from './MediatorPrep'
@@ -126,7 +126,8 @@ function GameSections({ game }: { game: Game }) {
           {/* What prepares the table and what fills it stand under the crew, in
               the main column's room. */}
           {(game.tableRunner || game.organizer) && (
-            <Grid min="16rem" gap={24}>
+            // Two doors of one height, side by side while both fit.
+            <Grid min="16rem" gap={24} className="su-play-game-doors">
               {/* The table runner's door to this Game's Prep (ADR-067 §3). */}
               {game.tableRunner && <MediatorPrep gameId={gameId} />}
               {/* The invite URL is administrative, so only the Organizer sees it
@@ -134,10 +135,15 @@ function GameSections({ game }: { game: Game }) {
               {game.organizer && (
                 // Its buttons are wider than the strip's room beside the title in
                 // this column, so they are the section's body, under its title.
-                <SlabSection as="h2" id="invite-link-heading" title={playGamesCopy('inviteLink')}>
-                  <div style={HUB_ACTIONS}>
-                    <InviteLink gameId={gameId} />
-                  </div>
+                <SlabSection
+                  as="h2"
+                  id="invite-link-heading"
+                  title={playGamesCopy('inviteLink')}
+                  panel
+                  className="su-play-game-door"
+                  bodyStyle={HUB_BODY}
+                >
+                  <InviteLink gameId={gameId} />
                 </SlabSection>
               )}
             </Grid>
