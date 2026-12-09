@@ -44,8 +44,12 @@ const ENTITIES: Record<string, string> = {
 
 /** A heading's text, as a reader sees it, from its markup. */
 function textOf(markup: string): string {
-  return markup
-    .replace(/<[^>]*>/g, '')
+  let text = markup
+  for (let before = ''; before !== text; ) {
+    before = text
+    text = text.replace(/<[^>]*>/g, '')
+  }
+  return text
     .replace(/&(?:amp|lt|gt|quot|nbsp|#x27|#39);/g, (entity) => ENTITIES[entity] ?? entity)
     .replace(/\s+/g, ' ')
     .trim()

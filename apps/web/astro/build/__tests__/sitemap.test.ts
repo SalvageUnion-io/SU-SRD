@@ -27,8 +27,9 @@ describe('lastmodFor', () => {
     expect(lastmodFor('https://salvageunion.io/schema/chassis/')).toBeUndefined()
   })
 
-  it('the changelog is dated by its newest day', () => {
-    expect(lastmodFor('https://salvageunion.io/changelog/')).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  it('the changelog is dated by its newest day, or not at all where history is shallow', () => {
+    const date = lastmodFor('https://salvageunion.io/changelog/')
+    if (date !== undefined) expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
   })
 
   it('an entity page is dated by its data, or not at all where history is shallow', () => {
