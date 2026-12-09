@@ -10,6 +10,7 @@ import { GAME_MAX_DESCRIPTION } from 'game-domain/schemas/gamePlan'
 import { useId, useRef, useState } from 'react'
 import { ConfirmDialog } from '../../components/app'
 import { Checkbox, Field, Text, Textarea, toast } from '../../components/index'
+import { CharactersLeft } from '../../components/shared/CharactersLeft'
 import { failureMessage } from '../../lib/connection/useServerAction'
 import { playGamesCopy } from '../../messages/play-games'
 import { useGamesCall } from '../../replica/roomCalls'
@@ -55,6 +56,7 @@ export function GameSettingsDialog({
               onChange={(e) => setDraft({ ...draft, description: e.target.value })}
             />
           </Field>
+          <CharactersLeft length={draft.description.length} max={GAME_MAX_DESCRIPTION} />
           <Text variant="hint">{playGamesCopy('gameDescriptionHint')}</Text>
         </>
       }

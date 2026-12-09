@@ -27,7 +27,11 @@
  */
 
 import type { Encounter, EncounterGroup, EncounterOpponent } from 'game-domain/schemas/encounter'
-import { ENCOUNTER_MAX_BRIEFING, ENCOUNTER_MAX_NOTES } from 'game-domain/schemas/encounter'
+import {
+  ENCOUNTER_MAX_BRIEFING,
+  ENCOUNTER_MAX_NAME,
+  ENCOUNTER_MAX_NOTES,
+} from 'game-domain/schemas/encounter'
 import type { CSSProperties, ReactNode } from 'react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Grid } from '../../components/app'
@@ -365,6 +369,7 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
                   fire(() => ({ name }))
                 }}
                 startEditing={typeName}
+                maxLength={ENCOUNTER_MAX_NAME}
               />
             )}
             {canWrite && (

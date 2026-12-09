@@ -8,8 +8,8 @@ import {
   Stack,
   Textarea,
   toast,
-  tokens,
 } from '../../components/index'
+import { CharactersLeft } from '../../components/shared/CharactersLeft'
 import { useSubmitFeedback } from '../../lib/account/accountApi'
 import { failureMessage } from '../../lib/connection/useServerAction'
 import { ISSUES_URL } from '../../lib/reportIssue'
@@ -34,12 +34,6 @@ const MAX = 2000
 const NOTE = { margin: 0 } satisfies CSSProperties
 
 const BOX = { width: '100%' } satisfies CSSProperties
-
-const COUNT = {
-  margin: 0,
-  fontSize: tokens.fontSize.chip,
-  textAlign: 'right',
-} satisfies CSSProperties
 
 type FeedbackDialogProps = {
   open: boolean
@@ -106,9 +100,7 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
-          <p style={COUNT} aria-live="polite">
-            {buildAccountCopy('noteLength', { length, max: MAX })}
-          </p>
+          <CharactersLeft length={text.length} max={MAX} />
         </Stack>
       }
     />

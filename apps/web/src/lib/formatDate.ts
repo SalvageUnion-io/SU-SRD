@@ -37,13 +37,32 @@ export function formatDay(day: string): string {
   })
 }
 
-/** "just now", "2 min ago", "3 h ago", "2 days ago" — how long before `now`. */
+/** A week's first day, "7 Dec", which the server counts in UTC. */
+export function formatWeek(weekStart: number): string {
+  return new Date(weekStart).toLocaleDateString(LOCALE, {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  })
+}
+
+/** The browser's own words for how long ago, short ("2 min. ago", "yesterday"), made once. */
+let relative: Intl.RelativeTimeFormat | null = null
+const ago = (): Intl.RelativeTimeFormat => {
+  relative ??= new Intl.RelativeTimeFormat(LOCALE, { numeric: 'auto', style: 'short' })
+  return relative
+}
+
+/**
+ * How long before `now`: "just now" under a minute, then the viewer's own
+ * locale's words ("2 min. ago", "3 hr. ago", "yesterday", "5 days ago").
+ * Its `<time>` carries the full date (`FeedTime`).
+ */
 export function formatAgo(ts: number, now: number): string {
   const minutes = Math.floor((now - ts) / 60_000)
   if (minutes < 1) return libCopy('justNow')
-  if (minutes < 60) return libCopy('minAgo', { minutes })
+  if (minutes < 60) return ago().format(-minutes, 'minute')
   const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours} h ago`
-  const days = Math.floor(hours / 24)
-  return `${days} ${days === 1 ? 'day' : 'days'} ago`
+  if (hours < 24) return ago().format(-hours, 'hour')
+  return ago().format(-Math.floor(hours / 24), 'day')
 }

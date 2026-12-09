@@ -32,6 +32,7 @@ import {
   Textarea,
   tokens,
 } from '../../../components/index'
+import { CharactersLeft } from '../../../components/shared/CharactersLeft'
 import type { Confirm } from '../../../components/shared/useConfirm'
 import { todayDay } from '../../../lib/formatDate'
 import { playGamesCopy } from '../../../messages/play-games'
@@ -142,6 +143,7 @@ export function GamePlanSections({
             onBlur={leave}
           />
         </Field>
+        <CharactersLeft length={plan.notes.length} max={GAME_PLAN_MAX_NOTES} />
         <SaveSign sign={sign} at="notes" />
         <Text variant="hint">{playGamesCopy('onlyYouSeeThis')}</Text>
       </SlabSection>

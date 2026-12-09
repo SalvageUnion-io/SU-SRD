@@ -7,6 +7,7 @@
 import type { CSSProperties } from 'react'
 import { useId } from 'react'
 import { capsLabel, Field, Textarea } from '../../components/index'
+import { CharactersLeft } from '../../components/shared/CharactersLeft'
 import { playGamesCopy } from '../../messages/play-games'
 import type { TextSaveState } from './useAutosavedText'
 import { useAutosavedText } from './useAutosavedText'
@@ -52,6 +53,7 @@ export function AutosavedText({
           onBlur={() => text.flush()}
         />
       </Field>
+      <CharactersLeft length={text.value.length} max={max} />
       <p role="status" className={CAPS} style={SIGN}>
         {signWords(text.state)}
       </p>
