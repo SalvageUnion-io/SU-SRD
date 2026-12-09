@@ -49,6 +49,12 @@
   overflow: hidden;
 }
 
+/* A Ledger's frame clips rather than scrolls: a scrolling box would hold its
+   head strip, which sticks to the top of the view (`ledger.css`). */
+.su-ledger .su-entity-compact__frame {
+  overflow: clip;
+}
+
 .su-entity-compact__frame[data-bodyless]:not([data-reference]) {
   border-color: var(--su-compact-frame, transparent);
 }
