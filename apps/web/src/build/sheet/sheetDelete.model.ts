@@ -1,13 +1,13 @@
 /**
- * The sheet ⋯ menu's Delete. A Training Bay Mech asks nothing: its notice
- * undoes it (r5 D9, r6 E3). Anything else asks first through the page's one
- * confirm, which names a pilot's Mech or the Game it leaves.
+ * The sheet ⋯ menu's Delete. A Training Bay unit asks nothing: its notice
+ * undoes it (r5 D9, r6 E3, `undoesDelete`). One in a Game asks first through
+ * the page's one confirm, which names the Game it leaves for everyone (why no
+ * Undo could put it back) and a pilot's Mech.
  */
 import type { SheetKind } from 'game-domain/entityKinds'
 import type { HeaderMenuItem } from '../../components/index'
-import { toast } from '../../components/index'
 import type { Confirm } from '../../components/shared/useConfirm'
-import { failureMessage } from '../../lib/connection/useServerAction'
+import { failedToast } from '../../lib/connection/failedToast'
 import { keptMech } from '../../lib/copiedToast'
 import { ROW_ACTION_COPY } from '../../lib/games/rowActionCopy'
 import { buildSheetCopy } from '../../messages/build-sheet'
@@ -23,18 +23,14 @@ export function sheetDeleteItem(
   writable: (run: () => void) => (() => void) | undefined
 ): HeaderMenuItem {
   const { kind, id, name, inGame } = sheet
-  const undoable = kind === 'mech' && !inGame
-  const run = () =>
+  const undoable = !inGame
+  const run = (): void =>
     undoable
       ? void import('../mech/deleteMech.model')
-          .then((m) => m.deleteMech(id))
-          .then(leave, (err) =>
-            toast.error(failureMessage(err, libGamesCopy('deleteFailed', { name })))
-          )
+          .then((m) => m.deleteUnitNow(kind, id))
+          .then(leave, (err) => failedToast(err, libGamesCopy('deleteFailed', { name }), run))
       : confirm({
-          ...(inGame
-            ? ROW_ACTION_COPY.deleteFromGame(name, keptMech(kind, id, units))
-            : ROW_ACTION_COPY.deleteBuild(name, keptMech(kind, id, units))),
+          ...ROW_ACTION_COPY.deleteFromGame(name, keptMech(kind, id, units)),
           onConfirm: async () => {
             await units.delete(kind, id)
             leave()

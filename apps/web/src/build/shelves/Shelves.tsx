@@ -447,7 +447,7 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
           />
         </div>
         <div className="su-shelf-ledgers__col">
-          <EncounterShelf confirm={confirm} games={games} />
+          <EncounterShelf games={games} />
         </div>
         <MoveToGameDialog
           subject={moving}

@@ -11,6 +11,8 @@ export const atomsCopy = messages({
   add: '+ Add',
   addCondition: 'Add condition',
   copied: 'Copied',
+  oneCharacterLeft: '1 character left',
+  charactersLeft: '{count} characters left',
   change: 'Change {lowerCase}',
   edit: 'Edit {lowerCase}',
   next: 'Next:',

@@ -11,6 +11,7 @@ import {
 } from '../../components/index'
 import type { AdminMetrics as AdminMetricsRead } from '../../lib/account/accountApi'
 import { useAdminMetrics } from '../../lib/account/accountApi'
+import { formatWeek } from '../../lib/formatDate'
 import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { buildAccountCopy } from '../../messages/build-account'
 import { useSync } from '../../replica/syncContext'
@@ -68,14 +69,6 @@ const LABEL_CELL = { ...CELL, textAlign: 'left' } satisfies CSSProperties
 
 const SCROLL = { overflowX: 'auto' } satisfies CSSProperties
 
-function weekLabel(weekStart: number): string {
-  return new Date(weekStart).toLocaleDateString(undefined, {
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  })
-}
-
 function WeeklyTable({ weeks }: { weeks: Metrics['weeks'] }) {
   if (weeks.length === 0) {
     return <EmptyState variant="quiet" body={buildAccountCopy('nothingTalliedYet')} />
@@ -91,7 +84,7 @@ function WeeklyTable({ weeks }: { weeks: Metrics['weeks'] }) {
             </th>
             {weeks.map((week) => (
               <th key={week.weekStart} scope="col" style={CELL}>
-                {weekLabel(week.weekStart)}
+                {formatWeek(week.weekStart)}
               </th>
             ))}
           </tr>

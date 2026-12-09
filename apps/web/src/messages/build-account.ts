@@ -19,7 +19,6 @@ export const buildAccountCopy = messages({
   yourIdea: 'Your idea',
   whatWentWrongAndOnWhichPage: 'What went wrong, and on which page?',
   whatWouldYouLike: 'What would you like?',
-  noteLength: '{length} / {max}',
   metrics: 'Metrics',
   accounts: 'Accounts',
   pilots: 'Pilots',

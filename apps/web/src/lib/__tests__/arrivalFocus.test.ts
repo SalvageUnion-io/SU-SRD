@@ -1,7 +1,7 @@
 /** After a create, the new page's heading takes focus (r6 F7). */
 
 import { afterEach, describe, expect, test } from 'bun:test'
-import { focusHeadingOnArrival } from '../arrivalFocus'
+import { announceArrivals, focusHeadingOnArrival } from '../arrivalFocus'
 
 /** A scheduler the test runs by hand: no real frames are waited on. */
 function frames() {
@@ -42,5 +42,71 @@ describe('focusHeadingOnArrival', () => {
     for (let i = 0; i < 200 && f.pending() > 0; i++) f.step()
     expect(f.pending()).toBe(0)
     expect(document.activeElement).toBe(document.body)
+  })
+})
+
+/** A router that the test drives by hand. */
+function fakeRouter() {
+  const listeners = new Map<string, (event: never) => void>()
+  return {
+    subscribe: (event: string, listener: (event: never) => void) => {
+      listeners.set(event, listener)
+      return () => listeners.delete(event)
+    },
+    navigate: (pathChanged = true) => listeners.get('onBeforeNavigate')?.({ pathChanged } as never),
+    resolve: (event: { fromLocation?: { pathname: string }; pathChanged: boolean }) =>
+      listeners.get('onResolved')?.(event as never),
+  }
+}
+
+const announced = () => document.getElementById('su-route-announcer')?.textContent ?? null
+
+describe('announceArrivals', () => {
+  afterEach(() => {
+    document.title = ''
+  })
+
+  test('a new path says the new title and focuses its heading, once it has drawn', () => {
+    const router = fakeRouter()
+    const f = frames()
+    const stop = announceArrivals(router, { schedule: f.schedule })
+    document.body.innerHTML = '<main><h1>Training Bay</h1></main>'
+    router.navigate()
+    router.resolve({ fromLocation: { pathname: '/' }, pathChanged: true })
+    // The old page is still drawn: nothing yet.
+    f.step()
+    expect(announced()).toBeNull()
+    document.body.innerHTML = '<main><h1>Ghost</h1></main>'
+    document.title = 'Ghost · SalvageUnion.io'
+    f.step()
+    expect(announced()).toBe('Ghost · SalvageUnion.io')
+    expect(document.activeElement).toBe(document.querySelector('h1'))
+    stop()
+  })
+
+  test('the first load, and a change of the query alone, move nothing', () => {
+    const router = fakeRouter()
+    const f = frames()
+    const stop = announceArrivals(router, { schedule: f.schedule })
+    document.body.innerHTML = '<main><h1>Training Bay</h1></main>'
+    router.resolve({ pathChanged: true })
+    router.resolve({ fromLocation: { pathname: '/' }, pathChanged: false })
+    expect(f.pending()).toBe(0)
+    expect(document.activeElement).toBe(document.body)
+    stop()
+  })
+
+  test('focus the new page placed on purpose stays where it is', () => {
+    const router = fakeRouter()
+    const f = frames()
+    const stop = announceArrivals(router, { schedule: f.schedule })
+    router.navigate()
+    document.body.innerHTML = '<main><h1>Ghost</h1><input aria-label="Name" /></main>'
+    const input = document.querySelector('input') as HTMLInputElement
+    input.focus()
+    router.resolve({ fromLocation: { pathname: '/' }, pathChanged: true })
+    f.step()
+    expect(document.activeElement).toBe(input)
+    stop()
   })
 })

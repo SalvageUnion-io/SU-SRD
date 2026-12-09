@@ -10,7 +10,9 @@
  *   a Game replaces only that route's content, leaves the header in place to
  *   navigate away with, and offers a retry, rather than blanking the app.
  *
- * Neither reports anything. Reporting happens once, for every error boundary
+ * Each offers, beside it, Copy details and Report it (`CrashReport`): the
+ * reader's own report, which they see before it is sent. Neither reports
+ * anything by itself. Reporting happens once, for every error boundary
  * in the tree, in the `createRoot` hooks `main.tsx` installs
  * (`reactRootErrorHandlers` in `lib/observability.ts`) — React calls them for
  * each error a boundary catches, so reporting here as well would send each
@@ -19,13 +21,18 @@
 
 import type { ErrorComponentProps } from '@tanstack/react-router'
 import { useRouter } from '@tanstack/react-router'
+import { ArrowUpRight, ClipboardCopy } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
-import { color, fontSize, space } from '../../design/tokens'
+import { useState } from 'react'
+import { color, fontSize, iconSize, space } from '../../design/tokens'
+import { crashDetails, newIssueUrl } from '../../lib/reportIssue'
 import { savedWorkCopy } from '../../lib/routeErrorCopy'
 import { sharedCopy } from '../../messages/components-shared'
 import type { SyncStatus } from '../../replica/sync'
 import { syncStatus } from '../../replica/sync'
-import { Box, RecoveryPanel } from '../index'
+import { CopiedIcon, CopiedStatus } from '../atoms/Copied'
+import { useCopied } from '../atoms/useCopied'
+import { Box, Button, RecoveryPanel } from '../index'
 import { FullPageShell } from './RouteFallbacks'
 
 /** The sync status, or null if even that cannot be read in this state. */
@@ -67,6 +74,51 @@ function DevErrorDump({ error }: { error: unknown }): ReactNode {
   )
 }
 
+/**
+ * A crash's quieter acts, beside Try again: Copy details (the error, the
+ * route, the build and the time) and Report it, a new public issue with them
+ * filled in, which the reader sees before sending.
+ */
+function CrashReport({ error }: { error: unknown }) {
+  const { copied, flash } = useCopied()
+  const [at] = useState(() => new Date())
+  const route = typeof window === 'undefined' ? '' : window.location.pathname
+  const details = crashDetails(error, { route, at })
+  const copy = () => {
+    void navigator.clipboard
+      ?.writeText(details)
+      .then(flash)
+      .catch(() => undefined)
+  }
+  return (
+    <>
+      <Button variant="default" onClick={copy}>
+        <CopiedIcon
+          copied={copied}
+          icon={<ClipboardCopy aria-hidden="true" size={iconSize.full} />}
+          size="full"
+        />
+        {sharedCopy('copyDetails')}
+      </Button>
+      <CopiedStatus copied={copied} />
+      <Button
+        variant="ghost"
+        href={newIssueUrl({
+          title: sharedCopy('crashIssueTitle', { route }),
+          body: sharedCopy('crashIssueBody', { details }),
+        })}
+        linkAs="a"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {sharedCopy('reportThis')}
+        <ArrowUpRight aria-hidden="true" size={iconSize.full} />
+        <span className="su-sr-only"> {sharedCopy('opensInNewTab')}</span>
+      </Button>
+    </>
+  )
+}
+
 /** Top-level error boundary: replaces the whole app and offers a reload. */
 export function RootErrorComponent({ error }: ErrorComponentProps) {
   return (
@@ -77,6 +129,7 @@ export function RootErrorComponent({ error }: ErrorComponentProps) {
           savedWorkCopy: savedWorkCopy(currentStatus()),
         })}
         action={{ label: sharedCopy('tryAgain'), onClick: () => window.location.reload() }}
+        more={<CrashReport error={error} />}
       >
         <DevErrorDump error={error} />
       </RecoveryPanel>
@@ -107,6 +160,7 @@ export function RouteErrorComponent({ error, reset }: ErrorComponentProps) {
             void router.invalidate()
           },
         }}
+        more={<CrashReport error={error} />}
       >
         <DevErrorDump error={error} />
       </RecoveryPanel>

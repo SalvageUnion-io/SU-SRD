@@ -75,8 +75,17 @@ describe('the sheet’s ⋯ writes', () => {
     expect(copy?.callsign).toBe('Ghost 2')
   })
 
-  test('Delete removes the pilot once confirmed, and not before', async () => {
+  test('Delete takes a Training Bay pilot at once: its notice undoes it, so nothing asks', async () => {
     const pilot = await useUnits.getState().create('pilot', PILOT)
+    render(<Sheet kind="pilot" id={pilot.id} />)
+
+    await pick(/^Delete/)
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+    await waitFor(() => expect(useUnits.getState().pilots).toHaveLength(0))
+  })
+
+  test('Delete asks first for a pilot in a Game, gone for the whole table, and not before', async () => {
+    const pilot = await useUnits.getState().create('pilot', { ...PILOT, gameId: 'g1' })
     render(<Sheet kind="pilot" id={pilot.id} />)
 
     await pick(/^Delete/)

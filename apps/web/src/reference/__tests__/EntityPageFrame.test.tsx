@@ -104,6 +104,25 @@ describe('EntityPageFrame', () => {
     expect(copied?.getAttribute('aria-hidden')).toBe('true')
   })
 
+  test('beside Share, a quiet Report a correction opens a new issue naming the page', () => {
+    const mule = must(SalvageUnionReference.Chassis.getByName('Mule'))
+    render(
+      <EntityPageFrame title={mule.name} tone="mech" meta={resolveEntityPageMeta(mule)}>
+        <p>Mule body</p>
+      </EntityPageFrame>
+    )
+    const share = screen.getByRole('button', { name: 'Share this page' })
+    const report = screen.getByRole('link', { name: /^Report a correction/ })
+    expect(report.closest('.su-chapter-band__action')).toBe(
+      share.closest('.su-chapter-band__action')
+    )
+    expect(report.getAttribute('target')).toBe('_blank')
+    const url = new URL(report.getAttribute('href') ?? '')
+    expect(url.pathname).toBe('/SalvageUnion-io/SU-SRD/issues/new')
+    expect(url.searchParams.get('title')).toBe('Correction: Mule')
+    expect(url.searchParams.get('body')).toContain('Page: Mule (Chassis)')
+  })
+
   test('a page with nothing to build still carries Share', () => {
     renderGuide('Heat')
     expect(screen.getByRole('button', { name: 'Share this page' })).toBeDefined()

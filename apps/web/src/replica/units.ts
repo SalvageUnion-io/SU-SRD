@@ -57,6 +57,7 @@ import {
 } from './replica'
 import { requireWritable } from './sync'
 import type { CreateInput, EntityForType, EntityType } from './types'
+import { noteWrite } from './unsaved'
 
 export type { ChangeMeta } from './provenance'
 export type { EntityType }
@@ -233,7 +234,9 @@ function inTurn<R>(ids: readonly string[], write: () => Promise<R>): Promise<R> 
   )
 }
 
-function track<R>(ids: readonly string[], run: Promise<R>): Promise<R> {
+function track<R>(ids: readonly string[], write: Promise<R>): Promise<R> {
+  // Unsaved until the room answers: leaving asks first, the sheet's sign reads it.
+  const run = noteWrite(write)
   const settled = run.then(
     () => undefined,
     () => undefined

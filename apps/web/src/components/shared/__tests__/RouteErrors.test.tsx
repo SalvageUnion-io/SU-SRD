@@ -7,7 +7,8 @@ import {
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { crashDetails } from '../../../lib/reportIssue'
 import { savedWorkCopy } from '../../../lib/routeErrorCopy'
 import { RootErrorComponent, RouteErrorComponent } from '../RouteErrors'
 
@@ -115,5 +116,42 @@ describe('RootErrorComponent', () => {
     expect(screen.getByText('Something went wrong')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy()
     expect(screen.getByRole('alert').textContent).not.toMatch(/stored locally/i)
+  })
+})
+
+describe('a crash screen’s report', () => {
+  test('Copy details copies the error, the route, the build and the time', async () => {
+    const written: string[] = []
+    const clipboard = navigator.clipboard
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async (text: string) => void written.push(text) },
+    })
+    try {
+      render(<RootErrorComponent error={new TypeError('boom')} reset={() => {}} info={undefined} />)
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Copy details' }))
+      })
+      expect(written[0]).toMatch(/^Error: TypeError: boom\nRoute: .*\nBuild: .+\nTime: \d{4}-/)
+      expect(screen.getByRole('status').textContent).toBe('Copied')
+    } finally {
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: clipboard })
+    }
+  })
+
+  test('Report it opens a new public issue with the details filled in', () => {
+    render(<RootErrorComponent error={new Error('boom')} reset={() => {}} info={undefined} />)
+    const link = screen.getByRole('link', { name: /Report it/ })
+    expect(link.getAttribute('target')).toBe('_blank')
+    const url = new URL(link.getAttribute('href') ?? '')
+    expect(url.pathname).toBe('/SalvageUnion-io/SU-SRD/issues/new')
+    expect(url.searchParams.get('body')).toContain('Error: Error: boom')
+  })
+
+  test('the details say a thrown non-Error too', () => {
+    const at = new Date('2026-12-09T10:00:00Z')
+    expect(crashDetails('nope', { route: '/build/', build: 'abc', at })).toBe(
+      'Error: nope\nRoute: /build/\nBuild: abc\nTime: 2026-12-09T10:00:00.000Z'
+    )
   })
 })

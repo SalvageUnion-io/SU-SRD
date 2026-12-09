@@ -16,7 +16,6 @@ export const libCopy = messages({
   salvageUnion: 'Salvage Union',
   systemReferenceDocument: 'System Reference Document',
   justNow: 'just now',
-  minAgo: '{minutes} min ago',
   heroSearchPlaceholder: 'Gopher, Hacker, Heat, Bio-Titan…',
   techLevel: 'Tech Level {level}',
   hybridClasses: 'Hybrid Classes',

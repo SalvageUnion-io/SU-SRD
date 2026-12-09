@@ -240,6 +240,13 @@
   padding-inline: var(--space-14);
 }
 
+/* A glyph-only act on the band (Report a correction) is a square at its
+   height: its glyph centred, none of the worded acts' padding. */
+.su-chapter-band__action .su-btn--icon-only.su-page-action {
+  justify-content: center;
+  padding-inline: 0;
+}
+
 /* On a phone a show page's action keeps the Compact Size (§4.6: touch takes a
    bigger Size) and stands above the title, flush right, by CSS alone (C2b):
    the last item of the fill, a line of its own, which `wrap-reverse` lays

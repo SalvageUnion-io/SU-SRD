@@ -21,6 +21,10 @@ export const referenceCopy = messages({
   signInWithDiscord: 'Sign in with Discord',
   shareThisPage: 'Share this page',
   share: 'Share',
+  reportACorrection: 'Report a correction',
+  correctionTitle: 'Correction: {name}',
+  correctionBody:
+    'Page: {name} ({kind})\n\nWhat the page says:\n\n\nWhat the book says (book and page):\n',
   copied: 'Copied',
   shareFailed: 'The page could not be shared. Try again.',
   copyLinkFailed: 'The link could not be copied. Try again.',

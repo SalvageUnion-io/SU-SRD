@@ -54,6 +54,21 @@ describe('the session', () => {
     expect(getView().pilots).toEqual([])
   })
 
+  test('a lapsed session keeps the waiting edits on the device; none is kept past signing out', async () => {
+    const drops: boolean[] = []
+    setReplicaStorage({
+      account: async () => null,
+      rows: async () => [],
+      write: async () => {},
+      drop: async (keepWaiting) => {
+        drops.push(keepWaiting === true)
+      },
+    })
+    const view = render(tree('offline'))
+    await act(async () => view.rerender(tree('signedOut')))
+    expect(drops).toEqual([true])
+  })
+
   test('booted offline with a session, the device’s copy is the answer', async () => {
     localStorage.setItem('su:session', 'u1')
     const kept = {

@@ -67,7 +67,11 @@ type FeedTimeProps = { ts: number } & (
     }
 )
 
-/** A feed line's time: a `<time>` in the format its feed reads in (`lib/formatDate`). */
+/**
+ * A feed line's time: a `<time>` in the format its feed reads in
+ * (`lib/formatDate`); a relative or clock-only one names its full date on
+ * hover (`title`).
+ */
 export function FeedTime(props: FeedTimeProps) {
   const text =
     props.format === 'ago'
@@ -78,7 +82,13 @@ export function FeedTime(props: FeedTimeProps) {
           ? formatDateTimeSeconds(props.ts)
           : formatDateTime(props.ts)
   return (
-    <time className="su-feed-line__time" dateTime={new Date(props.ts).toISOString()}>
+    <time
+      className="su-feed-line__time"
+      dateTime={new Date(props.ts).toISOString()}
+      title={
+        props.format === 'ago' || props.format === 'clock' ? formatDateTime(props.ts) : undefined
+      }
+    >
       {text}
     </time>
   )
