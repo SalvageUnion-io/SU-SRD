@@ -13,7 +13,7 @@ import type { EntityKind } from 'game-domain/entityKinds'
 import { pilotLabel } from 'game-domain/pilotLabel'
 import type { SoftLink } from 'game-domain/schemas/softLink'
 import { toast } from '../../components/index'
-import { failureMessage } from '../../lib/connection/useServerAction'
+import { failedToast } from '../../lib/connection/failedToast'
 import { mechCopy } from '../../messages/build-mech'
 import type { EntityForType } from '../../replica/types'
 import { useUnits } from '../../replica/units'
@@ -59,7 +59,9 @@ export async function putBack<T extends EntityKind>(
     if (!quiet) toast.success(mechCopy('mechPutBack', { name }))
     return true
   } catch (err) {
-    toast.error(failureMessage(err, mechCopy('mechNotPutBack', { name })))
+    failedToast(err, mechCopy('mechNotPutBack', { name }), () => {
+      void putBack(kind, record, links, quiet)
+    })
     return false
   }
 }

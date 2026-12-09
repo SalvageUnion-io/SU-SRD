@@ -20,6 +20,7 @@ import { forgetGamesAnswers } from './roomCalls'
 import type { SyncStatus } from './sync'
 import { isSignedIn, subscribeSync, syncStatus } from './sync'
 import { useSync } from './syncContext'
+import { guardLeaving } from './unsaved'
 
 /** Whether the device's copy is still being read. */
 let reading = false
@@ -37,6 +38,8 @@ export function ReplicaSync() {
   const { status, outdated } = useSync()
   // Null on mount, so a boot that starts signed in still starts keeping.
   const last = useRef<SyncStatus | null>(null)
+  // Leaving asks first only while a write is not yet kept (`unsaved.ts`).
+  useEffect(() => guardLeaving(), [])
   useEffect(() => {
     feeding = status === 'live' && !outdated
     rowsComingChanged()

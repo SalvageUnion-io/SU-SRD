@@ -10,9 +10,8 @@ import type { EntityKind } from 'game-domain/entityKinds'
 import { pilotLabel } from 'game-domain/pilotLabel'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import type { HeaderMenuItem } from '../../components/index'
-import { toast } from '../../components/index'
 import type { Confirm } from '../../components/shared/useConfirm'
-import { failureMessage } from '../../lib/connection/useServerAction'
+import { failedToast } from '../../lib/connection/failedToast'
 import { copyAsking, keptMech } from '../../lib/copiedToast'
 import { ROW_ACTION_COPY } from '../../lib/games/rowActionCopy'
 import { buildExportCopy } from '../../messages/build-export'
@@ -65,8 +64,10 @@ const pilotRename = (pilot: Pilot): RenameSubject => ({
 /** Delete these Training Bay Mechs at once: one notice, one Undo (r6 E3). */
 export function deleteMechsNow(mechs: readonly { id: string; name: string }[]): void {
   deleteMechs(mechs.map((m) => m.id)).catch((err) => {
-    toast.error(
-      failureMessage(err, buildShelvesCopy('mechNotDeleted', { name: mechs[0]?.name ?? '' }))
+    // Those already gone are said by the notice; Try again takes the rest.
+    const left = mechs.filter((m) => useUnits.getState().get('mech', m.id) !== null)
+    failedToast(err, buildShelvesCopy('mechNotDeleted', { name: left[0]?.name ?? '' }), () =>
+      deleteMechsNow(left)
     )
   })
 }
@@ -86,7 +87,9 @@ function exportItem(type: EntityKind, unit: Unit, host: UnitMenuHost): HeaderMen
 /** Delete this Training Bay unit now; its notice undoes it, a failure says so. */
 function deleteNow(type: EntityKind, unit: Unit): void {
   deleteUnitNow(type, unit.id).catch((err) => {
-    toast.error(failureMessage(err, buildShelvesCopy('mechNotDeleted', { name: unit.name })))
+    failedToast(err, buildShelvesCopy('mechNotDeleted', { name: unit.name }), () =>
+      deleteNow(type, unit)
+    )
   })
 }
 

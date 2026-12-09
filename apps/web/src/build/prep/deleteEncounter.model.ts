@@ -7,7 +7,7 @@
  */
 
 import { toast } from '../../components/index'
-import { failureMessage } from '../../lib/connection/useServerAction'
+import { failedToast } from '../../lib/connection/failedToast'
 import { mechCopy } from '../../messages/build-mech'
 import { useEncounters } from '../../replica/collections'
 import { restoreToast } from '../mech/Pattern/buildConfirm.model'
@@ -19,13 +19,14 @@ export async function deleteEncounterNow(id: string): Promise<void> {
   if (record === null) return
   await shelf.delete(id)
   const { name } = record
-  restoreToast(mechCopy('mechDeleted', { name }), () => {
+  const putBack = (): void => {
     useEncounters
       .getState()
       .restore(record)
       .then(
         () => toast.success(mechCopy('mechPutBack', { name })),
-        (err: unknown) => toast.error(failureMessage(err, mechCopy('mechNotPutBack', { name })))
+        (err: unknown) => failedToast(err, mechCopy('mechNotPutBack', { name }), putBack)
       )
-  })
+  }
+  restoreToast(mechCopy('mechDeleted', { name }), putBack)
 }

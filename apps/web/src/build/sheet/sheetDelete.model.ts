@@ -6,9 +6,8 @@
  */
 import type { SheetKind } from 'game-domain/entityKinds'
 import type { HeaderMenuItem } from '../../components/index'
-import { toast } from '../../components/index'
 import type { Confirm } from '../../components/shared/useConfirm'
-import { failureMessage } from '../../lib/connection/useServerAction'
+import { failedToast } from '../../lib/connection/failedToast'
 import { keptMech } from '../../lib/copiedToast'
 import { ROW_ACTION_COPY } from '../../lib/games/rowActionCopy'
 import { buildSheetCopy } from '../../messages/build-sheet'
@@ -25,13 +24,11 @@ export function sheetDeleteItem(
 ): HeaderMenuItem {
   const { kind, id, name, inGame } = sheet
   const undoable = !inGame
-  const run = () =>
+  const run = (): void =>
     undoable
       ? void import('../mech/deleteMech.model')
           .then((m) => m.deleteUnitNow(kind, id))
-          .then(leave, (err) =>
-            toast.error(failureMessage(err, libGamesCopy('deleteFailed', { name })))
-          )
+          .then(leave, (err) => failedToast(err, libGamesCopy('deleteFailed', { name }), run))
       : confirm({
           ...ROW_ACTION_COPY.deleteFromGame(name, keptMech(kind, id, units)),
           onConfirm: async () => {

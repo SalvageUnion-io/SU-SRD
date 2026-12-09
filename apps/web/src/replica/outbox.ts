@@ -16,12 +16,13 @@ import type { EntityRef } from 'game-domain/schemas/entity'
 import type { SoftLink } from 'game-domain/schemas/softLink'
 import { captureException } from '../lib/observability'
 import { sharedCopy } from '../messages/components-shared'
-import { keepOutbox, readOutbox } from './persist'
+import { keepOutbox as keepOnDevice, readOutbox } from './persist'
 import { row } from './replica'
 import { roomCall } from './roomCalls'
 import { noteRoomChange } from './roomChanges'
 import { gameGone, RoomDeclined, roomOrStandIn, roomReady } from './roomSocket'
 import { mayQueue, WritesBlockedOffline, writable } from './sync'
+import { holdOutboxUnkept } from './unsaved'
 
 /** What the room answered for a unit it made: its version and `headSeq`. */
 export type Applied = { version: number; headSeq: number }
@@ -113,6 +114,12 @@ export function queues(unit: EntityRef['type'] | 'softLink', patch: object): boo
 }
 
 let waiting: Promise<Waiting[]> | null = null
+
+/** Keep what waits on the device; what the device could not keep is unsaved until it is sent. */
+async function keepOutbox(ops: readonly Waiting[]): Promise<void> {
+  const kept = await keepOnDevice(ops)
+  holdOutboxUnkept(ops.length > 0 && !kept)
+}
 
 /** The ops waiting, oldest first, read from the device on first use. */
 function waitingOps(): Promise<Waiting[]> {
@@ -208,6 +215,7 @@ export function flushOutbox(): Promise<string[]> {
 export function forgetOutbox(): void {
   waiting = null
   flushing = null
+  holdOutboxUnkept(false)
 }
 
 /**

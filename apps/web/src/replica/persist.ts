@@ -203,14 +203,22 @@ export async function readOutbox<W>(): Promise<W[]> {
   }
 }
 
-/** Keep the outbox's ops for the account whose session is on the device; dropped with the rows. */
-export function keepOutbox(writes: readonly unknown[]): Promise<void> {
+/**
+ * Keep the outbox's ops for the account whose session is on the device;
+ * dropped with the rows. Answers whether the device kept them: not where
+ * IndexedDB is missing or refuses (a private window), so the page can ask
+ * before it is left (`unsaved.ts`).
+ */
+export async function keepOutbox(writes: readonly unknown[]): Promise<boolean> {
   const account = sessionAccount()
-  if (account === null || !hasIdb()) return Promise.resolve()
+  if (account === null || !hasIdb()) return false
   const kept: KeptOutbox = { account, writes: [...writes] }
-  return enqueue(async () => {
+  let stored = false
+  await enqueue(async () => {
     await withDb('readwrite', (_, meta) => meta.put(kept, OUTBOX))
+    stored = true
   })
+  return stored
 }
 
 /** A unit test's reset. */
