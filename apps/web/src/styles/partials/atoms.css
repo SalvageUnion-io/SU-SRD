@@ -121,6 +121,14 @@
   width: 1px;
 }
 
+/* A search match (`atoms/Highlight.tsx`): the words the reader typed, in
+   the browser's own selection paint, ink on caution (K21), on any row,
+   the inked highlighted one too. Nothing else about the name changes. */
+.su-mark {
+  background-color: var(--color-caution);
+  color: var(--color-ink);
+}
+
 /* ── Stat ── */
 /* `atoms/Stat.tsx`. The horizontal `[label | value]` cell: one rounded ink
  * border around the two plate halves. A class, not a style object: a listing

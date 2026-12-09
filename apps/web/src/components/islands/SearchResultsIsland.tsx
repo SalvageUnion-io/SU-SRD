@@ -13,6 +13,7 @@ import { useSearchIndex } from '../../lib/useSearchIndex'
 import { compositionsCopy } from '../../messages/components-compositions'
 import { islandsCopy } from '../../messages/components-islands'
 import { clientSwap } from '../../runtime/clientSwap'
+import { Highlight } from '../atoms/Highlight'
 import { InlineRef } from '../atoms/InlineRef'
 import { HeroSearchStatic } from '../HeroSearch'
 import type { EntityFormModel, LedgerColumn, LedgerRow } from '../index'
@@ -88,12 +89,17 @@ function factOf(model: EntityFormModel, key: string): string {
  * A result as the dropdown's line (r7 E2): its name, a rules term's one-line
  * definition under it (ledger L5), its Tech Level and its reach.
  */
-function rowOf(result: CompactSearchResult, model: EntityFormModel | undefined): LedgerRow {
+function rowOf(
+  result: CompactSearchResult,
+  model: EntityFormModel | undefined,
+  query: string
+): LedgerRow {
   const href = hrefOf(result)
-  if (!model) return { id: result.entityId, name: result.entityName, href, cells: [] }
+  const name = (text: string) => <Highlight text={text} query={query} />
+  if (!model) return { id: result.entityId, name: name(result.entityName), href, cells: [] }
   return {
     id: result.entityId,
-    name: model.title,
+    name: name(model.title),
     under: model.lead,
     entityRef: model.ref,
     href,
@@ -207,7 +213,9 @@ export function SearchResultsIsland({ search }: SearchResultsIslandProps = {}) {
                     tone={first?.tone ?? 'ink'}
                     count={group.results.length}
                     columns={COLUMNS}
-                    rows={group.results.map((result) => rowOf(result, models.get(result.entityId)))}
+                    rows={group.results.map((result) =>
+                      rowOf(result, models.get(result.entityId), query)
+                    )}
                   />
                 </section>
               )
