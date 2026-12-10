@@ -5,11 +5,16 @@
 # A missing token, Environment or key fails the step: a deploy without its
 # credentials is red, never a silent skip.
 set -euo pipefail
+# OPTIONAL=true skips a key the Environment lacks instead of failing, and skips
+# the whole step (a warning) while the token or Environment id isn't set.
+export OPTIONAL="${OPTIONAL:-false}"
+if [ "$OPTIONAL" = true ] && { [ -z "${OP_SERVICE_ACCOUNT_TOKEN:-}" ] || [ -z "${OP_ENVIRONMENT_ID:-}" ]; }; then
+  echo "::warning title=1Password::OP_SERVICE_ACCOUNT_TOKEN or OP_ENVIRONMENT_ID isn't set; $KEYS not loaded"
+  exit 0
+fi
 : "${OP_SERVICE_ACCOUNT_TOKEN:?set the OP_SERVICE_ACCOUNT_TOKEN secret}"
 : "${OP_ENVIRONMENT_ID:?set the OP_ENVIRONMENT_ID variable}"
 : "${KEYS:?name the variables to load in KEYS}"
-# OPTIONAL=true skips a key the Environment lacks instead of failing.
-export OPTIONAL="${OPTIONAL:-false}"
 export KEYS
 # --no-masking: op would otherwise rewrite the ::add-mask:: lines it prints.
 op run --no-masking --environment "$OP_ENVIRONMENT_ID" -- bash -c '
