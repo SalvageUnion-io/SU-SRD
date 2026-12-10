@@ -29,6 +29,7 @@
     "@randsum/roller": "catalog:",
     "@randsum/ui": "0.5.1",
     "@srdtown/ui": "0.4.1",
+    "@srdtown/worker": "catalog:",
     "@tanstack/react-router": "1.170.31",
     "@tanstack/router-plugin": "1.168.34",
     "arctic": "3.7.0",
