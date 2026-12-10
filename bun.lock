@@ -167,7 +167,7 @@
     "@fontsource/caveat": "5.3.0",
     "@randsum/games": "6.0.0",
     "@randsum/roller": "5.1.0",
-    "@srdtown/worker": "0.9.0",
+    "@srdtown/worker": "0.10.0",
     "lucide-react": "1.33.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",
@@ -896,7 +896,7 @@
 
     "@srdtown/ui": ["@srdtown/ui@0.9.0", "", { "dependencies": { "@srdtown/core": "0.9.0", "lit": "^3.3.3" }, "peerDependencies": { "@lit-labs/ssr": ">=3", "astro": ">=5", "react": ">=18", "svelte": ">=5", "vue": ">=3.3" }, "optionalPeers": ["@lit-labs/ssr", "astro", "react", "svelte", "vue"] }, "sha512-UOdW2TdgYQyo8vXkXsB0VBs9hzQAsoaGDzcp94u+R6i8y2rwCekO7V/BHAdmdEsSFbWkxulYXp0KMkm+HvdE6w=="],
 
-    "@srdtown/worker": ["@srdtown/worker@0.9.0", "", { "dependencies": { "arctic": "3.7.0" } }, "sha512-3Nu11goFXTZNIvOWvK2UcktFTojJWEmsJSzHhhhBpghaQALR8RolW2H/DIVlyDxPklck8X8hNnfAyahB7fOKLg=="],
+    "@srdtown/worker": ["@srdtown/worker@0.10.0", "", { "dependencies": { "arctic": "3.7.0" } }, "sha512-x45qvxNCVbRLPvMRjDOGgGN34qa6/ZSOPQIXrlx/KOgC/QSOXiVgfJTbdlPUiLEcXxFGJITixlw/W/feL5KgTA=="],
 
     "@tanstack/history": ["@tanstack/history@1.162.1", "", {}, "sha512-DR9t6lfLVdrjgCwpglrR9DR7Ok8/HlXjcOE+goWXF3zyuLUO/ug7vMbSFxTqrQTtbRghJfyhmIZ0S6LhPIy44w=="],
 
