@@ -267,8 +267,16 @@ export function overflowPlan(
 }
 
 /** What a control's copy would lose: its handlers. A link or a stamp copies whole. */
-const LIVE_CONTROL =
-  'button, input, select, textarea, [role="radio"], [role="tab"], [role="switch"]'
+const LIVE_CONTROL = [
+  'button',
+  'input',
+  'select',
+  'textarea',
+  '[role="radio"]',
+  '[role="tab"]',
+  '[role="switch"]',
+  'st-switch',
+].join(', ')
 
 /**
  * Whether an item's copy works as it once its buttons forward their clicks

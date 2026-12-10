@@ -1,3 +1,4 @@
+import '@srdtown/ui/switch'
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 
@@ -364,7 +365,22 @@ describe('ShareStatusDialog — a mech pattern', () => {
       })
       setQueryAnswers({ 'games.listMine': [] })
     }
-    const onReference = () => screen.queryByRole('switch', { name: 'Share on the Reference' })
+    // The kit's st-switch keeps its role="switch" button in its shadow root,
+    // which a role query does not enter: find the host by its words.
+    const onReference = () =>
+      [
+        ...document.querySelectorAll<
+          HTMLElement & { checked: boolean; updateComplete: Promise<boolean> }
+        >('st-switch'),
+      ].find((host) => host.textContent?.trim() === 'Share on the Reference') ?? null
+    const press = async (host: ReturnType<typeof onReference>) => {
+      await host?.updateComplete
+      const button = host?.shadowRoot?.querySelector('button')
+      if (!button) throw new Error('the switch rendered no button')
+      await act(async () => {
+        fireEvent.click(button)
+      })
+    }
 
     share(false, 'private')
     const { unmount } = renderDialog({ kind: 'pattern', id: 'pattern-1' })
@@ -373,18 +389,14 @@ describe('ShareStatusDialog — a mech pattern', () => {
 
     share(false)
     const second = renderDialog({ kind: 'pattern', id: 'pattern-1' })
-    expect(onReference()?.getAttribute('aria-checked')).toBe('false')
-    await act(async () => {
-      fireEvent.click(onReference() as HTMLElement)
-    })
+    expect(onReference()?.checked).toBe(false)
+    await press(onReference())
     second.unmount()
 
     share(true)
     renderDialog({ kind: 'pattern', id: 'pattern-1' })
-    expect(onReference()?.getAttribute('aria-checked')).toBe('true')
-    await act(async () => {
-      fireEvent.click(onReference() as HTMLElement)
-    })
+    expect(onReference()?.checked).toBe(true)
+    await press(onReference())
     expect(mutations()).toEqual([
       { patternId: 'pattern-1', shared: true },
       { patternId: 'pattern-1', shared: false },

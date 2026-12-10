@@ -251,7 +251,7 @@ function ShareOnReference({ appId, shared }: { appId: string; shared: boolean })
   return (
     <Stack gap={4}>
       <div>
-        <Switch checked={shared} disabled={write.pending} onClick={() => void write.run(!shared)}>
+        <Switch checked={shared} disabled={write.pending} onChange={(next) => void write.run(next)}>
           {buildSharingCopy('shareOnReference')}
         </Switch>
       </div>
