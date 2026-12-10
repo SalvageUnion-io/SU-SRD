@@ -51,7 +51,12 @@ export const MAIN_RULESET: RulesetSpec = {
     'code_scanning',
     'pull_request',
   ],
-  requiredChecks: ['CI Success', 'PR title is a conventional commit', 'Claude review'],
+  requiredChecks: [
+    'CI Success',
+    'PR title is a conventional commit',
+    'review / Review',
+    'audit / Audit',
+  ],
   codeScanning: [
     { tool: 'CodeQL', security_alerts_threshold: 'high_or_higher', alerts_threshold: 'errors' },
   ],

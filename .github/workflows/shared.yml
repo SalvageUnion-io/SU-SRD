@@ -1,0 +1,48 @@
+name: Shared checks
+
+# The JRVS.works checks every repo runs the same way, from
+# https://github.com/jrvs-works/ci. This repo's Test is ci.yml's `CI Success`:
+# its own suite outgrows one `bun run check` command.
+#
+# Review: every commit a PR or a push to main adds carries a passing agent
+# review stamp for its exact diff. Claude Code reviews on the owner's machine
+# (`/code-review`), then `bun run stamp pass` writes the trailer before the
+# push. No model and no Claude token runs in CI. A push to main is judged from
+# the last commit whose Review passed, so main stays red until a bad commit is
+# reverted or reviewed and vouched for (`bunx review-stamp vouch <sha>`).
+#
+# Audit: fails only on high or critical advisories a change adds; the weekly
+# run reports everything as "Audit (full)". Accept one in .github/audit-allow.txt.
+#
+# The `main` ruleset requires `review / Review` and `audit / Audit`
+# (tools/mainRuleset.ts). Keep the job ids.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 13 * * 1' # weekly full audit
+  workflow_dispatch:
+
+permissions: {}
+
+# A new push supersedes the in-flight run of the same PR.
+concurrency:
+  group: shared-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    uses: jrvs-works/ci/.github/workflows/audit.yml@v1
+    permissions:
+      contents: read
+      checks: read
+    with:
+      bun-version: 1.4.2 # package.json's packageManager
+  review:
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    uses: jrvs-works/ci/.github/workflows/review.yml@v1
+    permissions:
+      contents: read
+      checks: read
+      pull-requests: read
