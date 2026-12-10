@@ -52,6 +52,18 @@ describe('Footer', () => {
         expect(screen.getAllByRole('contentinfo')).toHaveLength(1)
       })
 
+      test('ends the licence row on the family stamps, then the mark', () => {
+        const { container } = render(
+          <Footer links={LINKS} poweredBySalvageUrl="/mark.webp" foot={foot} />
+        )
+        const marks = container.querySelector('.su-footer__marks')
+        expect([...(marks?.children ?? [])].map((child) => child.tagName.toLowerCase())).toEqual([
+          'st-jrvs-works-stamp',
+          'randsum-rolls-by',
+          'img',
+        ])
+      })
+
       // 48x48 once said 120x48 against a square image, and the footer reflowed on
       // every load: the declared box must keep the source's 1:1 ratio.
       test('keeps the mark square, its box declared so nothing reflows', () => {

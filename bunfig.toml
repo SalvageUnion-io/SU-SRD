@@ -30,7 +30,19 @@ minimumReleaseAge = 259200 # 3 days, in seconds
 # error for three days. It carries no
 # install scripts and no runtime code (type declarations only), so the cooldown
 # buys nothing here that it does not already cost.
-minimumReleaseAgeExcludes = ["bun-types"]
+#
+# The owner's own libraries (every @srdtown/* and @randsum/* package) are
+# exempt too: they are published from the owner's own repos with provenance,
+# and the sites take each release the day it ships. The list names each one
+# installed here, because the exclude matches package names, not scopes.
+minimumReleaseAgeExcludes = [
+  "bun-types",
+  "@randsum/games",
+  "@randsum/roller",
+  "@randsum/ui",
+  "@srdtown/core",
+  "@srdtown/ui"
+]
 
 # No `[test]` section: each workspace's bunfig owns its preloads, so tests run
 # per workspace (`bun run test`, or a workspace's own), never a root `bun test`.

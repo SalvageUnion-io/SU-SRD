@@ -197,6 +197,42 @@
   width: 40px;
 }
 
+/* The row's end (`Marks`): the family's stamps, then the mark, on one line.
+ * The stamps are 24px tall to the mark's 40px, so the row keeps the height it
+ * had with the mark alone, at every width. Their ink is the band's text
+ * colour (both draw in currentColor). */
+.su-footer__marks {
+  align-items: center;
+  display: flex;
+  gap: var(--space-16);
+}
+
+.su-footer__stamp {
+  block-size: 24px;
+  display: inline-block;
+  flex: none;
+}
+
+/* Each stamp's box at its art's ratio before its element draws (the app
+ * defines them as the footer nears the window), so nothing moves when it does. */
+st-jrvs-works-stamp.su-footer__stamp {
+  aspect-ratio: 223.8 / 151.9;
+}
+
+randsum-rolls-by.su-footer__stamp {
+  aspect-ratio: 290.9 / 100;
+}
+
+/* A tap target over 44px each way (ruleset §4.6) that takes no room: the
+ * link grows past the stamp (12px up and down, 6px to each side, so the
+ * 35px-wide JRVS.works stamp reaches 47px) and gives it back in margin. */
+@media (pointer: coarse), not (width >= 40rem) {
+  .su-footer__stamp::part(link) {
+    margin: calc(-1 * var(--space-12)) calc(-1 * var(--space-6));
+    padding: var(--space-12) var(--space-6);
+  }
+}
+
 /* On a ground that prints paper the black mark reverses to paper, as
  * Leyline's white mark does (`--su-foot-mark`, the matched foot's). */
 .su-footer__mark {
