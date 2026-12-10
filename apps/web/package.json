@@ -27,7 +27,7 @@
     "@fontsource/caveat": "catalog:",
     "@randsum/games": "catalog:",
     "@randsum/roller": "catalog:",
-    "@randsum/ui": "0.5.0",
+    "@randsum/ui": "0.5.1",
     "@srdtown/ui": "0.4.1",
     "@tanstack/react-router": "1.170.31",
     "@tanstack/router-plugin": "1.168.34",
