@@ -21,7 +21,8 @@ import { SalvageUnionReference } from 'salvageunion-reference'
 import { InsidePeekContext } from '../../../entity/peekContext'
 import { ReferenceEntityCard } from '../ReferenceEntityCard'
 
-const TRIGGER = '[data-base-ui-tooltip-trigger]'
+// The kit's st-tooltip (Tooltip.tsx) wraps the value it explains.
+const TRIGGER = 'st-tooltip'
 const PEEK = '[data-peek]'
 
 const action = (name: string) => {

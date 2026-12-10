@@ -36,7 +36,7 @@ export function Switch({
   asked.current = { checked, onChange }
 
   useEffect(() => {
-    void import('@srdtown/ui/switch')
+    import('@srdtown/ui/switch').catch(() => undefined)
   }, [])
 
   useEffect(() => {

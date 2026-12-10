@@ -1,0 +1,23 @@
+/* ══ Tooltip (`components/atoms/Tooltip.tsx`) ═══════════════════════════════
+ *
+ * The kit's `st-tooltip` in SU's look: the ink popup (`popupSurface.ts`'s
+ * ink surface), chip type, a 500px measure and an ink arrow. Its own box is
+ * none (`display: contents`): the stat it explains stays the flex or grid item
+ * and wraps in running text as it did, and the bubble places on that stat.
+ */
+.su-tooltip {
+  display: contents;
+}
+
+.su-tooltip::part(tip) {
+  max-inline-size: 500px;
+  padding: var(--space-6) var(--space-12);
+  border-radius: var(--radius-card);
+  background: var(--color-ink);
+  box-shadow: var(--shadow-lift);
+  color: var(--color-paper);
+  font-family: var(--font-body);
+  font-size: var(--text-chip);
+  font-weight: var(--font-weight-normal);
+  line-height: calc(1 / 0.75);
+}

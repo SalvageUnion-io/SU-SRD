@@ -1,47 +1,33 @@
-import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip'
-import type { CSSProperties, ReactElement, ReactNode } from 'react'
-import { isValidElement, useContext } from 'react'
-import { color, fontSize, layer, space } from '../../design/tokens'
+import type { ReactElement, ReactNode } from 'react'
+import { createElement, isValidElement, useContext, useEffect } from 'react'
 import { InsidePeekContext } from './insidePeek'
-import { INK_POPUP } from './popupSurface'
 
 type TooltipProps = {
-  /** The trigger: an element Base UI renders as the trigger; text is wrapped in a `<span>`. */
+  /** The content it explains: an element is described as itself; text is wrapped in a `<span>`. */
   children: ReactNode
-  content: ReactNode
+  /** A few words: what the content means. */
+  content: string
 }
 
-/** The stacking is the positioner's (`popupSurface.ts`), as `PeekPopup`'s is. */
-const POSITIONER = { zIndex: layer.overlay } satisfies CSSProperties
-
-/** `text-xs` carries its paired line-height; `shadow-md` is ported as its computed value. */
-const POPUP = {
-  ...INK_POPUP,
-  fontSize: fontSize.chip,
-  lineHeight: 'calc(1 / 0.75)',
-  maxWidth: '500px',
-  overflow: 'hidden',
-  paddingBlock: space[6],
-} satisfies CSSProperties
-
+/**
+ * Tooltip — a few words over a value on hover and keyboard focus: the kit's
+ * `st-tooltip` (@srdtown/ui), whose bubble opens in the top layer so a card
+ * never clips it, drawn as SU's ink popup by `.su-tooltip`
+ * (styles/partials/tooltip.css). It also sets the words as the content's
+ * accessible description.
+ *
+ * The element (and Lit under it) loads when a tooltip first mounts, never on a
+ * page's way in (`reference-bundle-budget.e2e.ts`): islands mount only once a
+ * reader reaches for them.
+ */
 export function Tooltip({ children, content }: TooltipProps) {
   // Terminal law: inside a tooltip popup, a nested tooltip renders bare.
   const insidePeek = useContext(InsidePeekContext)
+  useEffect(() => {
+    // A chunk that fails to load (a stale deploy) leaves the value plain.
+    if (!insidePeek) import('@srdtown/ui/tooltip').catch(() => undefined)
+  }, [insidePeek])
   if (insidePeek) return <>{children}</>
   const trigger: ReactElement = isValidElement(children) ? children : <span>{children}</span>
-  return (
-    <BaseTooltip.Provider delay={200} closeDelay={0}>
-      <BaseTooltip.Root>
-        <BaseTooltip.Trigger render={trigger} />
-        <BaseTooltip.Portal>
-          <BaseTooltip.Positioner side="top" sideOffset={4} style={POSITIONER}>
-            <BaseTooltip.Popup style={POPUP}>
-              {content}
-              <BaseTooltip.Arrow style={{ fill: color.ink }} />
-            </BaseTooltip.Popup>
-          </BaseTooltip.Positioner>
-        </BaseTooltip.Portal>
-      </BaseTooltip.Root>
-    </BaseTooltip.Provider>
-  )
+  return createElement('st-tooltip', { className: 'su-tooltip', text: content }, trigger)
 }
