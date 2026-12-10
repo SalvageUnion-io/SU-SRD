@@ -70,7 +70,7 @@
 import type { BypassActorSpec, CodeScanningSpec, RulesetSpec } from './mainRuleset'
 import { ACTIONS_APP_ID, MAIN_RULESET } from './mainRuleset'
 
-export const REPO = 'SalvageUnion-io/SU-SRD'
+export const REPO = 'jrvs-works/SalvageUnion-io'
 
 export type EnvironmentSpec = {
   name: string

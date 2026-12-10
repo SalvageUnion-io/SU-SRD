@@ -1,7 +1,7 @@
 {
   "name": "susrd",
   "private": true,
-  "version": "4.22.1",
+  "version": "4.22.3",
   "type": "module",
   "packageManager": "bun@1.4.2",
   "license": "https://leyline.press/pages/salvage-union-open-game-licence-1-0b",
@@ -26,6 +26,7 @@
     }
   },
   "overrides": {
+    "css-what": "8.1.0",
     "@randsum/roller": "4.0.0",
     "terser": "5.51.3",
     "miniflare": {
