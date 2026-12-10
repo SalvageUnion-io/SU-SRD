@@ -143,9 +143,10 @@ body:has(.su-front--show) main {
   background-color: var(--color-ink);
   flex: 1 1 auto;
   isolation: isolate;
-  /* The screen under the Union bar, with the foot's edge in view under it:
-     the footer's map waits below, never squeezing the art. */
-  min-height: max(28rem, calc(100svh - var(--space-64)));
+  /* The screen between the Union bar and the footer: the home is never taller
+     than one screen (Jrvs), so the show takes what the bar and the footer leave,
+     down to a floor below which the page scrolls rather than crush the art. */
+  min-height: 18rem;
   position: relative;
 }
 
@@ -474,9 +475,22 @@ html[data-srd-signed-in] .su-front__show-name {
 
 /* A phone: the plates span the width. */
 @media not (width >= 40rem) {
+  /* The home fits one screen on a phone too (Jrvs): the show keeps room for
+     the name, its actions, a slide's plate and the controls, and the footer
+     keeps only the site's own column. The other three columns are the Union
+     bar's areas, one tap away in its menu. */
   .su-front__show {
-    /* A phone's bar carries the search too: twice the room. */
-    min-height: max(36rem, calc(100svh - var(--space-64) * 2));
+    min-height: 22rem;
+  }
+
+  body:has(.su-front--show) .su-footer__directory > .su-footer__column:not(nav) {
+    display: none;
+  }
+
+  /* Its five links on one wrapping row, each keeping its full tap height. */
+  body:has(.su-front--show) .su-footer__directory .su-footer__links {
+    column-gap: var(--space-16);
+    flex-flow: row wrap;
   }
 
   .su-front__show-head {
