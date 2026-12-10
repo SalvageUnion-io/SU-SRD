@@ -221,6 +221,8 @@ function isInlineViolation(violation: SecurityPolicyViolationEvent): boolean {
 function isForeignViolation(violation: SecurityPolicyViolationEvent): boolean {
   const page = violation.documentURI || currentPage()
   if (!violation.sourceFile || !page) return true
+  // A `blob:` URL carries its creator's origin, so it would pass the check below.
+  if (violation.sourceFile.startsWith('blob:')) return true
   try {
     return new URL(violation.sourceFile).origin !== new URL(page).origin
   } catch {

@@ -284,6 +284,7 @@ describe('createBrowserObservability', () => {
     }
     violation('', 'Element innerHTML|<!DOCTYPE html><html lang="en"><head><me')
     violation('blob:1', 'eval|var KERNEL = $2C6A44CB_AD42_4731_A544_3F')
+    violation('blob:https://salvageunion.io/0b1c', 'eval|var KERNEL = 1')
     violation('chrome-extension://abc/content.js', 'Element innerHTML|<div>')
     violation('https://cdn.example.com/widget.js', 'Element innerHTML|<p>')
     violation('https://salvageunion.io/assets/KofiButton.js', 'Element innerHTML|<style>')
