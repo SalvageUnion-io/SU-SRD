@@ -210,6 +210,24 @@ function isInlineViolation(violation: SecurityPolicyViolationEvent): boolean {
   return !!violation.sourceFile && !!page && bare(violation.sourceFile) === bare(page)
 }
 
+/**
+ * Whether a Trusted Types violation came from a script the site does not
+ * serve: no `sourceFile` at all, a `blob:` URL, an extension or another
+ * origin. Every script of the site loads from its own origin, so these are a
+ * browser's or an extension's injected code: an `eval` of a `blob:` script
+ * (`var KERNEL = $2C6A…`), or an `innerHTML` of the whole page with no source
+ * file. Not ours to fix, and in production they were nearly every report.
+ */
+function isForeignViolation(violation: SecurityPolicyViolationEvent): boolean {
+  const page = violation.documentURI || currentPage()
+  if (!violation.sourceFile || !page) return true
+  try {
+    return new URL(violation.sourceFile).origin !== new URL(page).origin
+  } catch {
+    return true
+  }
+}
+
 /** Long enough for any real message and a deep minified stack; the Worker reads 16 KB. */
 const MAX_MESSAGE_CHARS = 1_000
 const MAX_STACK_CHARS = 8_000
@@ -422,6 +440,7 @@ export function createBrowserObservability(
         if (violation.disposition !== 'report') return
         if (!violation.effectiveDirective.startsWith('require-trusted-types-for')) return
         if (isInlineViolation(violation)) return
+        if (isForeignViolation(violation)) return
         captureException(
           `${violation.effectiveDirective} ${violation.sample} ${violation.sourceFile}:${violation.lineNumber}`,
           undefined,

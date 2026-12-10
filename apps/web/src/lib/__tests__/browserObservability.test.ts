@@ -222,8 +222,9 @@ describe('createBrowserObservability', () => {
       Object.assign(event, {
         disposition,
         effectiveDirective,
+        documentURI: 'https://salvageunion.io/',
         sample: 'Element innerHTML|<p>',
-        sourceFile: '/assets/kofi.js',
+        sourceFile: 'https://salvageunion.io/assets/kofi.js',
         lineNumber: 3,
       })
       target.dispatchEvent(event)
@@ -234,7 +235,7 @@ describe('createBrowserObservability', () => {
 
     expect(sent.map((s) => [s.report.message, s.report.tags])).toEqual([
       [
-        'require-trusted-types-for Element innerHTML|<p> /assets/kofi.js:3',
+        'require-trusted-types-for Element innerHTML|<p> https://salvageunion.io/assets/kofi.js:3',
         { handler: 'securitypolicyviolation' },
       ],
     ])
@@ -258,6 +259,33 @@ describe('createBrowserObservability', () => {
     }
     violation('https://salvageunion.io/systems/red-laser/', 'Element innerHTML|Skip to content')
     violation('https://salvageunion.io/systems/red-laser/?x=1', 'Element innerHTML|⌘K')
+    violation('https://salvageunion.io/assets/KofiButton.js', 'Element innerHTML|<style>')
+
+    expect(sent.map((s) => s.report.message)).toEqual([
+      'require-trusted-types-for Element innerHTML|<style> https://salvageunion.io/assets/KofiButton.js:1',
+    ])
+  })
+
+  test('a Trusted Types report from a script the site does not serve is dropped', () => {
+    const { sent, transport } = recorder()
+    const target = new EventTarget()
+    createBrowserObservability({ transport }).init({ endpoint: ENDPOINT, target })
+    const violation = (sourceFile: string, sample: string) => {
+      const event = new Event('securitypolicyviolation')
+      Object.assign(event, {
+        disposition: 'report',
+        effectiveDirective: 'require-trusted-types-for',
+        documentURI: 'https://salvageunion.io/systems/red-laser/',
+        sample,
+        sourceFile,
+        lineNumber: 1,
+      })
+      target.dispatchEvent(event)
+    }
+    violation('', 'Element innerHTML|<!DOCTYPE html><html lang="en"><head><me')
+    violation('blob:1', 'eval|var KERNEL = $2C6A44CB_AD42_4731_A544_3F')
+    violation('chrome-extension://abc/content.js', 'Element innerHTML|<div>')
+    violation('https://cdn.example.com/widget.js', 'Element innerHTML|<p>')
     violation('https://salvageunion.io/assets/KofiButton.js', 'Element innerHTML|<style>')
 
     expect(sent.map((s) => s.report.message)).toEqual([
