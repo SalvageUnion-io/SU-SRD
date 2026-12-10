@@ -20,6 +20,7 @@
     "@discordjs/rest": "2.6.3",
     "@randsum/games": "catalog:",
     "@randsum/roller": "catalog:",
+    "@srdtown/bot": "0.5.0",
     "discord-api-types": "0.38.53",
     "game-domain": "workspace:*",
     "salvageunion-reference": "workspace:*"

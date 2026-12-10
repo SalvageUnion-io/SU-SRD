@@ -172,7 +172,9 @@ describe('every roll renders the same furniture', () => {
     expect(small).toHaveLength(3)
     expect(small[1]).toBe('-# Lands on 11–19')
     expect(small.at(-1)).toStartWith('-# Workshop Manual · p.')
-    expect(small.at(-1)).toEndWith(' · Powered by Randsum.dev')
+    expect(small.at(-1)).toEndWith(
+      ' · Rolls by [RANDSUM](https://randsum.dev) · [JRVS.works](https://jrvs.works)'
+    )
   })
 
   test('links the traits an outcome names, and never prints their markup', () => {

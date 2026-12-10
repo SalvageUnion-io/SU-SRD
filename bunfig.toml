@@ -37,9 +37,11 @@ minimumReleaseAge = 259200 # 3 days, in seconds
 # installed here, because the exclude matches package names, not scopes.
 minimumReleaseAgeExcludes = [
   "bun-types",
+  "@randsum/discord",
   "@randsum/games",
   "@randsum/roller",
   "@randsum/ui",
+  "@srdtown/bot",
   "@srdtown/core",
   "@srdtown/ui"
 ]

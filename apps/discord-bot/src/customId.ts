@@ -7,16 +7,12 @@
  * 100 chars by Discord). We namespace every id `su:<action>:<payload>` so it
  * never collides with another bot's components, and parse it back on click.
  *
- * This is a LEAF module with no imports: command handlers import it to build
- * ids; the button router (`buttons.ts`) imports it to parse them. Keeping it
- * free of the command modules avoids an import cycle.
+ * This is a LEAF module (it imports only the kit): command handlers import it
+ * to build ids; the button router (`buttons.ts`) imports it to parse them.
+ * Keeping it free of the command modules avoids an import cycle.
  */
 
-/** Namespace prefix for every one of this bot's component ids. */
-const CUSTOM_ID_NS = 'su'
-
-/** Discord caps a component customId at 100 characters. */
-const CUSTOM_ID_MAX = 100
+import { customIds } from '@srdtown/bot'
 
 /**
  * The actions a button can re-invoke. `roll` re-rolls a named Salvage Union
@@ -40,41 +36,33 @@ const CUSTOM_ID_MAX = 100
  * backend — `resultForTable` is pure, so the same table and the same die give
  * the same entry forever.
  */
-export type ButtonAction = 'roll' | 'lookup' | 'post' | 'table' | 'read' | 'open'
+const ACTIONS = ['roll', 'lookup', 'post', 'table', 'read', 'open'] as const
 
-const ACTIONS: ReadonlySet<string> = new Set<ButtonAction>([
-  'roll',
-  'lookup',
-  'post',
-  'table',
-  'read',
-  'open',
-])
+export type ButtonAction = (typeof ACTIONS)[number]
 
-function isButtonAction(action: string): action is ButtonAction {
-  return ACTIONS.has(action)
-}
+/**
+ * Every id is `su:<action>:<payload>` (the kit's `customIds`, namespaced so it
+ * never collides with another bot's components); Discord caps it at 100
+ * characters.
+ */
+const ids = customIds({ namespace: 'su', actions: ACTIONS, retired: ['peek'] })
 
 export type ParsedCustomId = { action: ButtonAction; payload: string }
 
 /** Build a namespaced customId, or null if the payload would exceed the cap. */
 export function makeCustomId(action: ButtonAction, payload: string): string | null {
-  const id = `${CUSTOM_ID_NS}:${action}:${payload}`
-  return id.length <= CUSTOM_ID_MAX ? id : null
+  return ids.make(action, payload)
 }
 
 /**
  * Parse a namespaced customId back into its action + payload. Returns null for
- * anything that isn't one of our ids (other bots' components, malformed input).
- * The payload may itself contain `:`, so we split off only the first two
- * segments and re-join the rest.
+ * anything that isn't one of our live ids: other bots' components, a retired
+ * action, or an id with no payload. The payload may itself contain `:`.
  */
 export function parseCustomId(customId: string): ParsedCustomId | null {
-  const parts = customId.split(':')
-  if (parts.length < 3 || parts[0] !== CUSTOM_ID_NS) return null
-  const action = parts[1]
-  if (action === undefined || !isButtonAction(action)) return null
-  return { action, payload: parts.slice(2).join(':') }
+  if (customId.split(':').length < 3) return null
+  const parsed = ids.parse(customId)
+  return parsed.kind === 'press' ? { action: parsed.action, payload: parsed.payload } : null
 }
 
 /**

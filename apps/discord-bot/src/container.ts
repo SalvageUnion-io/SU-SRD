@@ -29,6 +29,7 @@
  * mapped onto blocks in exactly one place.
  */
 
+import { familyCredit } from '@srdtown/bot'
 import type { APIContainerComponent } from 'discord-api-types/v10'
 import { MessageFlags } from 'discord-api-types/v10'
 import type { V2Block, V2Button } from 'salvageunion-reference'
@@ -145,7 +146,7 @@ export type EntityCard = {
   accent: number
   description?: string
   fields: CardField[]
-  /** Provenance, rendered as a `-#` subtext line under a rule. */
+  /** Provenance, rendered as a `-#` subtext line under a rule, then the family credit (JRVS.works). */
   footer: string
   /**
    * Absolute `https://` URL of the artwork CDN image, never an attachment, so
@@ -218,7 +219,7 @@ export function entityCard(card: EntityCard): ContainerData {
 
   blocks.push(...fieldBlocks(card.fields))
   blocks.push({ kind: 'separator' })
-  blocks.push({ kind: 'text', content: `-# ${card.footer}` })
+  blocks.push({ kind: 'text', content: `-# ${card.footer} · ${familyCredit({ dice: false })}` })
 
   return { accent: card.accent, blocks }
 }

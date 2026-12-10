@@ -36,6 +36,15 @@ describe('makeCustomId / parseCustomId', () => {
     expect(parseCustomId('someotherbot:thing')).toBeNull()
     expect(parseCustomId('su')).toBeNull()
     expect(parseCustomId('su:unknownaction:x')).toBeNull()
+    expect(parseCustomId('su:roll')).toBeNull()
+  })
+
+  test('a retired action (the old pattern picker) is not a live press', () => {
+    expect(parseCustomId('su:peek:Mech Chassis')).toBeNull()
+  })
+
+  test("another bot's reroll ids stay foreign", () => {
+    expect(parseCustomId('r:2d6')).toBeNull()
   })
 
   test('returns null when the id would exceed the 100-char cap', () => {

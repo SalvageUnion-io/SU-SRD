@@ -45,7 +45,7 @@ export const DISCORD_SAMPLES: { roll: SampleReply; lookup: SampleReply } = {
         },
         {
           "kind": "text",
-          "content": "-# Workshop Manual · p.232 // Starter Set (CR) · p.14 · Powered by Randsum.dev"
+          "content": "-# Workshop Manual · p.232 // Starter Set (CR) · p.14 · Rolls by [RANDSUM](https://randsum.dev) · [JRVS.works](https://jrvs.works)"
         },
         {
           "kind": "buttons",
