@@ -70,12 +70,6 @@ export const APOSTROPHE_EXEMPTIONS: readonly ApostropheExemption[] = [
       "A ruling's summary is the owner's record of a game-data decision, kept as ruled and never drawn: it names a test, not a line of the interface.",
   },
   {
-    file: 'apps/discord-bot/src/commandList.ts',
-    words: ["bot's"],
-    reason:
-      'The header comment its renderer writes into a generated module (`// Every /su subcommand, read from …`): source code for a developer, never drawn.',
-  },
-  {
     file: 'apps/discord-bot/src/sampleReplies.ts',
     words: ["bot's", "page's"],
     reason:

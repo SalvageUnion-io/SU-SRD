@@ -45,6 +45,14 @@ describe('findTerms', () => {
     expect(findTerms('take cover, it is hot out here')).toEqual([])
   })
 
+  test('a name chat cannot write as plain words never matches plain chat', () => {
+    expect(findTerms('well actually i think we can make it')).toEqual([])
+  })
+
+  test('a possessive names the term', () => {
+    expect(findTerms("the Mule's legs are gone").map((t) => t.hit.entity.name)).toEqual(['Mule'])
+  })
+
   test('each entry once, at most five', () => {
     const terms = findTerms('Mule Mule Mule Goliath Vulnerable Hacking Scrapper Atlas Mule')
     expect(terms.length).toBeLessThanOrEqual(5)
