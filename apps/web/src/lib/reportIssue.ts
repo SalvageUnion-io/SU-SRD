@@ -6,7 +6,7 @@
  */
 
 /** The public repository's issues, which "Suggest or report" files into too. */
-export const ISSUES_URL = 'https://github.com/SalvageUnion-io/SU-SRD/issues'
+export const ISSUES_URL = 'https://github.com/jrvs-town/SalvageUnion-io/issues'
 
 /**
  * A new issue's page with `title` and `body` filled in, wearing a report's

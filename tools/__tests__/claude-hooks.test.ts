@@ -479,7 +479,7 @@ esac`,
     const git = (...args: string[]) =>
       Bun.spawn(['git', ...args], { cwd: dir, env: cleanEnv, stdout: 'pipe', stderr: 'pipe' })
         .exited
-    const origin = join(dir, 'SalvageUnion-io', 'SU-SRD.git')
+    const origin = join(dir, 'jrvs-town', 'SalvageUnion-io.git')
     const work = join(dir, 'work')
     await git('init', '-q', '--bare', '-b', 'main', origin)
     await git('clone', '-q', origin, work)

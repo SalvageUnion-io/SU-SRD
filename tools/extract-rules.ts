@@ -17,7 +17,7 @@
  *
  * The PDFs and this extract are gitignored (`rules/*`) — they are copyright-
  * bearing verbatim material and must never be committed to this public repo.
- * Their source of record is the private `SalvageUnion-io/su-rules` repo, which
+ * Their source of record is the private `jrvs-town/su-rules` repo, which
  * commits the extract for cloud sessions (they attach it as a second repo) and
  * keeps the PDFs in R2 (`bun tools/binaries.ts pull` there).
  * Locally the extract is a regenerable substrate: a greppable full-text
