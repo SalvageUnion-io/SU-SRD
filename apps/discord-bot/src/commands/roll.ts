@@ -137,7 +137,7 @@ export function buildRollMessage(
   roller?: string,
   /**
    * The die. Injectable for tests; production passes `dieForTable(tableName)`,
-   * which is @randsum/salvageunion's `rollTable` for a named table.
+   * which is @randsum/games/salvageunion's `roll` for a named table.
    */
   d20: () => number = rollD20,
   /** Render only to the asker, with a button to share the same result. */

@@ -111,7 +111,7 @@ export function CardRollTable({
 
   const rollBands = () => {
     // A named table (the Core Mechanic's own card) rolls through
-    // @randsum/salvageunion; an entity's table gets Randsum's plain d20. Either
+    // @randsum/games/salvageunion; an entity's table gets Randsum's plain d20. Either
     // way the row is read from this table's data, by the total.
     void dieForTable(name).then((d20) => {
       const die = d20()

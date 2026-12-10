@@ -25,8 +25,8 @@
       "dependencies": {
         "@discordjs/builders": "1.14.1",
         "@discordjs/rest": "2.6.3",
+        "@randsum/games": "catalog:",
         "@randsum/roller": "catalog:",
-        "@randsum/salvageunion": "catalog:",
         "discord-api-types": "0.38.53",
         "game-domain": "workspace:*",
         "salvageunion-reference": "workspace:*",
@@ -41,8 +41,8 @@
         "@fontsource/barlow": "catalog:",
         "@fontsource/barlow-semi-condensed": "catalog:",
         "@fontsource/caveat": "catalog:",
+        "@randsum/games": "catalog:",
         "@randsum/roller": "catalog:",
-        "@randsum/salvageunion": "catalog:",
         "@tanstack/react-router": "1.170.31",
         "@tanstack/router-plugin": "1.168.34",
         "arctic": "3.7.0",
@@ -131,7 +131,6 @@
     "@discord/embedded-app-sdk": {
       "zod": "4.6.6",
     },
-    "@randsum/roller": "4.0.0",
     "@rolldown/binding-wasm32-wasi": {
       "@emnapi/core": "1.11.3",
       "@emnapi/runtime": "1.11.3",
@@ -148,7 +147,6 @@
       "undici": "7.30.1",
       "ws": "8.23.0",
     },
-    "salvageunion-reference": "workspace:*",
     "sharp": ">=0.35.5",
     "terser": "5.51.3",
     "workbox-build": {
@@ -160,8 +158,8 @@
     "@fontsource/barlow": "5.3.0",
     "@fontsource/barlow-semi-condensed": "5.3.0",
     "@fontsource/caveat": "5.3.0",
-    "@randsum/roller": "4.0.0",
-    "@randsum/salvageunion": "1.0.1",
+    "@randsum/games": "6.0.0",
+    "@randsum/roller": "5.1.0",
     "lucide-react": "1.33.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",
@@ -744,9 +742,9 @@
 
     "@poppinss/exception": ["@poppinss/exception@1.2.3", "", {}, "sha512-dCED+QRChTVatE9ibtoaxc+WkdzOSjYTKi/+uacHWIsfodVfpsueo3+DKpgU5Px8qXjgmXkSvhXvSCz3fnP9lw=="],
 
-    "@randsum/roller": ["@randsum/roller@4.0.0", "", {}, "sha512-3TMPTMcrFujndyQzeX59hUClYlChj887SPB2/uiHzeY4HcYvSSzfcu4PWKm925O8cQ+A2r/eQ9TCJNyDvkqoUQ=="],
+    "@randsum/games": ["@randsum/games@6.0.0", "", { "dependencies": { "@randsum/roller": "~5.1.0" } }, "sha512-8xmR60FG2hVo9A6IOyA6NX+/AVDmH0mxQ9ETNEjoQoUWQLYcano5EAs/QjnLYxRGXUMicCCImNd3YJ9djUETaw=="],
 
-    "@randsum/salvageunion": ["@randsum/salvageunion@1.0.1", "", { "dependencies": { "@randsum/roller": "~1.1.2", "salvageunion-reference": "2.3.5" } }, "sha512-gDZW/J2N3P+1O6fV0SyFf2uklqfvs+UyHNYOur9vlUOhSrMDi/3hHKyZTw9fCPktGThBSZkTJQNHpdmITPw6qA=="],
+    "@randsum/roller": ["@randsum/roller@5.1.0", "", {}, "sha512-R5AJvYXsz7QSfbh4ESPkjVb4NTPNXebHlPu/r6dnuHIGsmMiV/Wv+VVYWt/+WvocXf9tGr94uyfOUXOTq8jt7Q=="],
 
     "@rolldown/binding-android-arm-eabi": ["@rolldown/binding-android-arm-eabi@1.2.19", "", { "os": "android", "cpu": "arm" }, "sha512-e+Ebe0WT+9tbXmNKPIiC8YrWAHYwug3m6i4p3rZGGulfZri1jtI4HslT+OZnFf/OIHowWF71DTlHwXBP2SiA7A=="],
 

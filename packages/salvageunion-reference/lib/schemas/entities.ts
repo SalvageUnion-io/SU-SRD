@@ -424,7 +424,7 @@ export const RollTableSchema = BaseEntitySchema.extend({
   indexable: z
     .literal(true)
     .describe(
-      "A named Salvage Union table: @randsum/salvageunion's SALVAGE_UNION_TABLE_NAMES, which every roll on it goes through"
+      'A named Salvage Union table: one of the tables @randsum/games/salvageunion rolls on, which every roll on it goes through'
     )
     .optional(),
 })

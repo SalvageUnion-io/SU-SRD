@@ -1,14 +1,17 @@
 /**
- * The dice: @randsum/salvageunion for a named table, @randsum/roller for the
- * rest — and proof the root `overrides` left one copy of each dependency.
+ * The dice: @randsum/games/salvageunion over our own tables for a named table,
+ * @randsum/roller for the rest.
  *
  * Randsum's roller draws from `Math.random` (`Math.floor(r * sides) + 1`), so
  * pinning it to `(face - 1) / sides` makes every roll here a chosen face.
  */
 import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test'
-import { rollTable, SALVAGE_UNION_TABLE_NAMES } from '@randsum/salvageunion'
 import { rollOnTable, SalvageUnionReference } from 'salvageunion-reference'
-import { dieForTable, rollD20, rollDie, rollForTable } from '../dice'
+import { dieForTable, namedTableDice, rollD20, rollDie, rollForTable } from '../dice'
+
+const { names: SALVAGE_UNION_TABLE_NAMES, rollTable } = await namedTableDice(
+  SalvageUnionReference.RollTables
+)
 
 /** Make Randsum's next d20s land on these faces, in order. */
 function faces(...values: number[]) {
@@ -26,7 +29,7 @@ const tableOf = (name: string) => {
   return table
 }
 
-describe('@randsum/salvageunion', () => {
+describe('the named tables', () => {
   test('names the eighteen core tables, read from the workspace data', () => {
     expect([...SALVAGE_UNION_TABLE_NAMES]).toEqual([
       'Core Mechanic',
@@ -50,9 +53,7 @@ describe('@randsum/salvageunion', () => {
     ])
   })
 
-  test('reads the one, live copy of salvageunion-reference', () => {
-    // Identity, not equality: a second copy (its npm 2.3.5) would hand back
-    // its own table object, and this workspace's preload would not reach it.
+  test('RANDSUM rolls on our own table objects', () => {
     for (const name of SALVAGE_UNION_TABLE_NAMES) {
       expect(rollTable(name).result.table).toBe(tableOf(name))
     }
@@ -66,8 +67,11 @@ describe('@randsum/salvageunion', () => {
         const outcome = rollOnTable(tableOf(name), () => rolled.total)
         expect(rolled.total).toBe(face)
         if (!outcome.success || outcome.kind !== 'flat') throw new Error(`${name} ${face}`)
+        // Only the total crosses back, and the text shown is read from our
+        // data; RANDSUM still lands on the same row and reads its value
+        // (it labels an unlabelled row by its key, so the label is not compared).
         expect(rolled.result.key).toBe(outcome.key)
-        expect(rolled.result.label).toBe(outcome.label ?? outcome.value)
+        expect(rolled.result.description).toBe(outcome.value ?? '')
       }
     }
   })

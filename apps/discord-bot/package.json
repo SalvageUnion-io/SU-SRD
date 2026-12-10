@@ -18,8 +18,8 @@
   "dependencies": {
     "@discordjs/builders": "1.14.1",
     "@discordjs/rest": "2.6.3",
+    "@randsum/games": "catalog:",
     "@randsum/roller": "catalog:",
-    "@randsum/salvageunion": "catalog:",
     "discord-api-types": "0.38.53",
     "game-domain": "workspace:*",
     "salvageunion-reference": "workspace:*"
