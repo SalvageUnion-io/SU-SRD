@@ -176,7 +176,9 @@
       "Bash(rm -rf *)"
     ]
   },
-  "enabledMcpjsonServers": ["context7"],
+  "enabledMcpjsonServers": [
+    "context7"
+  ],
   "hooks": {
     "PreToolUse": [
       {
@@ -219,5 +221,16 @@
         ]
       }
     ]
+  },
+  "extraKnownMarketplaces": {
+    "srdtown": {
+      "source": {
+        "source": "github",
+        "repo": "jrvs-works/srdtown"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "srdtown@srdtown": true
   }
 }
