@@ -71,7 +71,12 @@
   .su-chapter-band[data-aside='controls']
     .su-chapter-band__row[data-chip-fill]
     > .su-chapter-band__aside
-    > .su-btn:only-child {
+    > .su-btn:only-child,
+  .su-chapter-band[data-aside='controls']
+    .su-chapter-band__row[data-chip-fill]
+    > .su-chapter-band__aside
+    > st-button:only-child
+    > .su-btn {
     width: 100%;
   }
 

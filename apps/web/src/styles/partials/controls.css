@@ -391,13 +391,15 @@
 
 .su-searcher__item.su-entity-mini-line > .su-badge-stamp,
 .su-searcher__item.su-entity-mini-line > .su-stat-cell,
-.su-searcher__item.su-entity-mini-line > .su-searcher__add {
+.su-searcher__item.su-entity-mini-line > .su-searcher__add,
+.su-searcher__item.su-entity-mini-line > st-button > .su-searcher__add {
   align-self: center;
   flex: none;
 }
 
 /* The + ends its line, tagged or not (r8 E7). */
-.su-searcher__item.su-entity-mini-line > .su-searcher__add {
+.su-searcher__item.su-entity-mini-line > .su-searcher__add,
+.su-searcher__item.su-entity-mini-line > st-button > .su-searcher__add {
   margin-inline-start: auto;
 }
 

@@ -81,7 +81,8 @@
 
 /* A label that opens what its number means (r4 E21): the same words on the
    same line, a 24px target that takes no room (its padding is bled back). */
-.su-strip__label > .su-chip-link {
+.su-strip__label > .su-chip-link,
+.su-strip__label > st-button > .su-chip-link {
   align-items: baseline;
   gap: var(--space-6);
   margin-block: calc(var(--space-6) * -1);
@@ -91,7 +92,8 @@
 }
 
 @media (hover: hover) {
-  .su-strip__label > .su-chip-link:hover {
+  .su-strip__label > .su-chip-link:hover,
+  .su-strip__label > st-button > .su-chip-link:hover {
     text-decoration: underline;
   }
 }
@@ -791,7 +793,8 @@
   }
 
   .su-mast[data-compact] .su-strip__vitals .su-strip__label,
-  .su-mast[data-compact] .su-strip__vitals .su-strip__label > .su-chip-link {
+  .su-mast[data-compact] .su-strip__vitals .su-strip__label > .su-chip-link,
+  .su-mast[data-compact] .su-strip__vitals .su-strip__label > st-button > .su-chip-link {
     flex-wrap: wrap;
     row-gap: var(--space-2);
     white-space: normal;

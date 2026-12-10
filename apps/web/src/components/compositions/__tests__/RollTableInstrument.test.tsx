@@ -113,9 +113,9 @@ describe('RollTableInstrument — the ink head’s column labels', () => {
     const bar = container.querySelector('.su-roll__bar')
     expect(bar?.querySelector('[aria-hidden="true"]')?.textContent).toBe('d20Result')
     expect(screen.getAllByRole('button')).toHaveLength(1)
-    expect(bar?.lastElementChild?.lastElementChild).toBe(
-      screen.getByRole('button', { name: 'Roll the die on Core Mechanic' })
-    )
+    // The Roll sits in the kit's st-button, which ends the bar.
+    const roll = screen.getByRole('button', { name: 'Roll the die on Core Mechanic' })
+    expect(bar?.lastElementChild?.lastElementChild).toBe(roll.closest('st-button'))
   })
 
   test('a split table repeats Result over its second half', () => {

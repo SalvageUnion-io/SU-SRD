@@ -108,7 +108,8 @@
 }
 
 /* The quiet `Button`, redrawn as a link of the row (`.su-footer__link`). */
-.su-footer__install > .su-btn {
+.su-footer__install > .su-btn,
+.su-footer__install > st-button > .su-btn {
   border-width: 0;
   color: inherit;
   font-family: var(--font-body);
@@ -123,7 +124,8 @@
 }
 
 @media (hover: hover) {
-  .su-footer__install > .su-btn:hover:not(:disabled) {
+  .su-footer__install > .su-btn:hover:not(:disabled),
+  .su-footer__install > st-button > .su-btn:hover:not(:disabled) {
     background-color: transparent;
     color: inherit;
     text-decoration-thickness: 2px;

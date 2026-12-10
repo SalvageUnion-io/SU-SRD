@@ -35,7 +35,8 @@
 }
 
 /* A stat that names its glossary entry (`ChipLink`, E27): the link is the cell. */
-.su-stat-column__cell > .su-chip-link {
+.su-stat-column__cell > .su-chip-link,
+.su-stat-column__cell > st-button > .su-chip-link {
   display: flex;
   flex: 1 1 auto;
   min-width: 0;

@@ -1468,7 +1468,13 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
   > .su-chip-lane
   > :is(.su-stat-cell, .su-cost-edge, .su-cost),
 .su-entity-mini .su-chips.su-entity-mini__chips > .su-chip-lane > .su-chip-link > .su-stat-cell,
-.su-entity-mini .su-chips.su-entity-mini__chips > .su-chip-lane > .su-cost-edge > .su-cost {
+.su-entity-mini .su-chips.su-entity-mini__chips > .su-chip-lane > .su-cost-edge > .su-cost,
+.su-entity-mini
+  .su-chips.su-entity-mini__chips
+  > .su-chip-lane
+  > st-button
+  > .su-chip-link
+  > .su-stat-cell {
   align-self: center;
   box-sizing: border-box;
   height: var(--size-mini);
@@ -1615,7 +1621,8 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
    line and its neighbours where they were. Last in the file, so it beats the
    grounds' border colours above. */
 .su-chips > .su-chip-lane > .su-btn.su-btn--mini,
-.su-chips > .su-chip-lane > * > .su-btn.su-btn--mini {
+.su-chips > .su-chip-lane > * > .su-btn.su-btn--mini,
+.su-chips > .su-chip-lane > * > st-button > .su-btn.su-btn--mini {
   --su-mini-inset: calc((var(--space-24) - var(--size-mini)) / 2);
 
   background-clip: padding-box;
@@ -1627,7 +1634,12 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
 }
 
 .su-chips > .su-chip-lane > :is(.su-btn--default, .su-btn--ghost).su-btn.su-btn--mini,
-.su-chips > .su-chip-lane > * > :is(.su-btn--default, .su-btn--ghost).su-btn.su-btn--mini {
+.su-chips > .su-chip-lane > * > :is(.su-btn--default, .su-btn--ghost).su-btn.su-btn--mini,
+.su-chips
+  > .su-chip-lane
+  > *
+  > st-button
+  > :is(.su-btn--default, .su-btn--ghost).su-btn.su-btn--mini {
   outline: var(--bw-chrome) solid currentcolor;
   outline-offset: calc(-1 * (var(--su-mini-inset) + var(--bw-chrome)));
 }
@@ -1641,6 +1653,15 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
   .su-chips
     > .su-chip-lane
     > *
+    > .su-btn--default.su-btn.su-btn--mini:hover:not(:disabled, [data-ground='ink'] *),
+  .su-chips
+    > .su-chip-lane
+    > st-button
+    > .su-btn--default.su-btn.su-btn--mini:hover:not(:disabled, [data-ground='ink'] *),
+  .su-chips
+    > .su-chip-lane
+    > *
+    > st-button
     > .su-btn--default.su-btn.su-btn--mini:hover:not(:disabled, [data-ground='ink'] *) {
     background-color: var(--color-wk-bg);
   }
@@ -1653,6 +1674,15 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
 .su-chips
   > .su-chip-lane
   > *
+  > .su-btn--default.su-btn.su-btn--mini:active:not(:disabled, [data-ground='ink'] *),
+.su-chips
+  > .su-chip-lane
+  > st-button
+  > .su-btn--default.su-btn.su-btn--mini:active:not(:disabled, [data-ground='ink'] *),
+.su-chips
+  > .su-chip-lane
+  > *
+  > st-button
   > .su-btn--default.su-btn.su-btn--mini:active:not(:disabled, [data-ground='ink'] *) {
   background-color: var(--color-band-cream);
 }

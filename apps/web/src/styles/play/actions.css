@@ -278,12 +278,14 @@ button.su-play-dt-track__step:disabled {
   justify-content: flex-end;
 }
 
-.su-play-act__line > .su-play-act__use {
+.su-play-act__line > .su-play-act__use,
+.su-play-act__line > st-button > .su-play-act__use {
   flex: none;
   position: relative;
 }
 
-.su-play-act__line > .su-play-act__use::after {
+.su-play-act__line > .su-play-act__use::after,
+.su-play-act__line > st-button > .su-play-act__use::after {
   content: '';
   inset: calc((var(--size-compact) - var(--size-full)) / 2);
   position: absolute;
