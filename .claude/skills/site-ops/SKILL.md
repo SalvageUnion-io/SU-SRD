@@ -48,7 +48,7 @@ put`): a Preview's own secrets (`wrangler preview secret put`) are replaced by
 its next ship.
 
 ```bash
-bunx wrangler secret put DISCORD_CLIENT_ID       # op://JrvsTown/susrd-discord-bot,
+bunx wrangler secret put DISCORD_CLIENT_ID       # op://JrvsWorks/susrd-discord-bot,
 bunx wrangler secret put DISCORD_CLIENT_SECRET   # the OAuth client, on stdin
 ```
 
@@ -104,7 +104,7 @@ The nightly `environments` job (`e2e-nightly.yml`) runs
 it as a fine-grained token on SalvageUnion-io, SU-SRD only, every permission
 **read-only**: Metadata, Actions, Administration, Environments, Secrets. The
 header of `tools/environments.ts` says what each one reads. Set it with
-`gh secret set SETTINGS_READ_TOKEN --repo jrvs-town/SalvageUnion-io`, value on
+`gh secret set SETTINGS_READ_TOKEN --repo jrvs-works/SalvageUnion-io`, value on
 stdin, and dispatch the workflow to check it.
 
 ## Convex, deleted

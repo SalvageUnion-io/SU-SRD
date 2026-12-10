@@ -60,9 +60,9 @@ describe('sweepFeedback', () => {
       dropped: 0,
     })
     expect(gh.posted.map((p) => [p.url, p.body.labels])).toEqual([
-      ['https://api.github.com/repos/jrvs-town/SalvageUnion-io/issues', ['feedback', 'bug']],
+      ['https://api.github.com/repos/jrvs-works/SalvageUnion-io/issues', ['feedback', 'bug']],
       [
-        'https://api.github.com/repos/jrvs-town/SalvageUnion-io/issues',
+        'https://api.github.com/repos/jrvs-works/SalvageUnion-io/issues',
         ['feedback', 'enhancement'],
       ],
     ])

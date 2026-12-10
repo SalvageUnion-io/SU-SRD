@@ -6,7 +6,7 @@ import { githubApi, isBump, liveDeps, main, whatChanged } from '../release'
 
 const ROOT = join(import.meta.dir, '..', '..')
 const SHA = 'abc123'
-const REPO = 'jrvs-town/SalvageUnion-io'
+const REPO = 'jrvs-works/SalvageUnion-io'
 
 const BODY = [
   '<!-- attribution -->',
