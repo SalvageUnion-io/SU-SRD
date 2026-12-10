@@ -180,14 +180,28 @@ jobs:
       - name: Setup Bun
         uses: ./.github/actions/setup-bun
 
+      - name: Install 1Password CLI
+        uses: 1password/install-cli-action@1a3160d5e9de1ae0803eaa08a88746f5ae3daa50 # v4.1.0
+
+      # Workflow secrets live in the jrvs-town-ci 1Password Environment; GitHub
+      # holds only OP_SERVICE_ACCOUNT_TOKEN and the OP_ENVIRONMENT_ID variable.
+      - name: Load the settings token from 1Password (optional)
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          OP_ENVIRONMENT_ID: ${{ vars.OP_ENVIRONMENT_ID }}
+          KEYS: SETTINGS_READ_TOKEN
+          OPTIONAL: 'true'
+        run: .github/scripts/op-env.sh
+
       # GITHUB_TOKEN cannot list Environment secrets or read the ruleset's
       # bypass actors, so those checks print `not run` and a warning. With the
-      # owner's read-only admin token (repository secret SETTINGS_READ_TOKEN)
-      # every check runs, and `--require-all` fails one that could not.
+      # owner's read-only admin token (SETTINGS_READ_TOKEN, in the jrvs-town-ci
+      # 1Password Environment) every check runs, and `--require-all` fails one
+      # that could not.
       - name: Compare live Environments and the main ruleset against tools/environments.ts
         env:
-          GH_TOKEN: ${{ secrets.SETTINGS_READ_TOKEN || github.token }}
-          ADMIN_READ: ${{ secrets.SETTINGS_READ_TOKEN != '' }}
+          GH_TOKEN: ${{ env.SETTINGS_READ_TOKEN || github.token }}
+          ADMIN_READ: ${{ env.SETTINGS_READ_TOKEN != '' }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
         run: |

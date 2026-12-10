@@ -193,7 +193,7 @@ describe('the declaration', () => {
   })
 
   test('only the review token and the settings reader are allowed at repository level, and no Environment holds them', () => {
-    expect(REPOSITORY_SECRETS).toEqual(['CLAUDE_CODE_OAUTH_TOKEN', 'SETTINGS_READ_TOKEN'])
+    expect(REPOSITORY_SECRETS).toEqual(['OP_SERVICE_ACCOUNT_TOKEN'])
     for (const env of ENVIRONMENTS)
       for (const name of REPOSITORY_SECRETS) expect(env.secrets).not.toContain(name)
   })
