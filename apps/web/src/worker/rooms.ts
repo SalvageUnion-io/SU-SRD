@@ -6,6 +6,7 @@
  */
 
 import type { WebSocket as RoomSocket } from '@cloudflare/workers-types'
+import type { SocketPresence } from '@srdtown/worker/rooms'
 import { isHere, presentMembers } from '@srdtown/worker/rooms'
 import type { SheetVitals } from 'game-domain/botWire'
 import { applyOp } from 'game-domain/ops/applyOp'
@@ -528,8 +529,8 @@ export class GameRoom extends Room {
    */
   protected heard(ws: RoomSocket, member: string, said: ClientMessage): void {
     if (said.type === 'act' && said.name === HERE_ACT) {
-      // The kit's `SocketPresence`, which `isHere` reads back.
-      ws.serializeAttachment({ here: (said.args as { here?: unknown } | undefined)?.here === true })
+      const here = (said.args as { here?: unknown } | undefined)?.here === true
+      ws.serializeAttachment({ here } satisfies SocketPresence)
       ws.send(JSON.stringify(actAnswer(said.id, { ok: true, value: null })))
       this.broadcastPresence()
       return
