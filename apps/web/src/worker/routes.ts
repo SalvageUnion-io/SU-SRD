@@ -29,6 +29,7 @@
  *     (`./miss.ts`).
  */
 
+import { d1Sql } from '@srdtown/worker/d1'
 import {
   accountSocketPath,
   gameOfSocketPath,
@@ -38,7 +39,6 @@ import {
 import { isAccountPath, serveAccount } from './accountRoutes'
 import { serveApp } from './app'
 import { handleAuth } from './auth/index'
-import { d1Sql } from './auth/store'
 import type { Env } from './env'
 import { handleErrorReport } from './errorReports'
 import { serveGameCall } from './gameCalls'
@@ -78,7 +78,9 @@ async function auth(request: Request, env: Env): Promise<Response> {
   if (res?.status === 503 && request.method === 'GET' && isPage(request)) {
     return unavailablePage(request, env, res)
   }
-  return res ?? serveMiss(request, env)
+  // A write path opened as a page (an old link to sign-out) is the site's miss, not a bare 405.
+  if (res === null || (res.status === 405 && isPage(request))) return serveMiss(request, env)
+  return res
 }
 
 /** A navigation, not a script's fetch: it wants a page to read. */
