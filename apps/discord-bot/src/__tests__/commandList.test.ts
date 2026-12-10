@@ -44,15 +44,18 @@ describe('the /su command list', () => {
   })
 
   test('a group leaf needs an account even when it shares a reference tool’s name', () => {
-    const list = commandList([
-      { type: 3, name: 'not-a-subcommand', description: 'skipped' },
-      {
-        type: 2,
-        name: 'game',
-        description: 'A group',
-        options: [{ type: 1, name: 'roll', description: 'A leaf' }],
-      },
-    ])
+    const list = commandList({
+      name: 'su',
+      options: [
+        { type: 3, name: 'not-a-subcommand', description: 'skipped' },
+        {
+          type: 2,
+          name: 'game',
+          description: 'A group',
+          options: [{ type: 1, name: 'roll', description: 'A leaf' }],
+        },
+      ],
+    })
     expect(list).toEqual([
       { name: 'game roll', description: 'A leaf', options: [], needsAccount: true },
     ])

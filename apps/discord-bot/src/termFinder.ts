@@ -11,9 +11,13 @@
  * ("Vulnerable"): chat is full of ordinary words that are also glossary
  * entries ("cover", "hot", "range"), and a lookup that answers every one of
  * them is noise. A name of two words or more is distinctive enough to match in
- * any case.
+ * any case. A possessive ("the Mule's legs") names its term. The matching
+ * itself is the kit's `createTermFinder`; this file brings Salvage Union's
+ * names, its tie-breaks and its row labels.
  */
 
+import type { Term } from '@srdtown/bot'
+import { createTermFinder } from '@srdtown/bot'
 import type { RefEntity } from 'salvageunion-reference'
 import {
   getDataMaps,
@@ -27,31 +31,36 @@ import type { LookupHit } from './lookupCard'
 /** A term found in a message: the entry, the words that named it, and the row a label matched. */
 export type FoundTerm = { hit: LookupHit; matched: string; row?: string }
 
-/** The longest name, in words, worth trying. */
-const MAX_WORDS = 6
-
 /** The most terms one answer lists. */
 const MAX_TERMS = 5
 
+/**
+ * A name chat can match: whole words (a hyphen or apostrophe inside a word)
+ * joined by single spaces. A name with other punctuation ("Well actually...")
+ * would match plain chat once the kit drops its marks, so it is left out, as it
+ * always was here.
+ */
+const PLAIN_NAME =
+  /^[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*(?: [\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*)*$/u
+
+const plainKey = (text: string): string => text.trim().replace(/\s+/g, ' ').toLowerCase()
+
 type IndexEntry = { hit: LookupHit; row?: string }
 
-let index: Map<string, IndexEntry> | null = null
-
 /**
- * Every entry's name, and every roll-table row label, lower-cased. Built once.
+ * Every entry's name, then every roll-table row label, in the order a shared
+ * name should resolve (the kit keeps the first term given a name).
  *
  * A name several kinds share means what the SRD's prose links it to: the
  * package's name index (`nameRefIndex`) and its order of kinds. A name it does
  * not hold (a kind outside it, or two of one kind) means the first entry in
- * catalog order.
+ * catalog order. A name always beats a row label that happens to read the same.
  */
-function termIndex(): Map<string, IndexEntry> {
-  if (index) return index
-  const built = new Map<string, IndexEntry>()
+function terms(): Term<IndexEntry>[] {
   const { dataMap } = getDataMaps()
   const hits = new Map<string, LookupHit>()
-  const named: [string, LookupHit][] = []
-  const labels: [string, IndexEntry][] = []
+  const named: Term<IndexEntry>[] = []
+  const labels: Term<IndexEntry>[] = []
   for (const schema of getSchemaCatalog().schemas) {
     if (schema.meta || !isSchemaName(schema.id)) continue
     const schemaName = schema.id
@@ -59,68 +68,43 @@ function termIndex(): Map<string, IndexEntry> {
       const hit: LookupHit = { schemaName, entity: { ...entity, schemaName } }
       if ('id' in entity && entity.id) hits.set(`${schemaName}::${entity.id}`, hit)
       const name = 'name' in entity && typeof entity.name === 'string' ? entity.name : ''
-      if (name) named.push([name.toLowerCase(), hit])
+      if (name) named.push({ name: name.trim(), value: { hit } })
       if (schemaName === 'roll-tables') {
         const table = toEntityModel(hit.entity).table
         for (const row of table?.kind === 'bands' ? table.rows : []) {
-          if (row.label) labels.push([row.label.toLowerCase(), { hit, row: row.key }])
+          if (row.label)
+            labels.push({
+              name: row.label.trim(),
+              value: { hit, row: row.key },
+            })
         }
       }
     }
   }
+  const preferred: Term<IndexEntry>[] = []
   for (const [key, [first]] of Object.entries(nameRefIndex().index)) {
     const hit = first && hits.get(`${first.ref.schemaName}::${first.ref.id}`)
-    if (hit) built.set(key, { hit })
+    // The index is keyed lower-case; the entry's own name keeps its capital.
+    const name =
+      hit && 'name' in hit.entity && typeof hit.entity.name === 'string' ? hit.entity.name : ''
+    if (hit && plainKey(name) === key) preferred.push({ name: name.trim(), value: { hit } })
   }
-  for (const [name, hit] of named) if (!built.has(name)) built.set(name, { hit })
-  // A name always beats a row label that happens to read the same.
-  for (const [label, entry] of labels) if (!built.has(label)) built.set(label, entry)
-  index = built
-  return built
+  return [...preferred, ...named, ...labels].filter((term) => PLAIN_NAME.test(term.name))
 }
 
-/** Words with their place in the text; a hyphen or apostrophe stays inside a word. */
-function wordsOf(text: string): { word: string; start: number; end: number }[] {
-  return [...text.matchAll(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu)].map((match) => ({
-    word: match[0],
-    start: match.index ?? 0,
-    end: (match.index ?? 0) + match[0].length,
-  }))
-}
+/** Every match: a table and one of its rows are one answer here, so the cap comes after. */
+const finder = createTermFinder(terms, { max: Number.POSITIVE_INFINITY })
 
-const capitalised = (word: string): boolean => /^\p{Lu}/u.test(word)
-
-/** The terms a message names, in the order it names them, each once. */
+/** The terms a message names, in the order it names them, each entry once. */
 export function findTerms(text: string, max = MAX_TERMS): FoundTerm[] {
-  const terms = termIndex()
-  const words = wordsOf(text)
   const found: FoundTerm[] = []
   const seen = new Set<string>()
-  let i = 0
-  while (i < words.length && found.length < max) {
-    let advanced = false
-    for (let length = Math.min(MAX_WORDS, words.length - i); length >= 1; length--) {
-      const span = words.slice(i, i + length)
-      const first = span[0]
-      if (!first) break
-      if (length === 1 && (!capitalised(first.word) || first.word.length < 3)) continue
-      const key = span.map((w) => w.word.toLowerCase()).join(' ')
-      const entry = terms.get(key)
-      if (!entry) continue
-      const id = `${entry.hit.schemaName}::${entry.hit.entity.id}`
-      if (!seen.has(id)) {
-        seen.add(id)
-        found.push({
-          hit: entry.hit,
-          matched: span.map((w) => w.word).join(' '),
-          ...(entry.row ? { row: entry.row } : {}),
-        })
-      }
-      i += length
-      advanced = true
-      break
-    }
-    if (!advanced) i++
+  for (const { value, matched } of finder(text)) {
+    if (found.length >= max) break
+    const id = `${value.hit.schemaName}::${value.hit.entity.id}`
+    if (seen.has(id)) continue
+    seen.add(id)
+    found.push({ hit: value.hit, matched, ...(value.row ? { row: value.row } : {}) })
   }
   return found
 }
