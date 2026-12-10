@@ -30,11 +30,7 @@ minimumReleaseAge = 259200 # 3 days, in seconds
 # error for three days. It carries no
 # install scripts and no runtime code (type declarations only), so the cooldown
 # buys nothing here that it does not already cost.
-#
-# `@randsum/roller` and `@randsum/games` are the owner's own packages, published
-# from RANDSUM/randsum by its release workflow, so a site can take a release
-# the day it ships.
-minimumReleaseAgeExcludes = ["bun-types", "@randsum/roller", "@randsum/games"]
+minimumReleaseAgeExcludes = ["bun-types"]
 
 # No `[test]` section: each workspace's bunfig owns its preloads, so tests run
 # per workspace (`bun run test`, or a workspace's own), never a root `bun test`.

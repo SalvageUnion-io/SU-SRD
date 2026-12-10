@@ -67,10 +67,11 @@ describe('the named tables', () => {
         const outcome = rollOnTable(tableOf(name), () => rolled.total)
         expect(rolled.total).toBe(face)
         if (!outcome.success || outcome.kind !== 'flat') throw new Error(`${name} ${face}`)
-        // The row's key, not its words: only the total crosses back, and the
-        // text shown is read from our data (RANDSUM labels an unlabelled row
-        // by its key).
+        // Only the total crosses back, and the text shown is read from our
+        // data; RANDSUM still lands on the same row and reads its value
+        // (it labels an unlabelled row by its key, so the label is not compared).
         expect(rolled.result.key).toBe(outcome.key)
+        expect(rolled.result.description).toBe(outcome.value ?? '')
       }
     }
   })
