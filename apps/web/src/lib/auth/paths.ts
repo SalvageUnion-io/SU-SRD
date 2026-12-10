@@ -35,4 +35,10 @@ export type SessionAnswer = {
   account: string
   /** Who the rooms and the shared database name this player as: their Discord id (`identityOf`). */
   person: string
+  /**
+   * Discord's display name and avatar as the sign-in saved them, `null` for a
+   * test account. The app shows the AccountRoom profile instead.
+   */
+  name?: string | null
+  avatarUrl?: string | null
 }

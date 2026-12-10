@@ -590,6 +590,26 @@ describe('the Worker', () => {
       503
     )
   })
+
+  it("answers a page opened at a write path as the site's miss, a script's as 405", async () => {
+    const assets: string[] = []
+    const env = {
+      SHARED: testDb(),
+      ASSETS: {
+        fetch: async (request: Request) => {
+          assets.push(new URL(request.url).pathname)
+          return new Response('miss', { status: 404 })
+        },
+      },
+    } as unknown as Env
+    const page = new Request(`${ORIGIN}${AUTH_PATHS.signOut}`, {
+      headers: { accept: 'text/html' },
+    })
+    expect((await worker.fetch(page, env)).status).not.toBe(405)
+    expect(assets.length).toBeGreaterThan(0)
+    const script = await worker.fetch(new Request(`${ORIGIN}${AUTH_PATHS.signOut}`), env)
+    expect(script.status).toBe(405)
+  })
 })
 
 describe('deleting the account', () => {

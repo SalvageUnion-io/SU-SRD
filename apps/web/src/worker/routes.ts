@@ -78,7 +78,9 @@ async function auth(request: Request, env: Env): Promise<Response> {
   if (res?.status === 503 && request.method === 'GET' && isPage(request)) {
     return unavailablePage(request, env, res)
   }
-  return res ?? serveMiss(request, env)
+  // A write path opened as a page (an old link to sign-out) is the site's miss, not a bare 405.
+  if (res === null || (res.status === 405 && isPage(request))) return serveMiss(request, env)
+  return res
 }
 
 /** A navigation, not a script's fetch: it wants a page to read. */
