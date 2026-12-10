@@ -1,3 +1,5 @@
+import { RollsBy } from '@randsum/ui/react/rolls-by'
+import { JrvsWorksStamp } from '@srdtown/ui/react/jrvs-works-stamp'
 import type { ElementType, ReactNode } from 'react'
 import { useId } from 'react'
 import { citeLine } from 'salvageunion-reference'
@@ -28,8 +30,8 @@ import { AREA_NAV } from '../unionBar/areaNav.model'
  * - **Every page** carries the site's map, a column an area of the Union bar
  *   (its links as the bar lists them) and the site's own pages (`links`,
  *   through `LinkComponent`); under it the licence's required legal text
- *   and the "Powered by Salvage" mark, reversed to paper on a ground that
- *   prints paper.
+ *   and, at the row's end, the family's stamps (`Marks`) and the "Powered by
+ *   Salvage" mark, reversed to paper on a ground that prints paper.
  */
 
 /** One printing a book page cites: the book (and booklet), and its page. */
@@ -208,6 +210,24 @@ function Mark({ src }: { src: string }) {
   )
 }
 
+/**
+ * The row's end: the JRVS.works stamp (`@srdtown/ui`) and Rolls by RANDSUM
+ * (`@randsum/ui`), the marks every JRVS.works site that rolls dice carries,
+ * then the "Powered by Salvage" mark. The stamps are shorter than the mark, so
+ * the row is as tall as it was without them (`footer.css`). Each is a web
+ * component in the band's text colour; a reference page's build fills their
+ * shadow roots in (`astro/lib/stamps.ts`), so they show before any script.
+ */
+function Marks({ src }: { src: string }) {
+  return (
+    <div className="su-footer__marks">
+      <JrvsWorksStamp className="su-footer__stamp" />
+      <RollsBy className="su-footer__stamp" />
+      <Mark src={src} />
+    </div>
+  )
+}
+
 export function Footer({ links, poweredBySalvageUrl, foot, LinkComponent = 'a' }: FooterProps) {
   const measure = foot?.measure ?? SITE_MEASURE
   const printed = citeLine(foot?.printings ?? [])
@@ -229,7 +249,7 @@ export function Footer({ links, poweredBySalvageUrl, foot, LinkComponent = 'a' }
         }
         lead={<Directory links={links} LinkComponent={LinkComponent} />}
         start={<Legal />}
-        end={<Mark src={poweredBySalvageUrl} />}
+        end={<Marks src={poweredBySalvageUrl} />}
       />
     </footer>
   )

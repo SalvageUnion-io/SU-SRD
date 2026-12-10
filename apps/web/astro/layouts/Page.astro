@@ -2,7 +2,8 @@
 /**
  * The one document shell: a page module's head and body, around the
  * stylesheets and the fonts, with each island Astro renders where the body marks it
- * (`components/Islands.astro`), and the page script every page loads. That
+ * (`components/Islands.astro`), the footer stamps server-rendered
+ * (`lib/stamps.ts`), and the page script every page loads. That
  * script sits in the head, where the build marks it render-blocking
  * (`build/renderBlockingEntry.ts`); as a module it still runs after parsing.
  */
@@ -11,10 +12,17 @@ import Fonts from '../components/Fonts.astro'
 import Islands from '../components/Islands.astro'
 import { islandParts } from '../lib/islandParts'
 import type { ReferenceDocument } from '../lib/reference'
+import { renderStamps } from '../lib/stamps'
 
 type Props = { doc: ReferenceDocument }
 const { doc } = Astro.props
-const parts = islandParts(doc.body, doc.islands)
+// The footer stamps' shadow roots, filled in (`lib/stamps.ts`) in the markup
+// between islands, so an island's stand-in is cut at its own `</template>`.
+const parts = await Promise.all(
+  islandParts(doc.body, doc.islands).map(async (part) =>
+    'html' in part ? { html: await renderStamps(part.html) } : part
+  )
+)
 ---
 <html lang="en">
   <head><Fragment set:html={doc.head} /><Fonts scriptFont={doc.scriptFont} /><script>import '../../src/runtime/islands.client'</script></head>
