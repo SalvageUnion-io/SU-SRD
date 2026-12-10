@@ -260,8 +260,8 @@ function useStampElements(marks: { current: HTMLElement | null }) {
 }
 
 /**
- * The row's end: the JRVS.works stamp (`@srdtown/ui`) and Rolls by RANDSUM
- * (`@randsum/ui`), the marks every JRVS.works site that rolls dice carries,
+ * The row's end: Rolls by RANDSUM (`@randsum/ui`) and then the JRVS.works stamp
+ * (`@srdtown/ui`), the marks every JRVS.works site that rolls dice carries,
  * then the "Powered by Salvage" mark. The stamps are shorter than the mark, so
  * the row is as tall as it was without them (`footer.css`). Each is a web
  * component in the band's text colour. A reference page's build fills their
@@ -273,8 +273,8 @@ function Marks({ src }: { src: string }) {
   useStampElements(marks)
   return (
     <div className="su-footer__marks" ref={marks}>
-      {createElement('st-jrvs-works-stamp', { className: 'su-footer__stamp' })}
       {createElement('randsum-rolls-by', { className: 'su-footer__stamp' })}
+      {createElement('st-jrvs-works-stamp', { className: 'su-footer__stamp' })}
       <Mark src={src} />
     </div>
   )
