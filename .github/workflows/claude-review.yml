@@ -1,148 +1,60 @@
 name: Claude review
 
-# Claude Code reviews every pull request, on open and on each push. Its job is
-# red when it finds something that should block a merge, green when it finds
-# nothing, so "every check green" includes "the review is clean". AGENTS.md
-# (Merging) says when a thread may merge on that alone.
+# The review gate: every commit a PR or a push to main adds carries an agent
+# review stamp, an `Agent-Reviewed` trailer matching its changed lines and
+# recording a passing review. Claude Code reviews on the owner's machine
+# (`/code-review`), then `node .github/scripts/review-stamp.mjs stamp pass`
+# writes the trailer before the push. No model and no Claude token run in CI:
+# this proves a passing review was recorded for that exact change, not that the
+# review happened or was any good. A `fail` stamp fails here.
 #
-# It is its own workflow, not a ci.yml job, and the `main` ruleset requires it
-# (tools/environments.ts, MAIN_RULESET). The action runs only a copy of this
-# file identical to main's, so a PR that edits it cannot review itself and
-# merges only once the owner lifts the requirement. A fork's PR gets no secrets
-# on `pull_request`, so it is skipped rather than run without its token; the
-# owner reviews those by hand.
+# A push to main is judged from the last commit whose check passed, so a later
+# clean push doesn't hide an earlier red one: main stays red until the commit is
+# reverted (`git revert`, no stamp needed) or reviewed and vouched for
+# (`review-stamp.mjs vouch <sha>`). A squash merge made on GitHub passes when
+# its PR's head passed; an edit in GitHub's web editor has no PR, so it fails.
+# Bot commits (Dependabot) are skipped; CI still gates them.
 #
-# The token is CLAUDE_CODE_OAUTH_TOKEN (`/install-github-app` or
-# `claude setup-token`), the one repository-level secret
-# (tools/environments.ts, REPOSITORY_SECRETS): every PR from any branch needs
-# it, and it reaches no deploy. Without it the job fails and says so, rather
-# than passing having reviewed nothing.
+# Keep the job name "Claude review": the `main` ruleset requires that context
+# (tools/mainRuleset.ts), and REVIEW_CHECK tells the script to look for it.
 on:
   pull_request:
-    types: [opened, reopened, synchronize, ready_for_review]
+  push:
+    branches: [main]
 
 permissions: {}
 
 concurrency:
-  group: claude-review-${{ github.event.pull_request.number }}
+  group: claude-review-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
   review:
     name: Claude review
-    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     permissions:
       contents: read
-      pull-requests: write
-      issues: write
-      # The action trades the run's OIDC token for its GitHub App token.
-      id-token: write
+      pull-requests: read
+      checks: read
     steps:
-      - name: Refuse to run without the token
-        env:
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-        run: |
-          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
-            echo "::error::No CLAUDE_CODE_OAUTH_TOKEN repository secret: nothing was reviewed. Run \`claude setup-token\`, then \`gh secret set CLAUDE_CODE_OAUTH_TOKEN\`."
-            exit 1
-          fi
-
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The merge commit and its base, so the diff needs no API: `gh pr
-          # diff` refuses a PR of more than 300 files (the release PR).
-          fetch-depth: 2
+          fetch-depth: 0
           persist-credentials: false
 
-      - name: Write the diff
-        run: |
-          mkdir -p .claude-review
-          git diff --name-status HEAD^1 HEAD > .claude-review/files.txt
-          git diff HEAD^1 HEAD > .claude-review/pr.diff
-          echo "$(wc -l < .claude-review/files.txt) changed file(s)"
-
-      - name: Review
-        id: review
-        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
-        with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          prompt: |
-            REPO: ${{ github.repository }}
-            PR NUMBER: ${{ github.event.pull_request.number }}
-
-            Review this pull request's diff against the repository's
-            own rules: AGENTS.md, CLAUDE.md, the `.claude/rules/` files whose
-            `paths:` match the changed files, and the docs they point to. Read
-            those rules and every changed file in full before you judge: a
-            verdict from the diff alone is not a review. The changed files are
-            listed in `.claude-review/files.txt` and the whole diff is in
-            `.claude-review/pr.diff` (read it in parts when it is long).
-            `git diff HEAD^1 HEAD -- <path>` shows one file's change. When
-            there are too many files to read them all, read the riskiest
-            first (code over docs, backend and auth over styling) and list
-            only what you read. The action puts the base branch's `.claude/`,
-            `CLAUDE.md` and `.mcp.json` in the working tree (the PR's own copies
-            are in `.claude-pr/`), so judge those files from the diff, never
-            from `git status`.
-
-            Report only what should block a merge:
-            - a correctness bug, with the input or state that triggers it;
-            - a security problem;
-            - a broken rule from AGENTS.md or a matching rule file (name it);
-            - a change to game data (`packages/salvageunion-reference/data/`)
-              that is not display or meta;
-            - a skipped, disabled or weakened test, or a lowered coverage floor.
-            Leave style, naming and taste alone: Biome and the gates own them.
-
-            Do not post anything: the workflow posts your verdict. Return each
-            finding with its file, line and what is wrong, `read` as the files
-            you read, and `clean` true only when there are no findings.
-          claude_args: |
-            --allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(git show:*),Bash(git log:*),Bash(gh pr view:*)"
-            --json-schema '{"type":"object","properties":{"clean":{"type":"boolean"},"read":{"type":"array","items":{"type":"string"}},"findings":{"type":"array","items":{"type":"object","properties":{"file":{"type":"string"},"line":{"type":"integer"},"problem":{"type":"string"}},"required":["file","problem"]}}},"required":["clean","read","findings"]}'
-
-      # The verdict is posted here, from the structured output, so a failing
-      # review always says why: one comment, edited on each run, plus an
-      # annotation on each finding's line. The comment is found by its marker
-      # over REST, never `gh pr comment --edit-last`: that edits whatever the
-      # bot said last (the Preview comment), and its GraphQL lookup times out
-      # on a PR with many comments.
-      - name: Post the verdict
-        if: always() && steps.review.outcome == 'success'
+      - name: Every new commit has an agent review stamp
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-          VERDICT: ${{ steps.review.outputs.structured_output }}
+          REVIEW_CHECK: Claude review
+          # A PR checks its own commits; a push checks what it added.
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+          IS_PUSH: ${{ github.event_name == 'push' }}
         run: |
-          if [ -z "$VERDICT" ]; then
-            body="**Claude review: not reviewed.** The action returned no verdict (a PR that edits this workflow is skipped until it is on main)."
-          elif [ "$(printf '%s' "$VERDICT" | jq -r '.clean')" = "true" ] && [ "$(printf '%s' "$VERDICT" | jq '.findings | length')" = "0" ]; then
-            body=$(printf '%s' "$VERDICT" | jq -r --arg total "$(wc -l < .claude-review/files.txt)" '"**Claude review: clean.** Read \(.read | length) file(s) of \($total | tonumber) changed: " + (.read | map("`" + . + "`") | join(", "))')
+          if [ "$IS_PUSH" = true ]; then
+            node .github/scripts/review-stamp.mjs check "$BASE" "$HEAD" --since-green "$REVIEW_CHECK"
           else
-            body=$(printf '%s' "$VERDICT" | jq -r '"**Claude review: \(.findings | length) finding(s).**\n\n" + (.findings | map("- `\(.file)\(if .line then ":\(.line)" else "" end)`: \(.problem)") | join("\n"))')
-            printf '%s' "$VERDICT" | jq -r '.findings[] | "::error file=\(.file),line=\(.line // 1)::\(.problem | gsub("\n"; " "))"'
+            node .github/scripts/review-stamp.mjs check "$BASE" "$HEAD"
           fi
-          marker='<!-- claude-review -->'
-          printf '%s\n%s\n' "$marker" "$body" > "$RUNNER_TEMP/verdict.md"
-          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
-            --jq "[.[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\")))][0].id // empty" | head -n 1)
-          if [ -n "$id" ]; then
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@"$RUNNER_TEMP/verdict.md" > /dev/null
-          else
-            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@"$RUNNER_TEMP/verdict.md" > /dev/null
-          fi
-
-      - name: Fail on findings
-        env:
-          VERDICT: ${{ steps.review.outputs.structured_output }}
-        run: |
-          clean=$(printf '%s' "$VERDICT" | jq -r '.clean // false')
-          findings=$(printf '%s' "$VERDICT" | jq -r '.findings | length // "?"')
-          if [ "$clean" != "true" ] || [ "$findings" != "0" ]; then
-            echo "::error::Claude review: not clean ($findings finding(s)); see its comment on the PR."
-            exit 1
-          fi
-          echo "Claude review: clean."
