@@ -1,7 +1,5 @@
-import { RollsBy } from '@randsum/ui/react/rolls-by'
-import { JrvsWorksStamp } from '@srdtown/ui/react/jrvs-works-stamp'
 import type { ElementType, ReactNode } from 'react'
-import { useId } from 'react'
+import { createElement, useEffect, useId, useRef } from 'react'
 import { citeLine } from 'salvageunion-reference'
 import { bookHrefs } from '../../lib/bookHref'
 import { cn } from '../../lib/cn'
@@ -210,19 +208,57 @@ function Mark({ src }: { src: string }) {
   )
 }
 
+/** How far below the window the footer starts loading its stamps' elements. */
+const STAMPS_MARGIN = '200px'
+
+/**
+ * Defines the stamps' elements once the footer comes near the window. They
+ * are the last thing on every page, so the app's routes load them only when
+ * the footer is about to show, never on the way in (`app-bundle-budget.e2e.ts`).
+ * Their boxes are sized beforehand (`footer.css`), so nothing moves when they
+ * draw.
+ */
+function useStampElements(marks: { current: HTMLElement | null }) {
+  useEffect(() => {
+    const node = marks.current
+    if (!node) return
+    const define = () => {
+      void import('@srdtown/ui/jrvs-works-stamp')
+      void import('@randsum/ui/rolls-by')
+    }
+    if (typeof IntersectionObserver === 'undefined') {
+      define()
+      return
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return
+        observer.disconnect()
+        define()
+      },
+      { rootMargin: STAMPS_MARGIN }
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [marks])
+}
+
 /**
  * The row's end: the JRVS.works stamp (`@srdtown/ui`) and Rolls by RANDSUM
  * (`@randsum/ui`), the marks every JRVS.works site that rolls dice carries,
  * then the "Powered by Salvage" mark. The stamps are shorter than the mark, so
  * the row is as tall as it was without them (`footer.css`). Each is a web
- * component in the band's text colour; a reference page's build fills their
- * shadow roots in (`astro/lib/stamps.ts`), so they show before any script.
+ * component in the band's text colour. A reference page's build fills their
+ * shadow roots in (`astro/lib/stamps.ts`), so they show with no script; the
+ * app defines them as the footer nears the window (`useStampElements`).
  */
 function Marks({ src }: { src: string }) {
+  const marks = useRef<HTMLDivElement>(null)
+  useStampElements(marks)
   return (
-    <div className="su-footer__marks">
-      <JrvsWorksStamp className="su-footer__stamp" />
-      <RollsBy className="su-footer__stamp" />
+    <div className="su-footer__marks" ref={marks}>
+      {createElement('st-jrvs-works-stamp', { className: 'su-footer__stamp' })}
+      {createElement('randsum-rolls-by', { className: 'su-footer__stamp' })}
       <Mark src={src} />
     </div>
   )

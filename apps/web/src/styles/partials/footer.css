@@ -209,7 +209,18 @@
 
 .su-footer__stamp {
   block-size: 24px;
+  display: inline-block;
   flex: none;
+}
+
+/* Each stamp's box at its art's ratio before its element draws (the app
+ * defines them as the footer nears the window), so nothing moves when it does. */
+st-jrvs-works-stamp.su-footer__stamp {
+  aspect-ratio: 223.8 / 151.9;
+}
+
+randsum-rolls-by.su-footer__stamp {
+  aspect-ratio: 290.9 / 100;
 }
 
 /* A tap target over 44px each way (ruleset §4.6) that takes no room: the
