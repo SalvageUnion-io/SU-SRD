@@ -52,7 +52,7 @@
  * SU-SRD only, with Read-only repository permissions and nothing else:
  * Metadata, Actions (Environments, branch policies, reviewers), Administration
  * (the ruleset's bypass actors), Environments and Secrets (secret names; the
- * API never returns a value). It lives in the jrvs-town-ci 1Password
+ * API never returns a value). It lives in the jrvs-works-ci 1Password
  * Environment; the job that loads it stays outside every Environment.
  *
  * It never reads, prints or writes a secret value. `--apply` creates or updates
@@ -109,7 +109,7 @@ export const RETIRED_SECRETS: readonly string[] = ['CLOUDFLARE_API_TOKEN', 'DISC
  * Secrets allowed at repository level, readable from any branch. Only a
  * credential that reaches no deploy belongs here: the Claude review's token
  * (`claude-review.yml`, `claude.yml`) spends review usage, and the 1Password
- * service account's token reads the jrvs-town-ci 1Password Environment (the
+ * service account's token reads the jrvs-works-ci 1Password Environment (the
  * read-only `SETTINGS_READ_TOKEN`), loaded by `.github/scripts/op-env.sh`.
  * Every deploy secret stays in its Environment.
  */
