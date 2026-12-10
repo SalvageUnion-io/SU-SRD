@@ -16,7 +16,7 @@ export * as tokens from '../design/tokens'
 // Utilities — the ONE cn(): joins class names, dropping falsy entries.
 export { cn } from '../lib/cn'
 // The one dice source (Randsum): a named Salvage Union table rolls through
-// @randsum/salvageunion, every other die through @randsum/roller.
+// @randsum/games/salvageunion, every other die through @randsum/roller.
 export type { TableDie } from '../lib/dice'
 export { dieForTable, rollD20, rollForTable } from '../lib/dice'
 // THE show/hide fold: open state plus the toggle's aria-expanded / aria-controls.

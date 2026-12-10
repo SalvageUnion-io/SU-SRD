@@ -31,7 +31,7 @@ type Landed =
  *
  * - The instrument's Roll the Die button is the one roll control; pressing it
  *   again rolls again, and the mark moves.
- * - A named table rolls through @randsum/salvageunion (`dieForTable`), any
+ * - A named table rolls through @randsum/games/salvageunion (`dieForTable`), any
  *   other on a plain d20; `rollOnTable` reads the row by the same total, or
  *   for a COLUMNS table (Callsign) two d20s: the column, then the entry.
  * - Every roll is handed to `onRollResult`, which Play records on its roll

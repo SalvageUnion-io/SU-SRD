@@ -109,12 +109,12 @@ export function rollOnTable(
 
 /**
  * The dice a table can roll on, bound by the app that owns them: the names and
- * `rollTable` of @randsum/salvageunion, and a plain d20 for everything else.
+ * `roll` of @randsum/games/salvageunion, and a plain d20 for everything else.
  */
 export type TableDice = {
-  /** @randsum/salvageunion's `SALVAGE_UNION_TABLE_NAMES`. */
+  /** The indexable roll tables' names. */
   names: readonly string[]
-  /** @randsum/salvageunion's `rollTable`: only its total is read. */
+  /** @randsum/games/salvageunion's `roll`: only its total is read. */
   rollTable: (tableName: string) => { total: number }
   /** The plain d20, for a table that is not named (one an entity owns). */
   rollD20: D20Roller

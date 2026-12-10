@@ -19,7 +19,7 @@ type RollTableIslandProps = {
   tone?: string
   /**
    * The die for this table. Injectable so a test controls the roll; defaults
-   * to `dieForTable` — @randsum/salvageunion's `rollTable` for a named Salvage
+   * to `dieForTable` — @randsum/games/salvageunion's `roll` for a named Salvage
    * Union table, Randsum's plain d20 for any other.
    */
   dieFor?: (tableName: string) => Promise<TableDie>

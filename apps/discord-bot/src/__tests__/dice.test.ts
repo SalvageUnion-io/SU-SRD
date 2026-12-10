@@ -10,7 +10,7 @@ afterEach(() => {
 })
 
 describe('dieForTable', () => {
-  test("a named table rolls through @randsum/salvageunion, as /su roll's typed name", async () => {
+  test("a named table rolls through @randsum/games/salvageunion, as /su roll's typed name", async () => {
     const die = await dieForTable('core mechanic')
     expect(die).not.toBe(rollD20)
     face(14)

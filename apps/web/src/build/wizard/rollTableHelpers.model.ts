@@ -43,7 +43,7 @@ export type RollTableDeps = {
 
 /**
  * Default production deps — read from SalvageUnionReference; the die is
- * @randsum/salvageunion's `rollTable` for a named Salvage Union table (a
+ * @randsum/games/salvageunion's `roll` for a named Salvage Union table (a
  * choice can point at Critical Injury), Randsum's plain d20 otherwise.
  */
 const defaultRollTableDeps: RollTableDeps = {

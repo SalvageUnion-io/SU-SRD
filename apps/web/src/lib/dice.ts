@@ -1,11 +1,12 @@
 /**
  * The one dice source for the web apps: Randsum.
  *
- * - A roll on a **named** Salvage Union table (one of @randsum/salvageunion's
- *   `SALVAGE_UNION_TABLE_NAMES`) comes from that package's `rollTable(name)`.
- *   Only its total crosses back: callers resolve the row against the workspace
- *   `salvageunion-reference` data with the same total, so the text shown is
- *   always ours (`dice.test.ts` proves `rollTable`'s row is that row).
+ * - A roll on a **named** Salvage Union table (an indexable roll table in the
+ *   workspace `salvageunion-reference` data) comes from
+ *   @randsum/games/salvageunion's `roll`, handed our own tables. Only its total
+ *   crosses back: callers resolve the row against the same data with that
+ *   total, so the text shown is always ours (`dice.test.ts` proves RANDSUM's
+ *   row is that row).
  * - Every other die — an entity-owned table, a Heat Check, a random Bay — is a
  *   plain die from @randsum/roller (`rollDie` / `rollD20`).
  *
@@ -13,8 +14,9 @@
  * hand-rolled crypto dice.
  */
 
+import type { roll as rollOnNamedTable } from '@randsum/games/salvageunion'
 import { roll } from '@randsum/roller'
-import type { TableDice } from 'salvageunion-reference'
+import type { SalvageUnionReference as Reference, TableDice } from 'salvageunion-reference'
 import { d20ForTable } from 'salvageunion-reference'
 import type { Roll } from 'salvageunion-reference/rules'
 
@@ -32,24 +34,36 @@ export type TableDie = () => number
 let loading: Promise<TableDice> | undefined
 
 /**
- * The dice a table rolls on: @randsum/salvageunion's named tables, loaded on
- * first use, and Randsum's plain d20.
+ * The named tables' dice over our own roll tables: their names (the indexable
+ * ones, the core tables a player rolls by name) and RANDSUM's roll on them.
+ */
+export async function namedTableDice(RollTables: (typeof Reference)['RollTables']): Promise<{
+  names: readonly string[]
+  rollTable: (tableName: string) => ReturnType<typeof rollOnNamedTable>
+}> {
+  const { roll } = await import('@randsum/games/salvageunion')
+  const tables = RollTables.all()
+  return {
+    names: Object.freeze(tables.filter((t) => t.indexable === true).map((t) => t.name)),
+    rollTable: (tableName) => roll({ tableName, tables }),
+  }
+}
+
+/**
+ * The dice a table rolls on: the named tables, loaded on first use, and
+ * Randsum's plain d20.
  *
- * Dynamic on purpose, twice over. The package resolves to the workspace
- * `salvageunion-reference` (root `overrides`), and its module scope reads
- * `SalvageUnionReference.RollTables` to build `SALVAGE_UNION_TABLE_NAMES`,
- * which throws until `roll-tables` is loaded — so it can only be imported
- * after that preload. And no page pays for it until someone rolls.
+ * Dynamic on purpose: `SalvageUnionReference.RollTables` throws until
+ * `roll-tables` is loaded, so it is read after that preload, and no page pays
+ * for the tables or the game until someone rolls.
  */
 function loadTableDice(): Promise<TableDice> {
   loading ??= import('salvageunion-reference')
-    .then(({ SalvageUnionReference }) => SalvageUnionReference.preload(['roll-tables']))
-    .then(() => import('@randsum/salvageunion'))
-    .then(({ SALVAGE_UNION_TABLE_NAMES, rollTable }) => ({
-      names: SALVAGE_UNION_TABLE_NAMES,
-      rollTable,
-      rollD20,
-    }))
+    .then(async ({ SalvageUnionReference }) => {
+      await SalvageUnionReference.preload(['roll-tables'])
+      return namedTableDice(SalvageUnionReference.RollTables)
+    })
+    .then((named) => ({ ...named, rollD20 }))
     .catch((error: unknown) => {
       // A failed chunk load must not poison every later roll.
       loading = undefined
