@@ -192,8 +192,8 @@ describe('the declaration', () => {
     expect(ENVIRONMENTS).toEqual([{ name: 'github-pages', branches: ['main'], secrets: [] }])
   })
 
-  test('only the review token and the settings reader are allowed at repository level, and no Environment holds them', () => {
-    expect(REPOSITORY_SECRETS).toEqual(['CLAUDE_CODE_OAUTH_TOKEN', 'OP_SERVICE_ACCOUNT_TOKEN'])
+  test('only the 1Password service account token is allowed at repository level, and no Environment holds it', () => {
+    expect(REPOSITORY_SECRETS).toEqual(['OP_SERVICE_ACCOUNT_TOKEN'])
     for (const env of ENVIRONMENTS)
       for (const name of REPOSITORY_SECRETS) expect(env.secrets).not.toContain(name)
   })
