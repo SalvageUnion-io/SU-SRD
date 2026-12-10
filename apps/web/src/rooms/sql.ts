@@ -1,15 +1,11 @@
 /**
  * The slice of SQLite a room uses, so its logic is plain TypeScript: Durable
- * Object storage in the Worker (`../worker/rooms.ts`), `bun:sqlite` in tests.
+ * Object storage in the Worker (`storageSql`), `bun:sqlite` in tests. The
+ * kit's (`@srdtown/worker/rooms`), under the names the rooms use.
  */
 
-export type SqlValue = string | number | null
+import type { RoomRow, RoomValue } from '@srdtown/worker/rooms'
 
-export type SqlRow = Record<string, SqlValue>
-
-export type RoomSql = {
-  /** Runs one statement and answers its rows. */
-  exec<Row extends SqlRow = SqlRow>(query: string, ...bindings: SqlValue[]): Row[]
-  /** Runs `fn` atomically: all of its writes, or none when it throws. */
-  transaction<T>(fn: () => T): T
-}
+export type { RoomSql } from '@srdtown/worker/rooms'
+export type SqlValue = RoomValue
+export type SqlRow = RoomRow

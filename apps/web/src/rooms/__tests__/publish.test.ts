@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+import { migrateRoom as migrate } from '@srdtown/worker/rooms'
 import { seedShelf } from '../account/__tests__/seedShelf'
 import { AccountRoomLogic } from '../account/accountRoomLogic'
 import {
@@ -12,7 +13,6 @@ import {
   table,
 } from '../game/__tests__/harness'
 import type { GameStore, UnitRow } from '../game/store'
-import { migrate } from '../migrate'
 import { gamePublished, shelfPublished } from '../publish'
 import { ACCOUNT_ROOM } from '../schemas'
 import { bunSql } from './bunSql'

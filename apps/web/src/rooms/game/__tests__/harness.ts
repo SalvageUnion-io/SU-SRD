@@ -1,3 +1,4 @@
+import { migrateRoom as migrate } from '@srdtown/worker/rooms'
 import {
   crawlerFixture,
   mechFixture,
@@ -6,7 +7,6 @@ import {
 } from '../../../components/__tests__/fixtures'
 import { bunSql } from '../../__tests__/bunSql'
 import type { UnitParcel } from '../../handoff'
-import { migrate } from '../../migrate'
 import type { ApplyOp, OpInput } from '../../ops'
 import { GAME_ROOM } from '../../schemas'
 import { GameRoomLogic } from '../gameRoomLogic'

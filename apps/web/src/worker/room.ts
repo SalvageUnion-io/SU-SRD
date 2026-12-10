@@ -6,20 +6,16 @@
 
 import { DurableObject } from 'cloudflare:workers'
 import type { WebSocket as RoomSocket } from '@cloudflare/workers-types'
-import type { RoomDump } from '../rooms/dump'
-import { dumpRoom, loadRoom } from '../rooms/dump'
+import type { RoomDump, RoomMigrations, RoomSql } from '@srdtown/worker/rooms'
+import { dumpRoom, loadRoom, migrateRoom, storageSql } from '@srdtown/worker/rooms'
 import { defectAnswer, readClientMessage, UNREADABLE } from '../rooms/game/feed'
 import type { LeaseOutcome, UnitHome, UnitParcel } from '../rooms/handoff'
-import type { Migrations } from '../rooms/migrate'
-import { migrate } from '../rooms/migrate'
 import { ROOM_PROTOCOL } from '../rooms/presence'
 import type { ClientMessage } from '../rooms/protocol'
-import type { RoomSql } from '../rooms/sql'
 import { loadCrewReference } from '../rooms/vitals'
 import { reportError } from './errorReports'
 import { LEASE_SETTLE_MS, settleStaleOffers } from './leaseAlarm'
 import { sendQuietly } from './roomSockets'
-import { storageSql } from './roomStorage'
 import { homeOf } from './roomStubs'
 import type { RoomPublisher } from './shared/roomRows'
 import { sharedDb } from './shared/roomRows'
@@ -52,14 +48,14 @@ export abstract class Room extends DurableObject<RoomEnv> implements UnitHome {
   constructor(
     ctx: RoomState,
     env: RoomEnv,
-    private readonly migrations: Migrations
+    private readonly migrations: RoomMigrations
   ) {
     super(ctx, env)
     this.sql = storageSql(ctx.storage)
     // Before the first request is delivered: no request sees an old schema,
     // and every snapshot's vitals and Downtime steps find the reference data.
     void ctx.blockConcurrencyWhile(async () => {
-      this.schema = migrate(this.sql, migrations)
+      this.schema = migrateRoom(this.sql, migrations)
       await loadCrewReference()
     })
   }
@@ -70,7 +66,7 @@ export abstract class Room extends DurableObject<RoomEnv> implements UnitHome {
 
   /** Every row the room keeps, for the nightly backup (`./shared/backups.ts`). */
   dump(): RoomDump {
-    return dumpRoom(this.sql, this.schema)
+    return dumpRoom(this.sql)
   }
 
   /**
@@ -78,7 +74,7 @@ export abstract class Room extends DurableObject<RoomEnv> implements UnitHome {
    * socket hears the restored room, and the shared rows follow.
    */
   restore(dump: RoomDump): void {
-    loadRoom(this.sql, this.schema, dump)
+    loadRoom(this.sql, dump)
     this.broadcastSnapshots()
     this.published()
   }
@@ -201,6 +197,6 @@ export abstract class Room extends DurableObject<RoomEnv> implements UnitHome {
   protected async wipe(): Promise<void> {
     await this.ctx.storage.deleteAlarm()
     await this.ctx.storage.deleteAll()
-    this.schema = migrate(this.sql, this.migrations)
+    this.schema = migrateRoom(this.sql, this.migrations)
   }
 }

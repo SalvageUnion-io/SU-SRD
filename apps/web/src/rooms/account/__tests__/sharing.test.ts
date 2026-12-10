@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
+import { migrateRoom as migrate } from '@srdtown/worker/rooms'
 import { bunSql } from '../../__tests__/bunSql'
 import { AT, bodies, PLAYER, STRANGER, stubApplyOp } from '../../game/__tests__/harness'
-import { migrate } from '../../migrate'
 import { shelfPublished } from '../../publish'
 import { RoomRefusal } from '../../refusal'
 import { ACCOUNT_ROOM } from '../../schemas'

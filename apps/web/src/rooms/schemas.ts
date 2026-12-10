@@ -1,3 +1,4 @@
+import type { RoomMigrations as Migrations } from '@srdtown/worker/rooms'
 import {
   ACCOUNT_ROOM_DISCORD_NAME,
   ACCOUNT_ROOM_GAMES,
@@ -16,7 +17,6 @@ import {
   GAME_ROOM_TABLE_STATE,
   GAME_ROOM_TABLES,
 } from './game/schema'
-import type { Migrations } from './migrate'
 
 /** A player's shelf (ADR-064 §1). Append a step; never edit a shipped one. */
 export const ACCOUNT_ROOM: Migrations = [
