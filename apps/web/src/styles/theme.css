@@ -258,6 +258,32 @@
   --dur-phase: 400ms;
   --dur-loop: 2s;
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* === The SrdTown kit's roles (@srdtown/ui) ===
+     Filled from the tokens above, so every `st-*` element (the footer's
+     JRVS.works stamp today) wears the Workshop Manual: paper and ink, rust the
+     one action colour, Barlow. Roles only, read by the kit's elements; no
+     component here styles with them. */
+  --st-ground: var(--color-wk-bg);
+  --st-raised: var(--color-paper);
+  --st-sunken: var(--color-desk);
+  --st-overlay: var(--color-ink-50);
+  --st-line: var(--color-ink-20);
+  --st-line-strong: var(--color-ink-40);
+  --st-ink: var(--color-ink);
+  --st-ink-muted: var(--color-ink-2);
+  --st-ink-subtle: var(--color-wk-muted);
+  --st-brand: var(--color-rust);
+  --st-on-brand: var(--color-paper);
+  --st-accent: var(--color-rust);
+  --st-danger: var(--color-status-bad);
+  --st-success: var(--color-status-ok);
+  --st-warning: var(--color-status-warn);
+  --st-focus: var(--color-rust);
+  --st-font-body: var(--font-body);
+  --st-font-display: var(--font-cond);
+  --st-radius: var(--radius-card);
+  --st-motion: var(--dur-fast);
 }
 
 /*
