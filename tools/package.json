@@ -8,6 +8,7 @@
     "test": "bun test --parallel=4 --no-isolate"
   },
   "devDependencies": {
+    "@srdtown/rules": "0.6.0",
     "gates": "workspace:*",
     "salvageunion-reference": "workspace:*",
     "sharp": "catalog:"

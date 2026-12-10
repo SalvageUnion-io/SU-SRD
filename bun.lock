@@ -113,6 +113,7 @@
       "name": "tools",
       "version": "0.0.0",
       "devDependencies": {
+        "@srdtown/rules": "0.6.0",
         "gates": "workspace:*",
         "salvageunion-reference": "workspace:*",
         "sharp": "catalog:",
@@ -888,6 +889,8 @@
     "@srdtown/bot": ["@srdtown/bot@0.5.0", "", { "dependencies": { "@randsum/discord": "0.2.0", "@randsum/roller": "~5.1.0" } }, "sha512-dPt422l+tPWgIch3DAJ6ahVLT1o01LcmaEQNWXe9O4679z+UTy4zLF9MTI4dZ8mOgJ1jtIdznmUezn0TW3IVXw=="],
 
     "@srdtown/core": ["@srdtown/core@0.4.1", "", {}, "sha512-gutAFiCyAMkiWHykNJ+NJaPtfrvuUcpynHhFsVgnch5NNlLoNXXbTsAai4cDYpDGSMvojIo57AkbquOpsVVB+A=="],
+
+    "@srdtown/rules": ["@srdtown/rules@0.6.0", "", { "bin": { "srdtown-rules": "dist/bin.js" } }, "sha512-Zo94w533lItaZmYlgg4MGaKG42FbuRtLNLuouVqvD5Ipli+CBudgsYP5aG11e5i2tOPRObh5UpcEq9vh4fd9Iw=="],
 
     "@srdtown/ui": ["@srdtown/ui@0.4.1", "", { "dependencies": { "@srdtown/core": "0.4.1", "lit": "^3.3.3" }, "peerDependencies": { "@lit-labs/ssr": ">=3", "astro": ">=5", "react": ">=18", "svelte": ">=5", "vue": ">=3.3" }, "optionalPeers": ["@lit-labs/ssr", "astro", "react", "svelte", "vue"] }, "sha512-PFvvx5Ad4zCj31r1NH5FN1mlraj0WYEB7+vJU9ByP0GuDS0llLbhZ6mL9CiYkIfDmD+2rlnh+QxUp+9mTdecVg=="],
 
