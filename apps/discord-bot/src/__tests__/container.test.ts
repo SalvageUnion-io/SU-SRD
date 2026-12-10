@@ -194,7 +194,7 @@ describe('entityCard', () => {
         // A full-width field is a slab: bold heading, body beneath.
         { kind: 'text', content: '**Systems — 1**\nArmour Plating' },
         { kind: 'separator' },
-        { kind: 'text', content: '-# The app' },
+        { kind: 'text', content: '-# The app · [JRVS.works](https://jrvs.works)' },
       ],
     })
   })
