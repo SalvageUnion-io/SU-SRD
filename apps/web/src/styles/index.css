@@ -32,6 +32,7 @@
 @import './partials/entity-art.css';
 @import './partials/controls.css';
 @import './partials/switch.css';
+@import './partials/tooltip.css';
 @import './partials/shell.css';
 @import './partials/page-shell.css';
 @import './partials/chapter-band.css';

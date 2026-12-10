@@ -220,7 +220,7 @@ function HorizontalValue({
   // The hover explanation rides the OUTERMOST node of whichever anatomy we
   // return, so it works on the bare cell, the running-text finish and the
   // cell+stepper cluster alike. `Tooltip` is already inert inside a hovercard
-  // (InsideTooltipContext), so nested cards need no extra suppression here.
+  // (InsidePeekContext), so nested cards need no extra suppression here.
   const withHover = (node: ReactElement) =>
     hoverText ? <Tooltip content={hoverText}>{node}</Tooltip> : node
 

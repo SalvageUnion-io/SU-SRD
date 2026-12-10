@@ -28,7 +28,7 @@
     "@randsum/games": "catalog:",
     "@randsum/roller": "catalog:",
     "@randsum/ui": "0.5.1",
-    "@srdtown/ui": "0.8.0",
+    "@srdtown/ui": "0.9.0",
     "@srdtown/worker": "catalog:",
     "@tanstack/react-router": "1.170.31",
     "@tanstack/router-plugin": "1.168.34",
