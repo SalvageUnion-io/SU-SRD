@@ -212,7 +212,9 @@ export const EXEMPTIONS: readonly StringExemption[] = [
   },
   {
     file: 'apps/web/src/components/atoms/chipFill.ts',
-    strings: ['button, input, select, textarea, [role="radio"], [role="tab"], [role="switch"]'],
+    strings: [
+      'button, input, select, textarea, [role="radio"], [role="tab"], [role="switch"], st-switch',
+    ],
     reason: 'A CSS selector given to `querySelector`.',
   },
   {

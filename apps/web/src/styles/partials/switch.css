@@ -1,0 +1,73 @@
+/* ══ Switch (`components/atoms/Switch.tsx`) ═════════════════════════════════
+ *
+ * The kit's `st-switch` in SU's look: a 34 × 18 ink-framed track whose square
+ * block slides right and turns paper as the track fills ink. The kit draws a
+ * round thumb on a brand track; these part rules redraw it.
+ */
+.su-switch::part(control) {
+  min-block-size: 0;
+  gap: var(--space-8);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-bold);
+  line-height: calc(1.25 / 0.875);
+}
+
+.su-switch::part(control):focus-visible {
+  outline: 3px solid transparent;
+  box-shadow: var(--focus-ring-shadow);
+}
+
+.su-switch::part(track) {
+  box-sizing: border-box;
+  inline-size: 34px;
+  block-size: var(--size-mini);
+  border: var(--bw-chrome) solid var(--color-ink);
+  border-radius: var(--radius-badge);
+  background: var(--color-paper);
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+.su-switch::part(thumb) {
+  inset-inline-start: var(--space-2);
+  inline-size: var(--space-12);
+  block-size: var(--space-12);
+  border-radius: var(--radius-pip);
+  background: var(--color-ink);
+  transition:
+    inset-inline-start var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
+}
+
+.su-switch[checked]::part(track) {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+}
+
+.su-switch[checked]::part(thumb) {
+  inset-inline-start: calc(100% - var(--space-2) - var(--space-12));
+  background: var(--color-paper);
+}
+
+/* Until the element loads (it comes with the first switch, not with the app),
+ * its track's room is kept, so the words do not move when it draws. A press
+ * before then is not taken: the element is not listening yet. */
+.su-switch:not(:defined) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-bold);
+  line-height: calc(1.25 / 0.875);
+}
+
+.su-switch:not(:defined)::before {
+  content: '';
+  box-sizing: border-box;
+  inline-size: 34px;
+  block-size: var(--size-mini);
+  border: var(--bw-chrome) solid var(--color-ink);
+  border-radius: var(--radius-badge);
+}

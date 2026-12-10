@@ -80,6 +80,7 @@ export const STRIP_CONTROL_SELECTORS: StripControlSelectors = {
     '[role="radio"]',
     '[role="checkbox"]',
     '[role="switch"]',
+    'st-switch',
     '[role="tab"]',
     'input:not([type="hidden"])',
     'select',
