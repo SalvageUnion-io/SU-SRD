@@ -5,12 +5,12 @@
  */
 
 import { describe, expect, test } from 'bun:test'
+import { migrateRoom as migrate } from '@srdtown/worker/rooms'
 import { bunSql } from '../../rooms/__tests__/bunSql'
 import { AccountRoomLogic } from '../../rooms/account/accountRoomLogic'
 import { AT, bodies, PLAYER, stubApplyOp } from '../../rooms/game/__tests__/harness'
 import type { GameActAnswer } from '../../rooms/game/acts'
 import { ACCOUNT_SOCKET_ACTS, socketAct } from '../../rooms/game/socketActs'
-import { migrate } from '../../rooms/migrate'
 import { ACCOUNT_ROOM } from '../../rooms/schemas'
 import { publishGame, testDb } from '../shared/__tests__/d1'
 import { isShelfAct, runShelfAct } from '../shelfActs'

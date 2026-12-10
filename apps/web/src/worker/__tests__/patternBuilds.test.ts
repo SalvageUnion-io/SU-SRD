@@ -5,11 +5,11 @@
  */
 
 import { describe, expect, spyOn, test } from 'bun:test'
+import { migrateRoom as migrate } from '@srdtown/worker/rooms'
 import { bunSql } from '../../rooms/__tests__/bunSql'
 import { seedShelf } from '../../rooms/account/__tests__/seedShelf'
 import { AccountRoomLogic } from '../../rooms/account/accountRoomLogic'
 import { AT, bodies, PLAYER, stubApplyOp } from '../../rooms/game/__tests__/harness'
-import { migrate } from '../../rooms/migrate'
 import { ACCOUNT_ROOM } from '../../rooms/schemas'
 import { builtMech, countPatternBuild } from '../patternBuilds'
 import type { SharedDb } from '../shared/db'

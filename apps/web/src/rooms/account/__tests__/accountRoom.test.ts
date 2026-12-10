@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+import { migrateRoom as migrate } from '@srdtown/worker/rooms'
 import { downtimeClaimOpId, downtimeStepOpId } from 'game-domain/ops/downtimeStep'
 import { CRAFT_STEP_NAME, downtimeStepNames } from 'game-domain/rules/downtime'
 import { bunSql } from '../../__tests__/bunSql'
@@ -15,7 +16,6 @@ import {
 import type { GameRoomLogic } from '../../game/gameRoomLogic'
 import type { UnitHome } from '../../handoff'
 import { handOff } from '../../handoff'
-import { migrate } from '../../migrate'
 import { ACCOUNT_ROOM } from '../../schemas'
 import { AccountRoomLogic } from '../accountRoomLogic'
 import { seedShelf } from './seedShelf'
