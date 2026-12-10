@@ -5,7 +5,9 @@
  * `bun run rules:extract` writes one `.txt` per PDF with a `<!-- page N -->`
  * marker before each page (`tools/extract-rules.ts`, which also finds the
  * extract: `findExtractDir`). `check-rules-fidelity.ts` verifies the dataset's
- * prose against these pages; `rules-find.ts` searches them for a reader.
+ * prose against these pages. `rules-find.ts` takes only the book specs and
+ * `pickLatest` from here: it searches with `@srdtown/rules`, which splits pages
+ * its own way.
  *
  * Books are matched by FILENAME PATTERN, so a new edition dropped into
  * `rules/` is picked up without a code change (the latest by version wins).

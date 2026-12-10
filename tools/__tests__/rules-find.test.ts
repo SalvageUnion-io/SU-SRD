@@ -2,7 +2,15 @@ import { afterAll, afterEach, describe, expect, spyOn, test } from 'bun:test'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { findHits, joinWraps, main, snippets, sources, termPattern } from '../rules-find'
+import {
+  findHits,
+  joinBrokenHyphens,
+  joinWraps,
+  main,
+  snippets,
+  sources,
+  termPattern,
+} from '../rules-find'
 
 const temps: string[] = []
 afterAll(() => {
@@ -193,6 +201,7 @@ describe('main', () => {
     [['heat', '--frob']],
     [['heat', '--limit=-1']],
     [['heat', '--limit=two']],
+    [['\u00ad']],
   ])('refuses %p with the usage line', (args) => {
     const { out, err, code } = run(args, extract({ [core]: ['Heat'] }))
     expect(code).toBe(1)
@@ -200,9 +209,30 @@ describe('main', () => {
     expect(out).toEqual([])
   })
 
+  test('cites no page for text before the first page marker', () => {
+    const dir = extract({})
+    writeFileSync(join(dir, core), 'Heat preface\n<!-- page 1 -->\nHeat Cap')
+    const { out } = run(['heat'], dir)
+    expect(out[0]).toBe('Core Book p.1: Heat Cap')
+    expect(out[1]).toContain('1 hit for "heat"')
+  })
+
   test('says where to get the extract when there is none', () => {
     const { err, code } = run(['heat'], undefined)
     expect(code).toBe(1)
     expect(err[0]).toContain('No rules extract')
+  })
+})
+
+describe('joinBrokenHyphens', () => {
+  test('rejoins a word split across a blank line, and keeps a compound hyphen', () => {
+    expect(joinWraps(joinBrokenHyphens('it compen-\n\nsates a Mech-\n\nTech roll'))).toBe(
+      'it compensates a Mech-Tech roll'
+    )
+  })
+
+  test('never pulls a page marker into a word', () => {
+    const text = 'Mech-\n\n<!-- page 2 -->\nTech'
+    expect(joinBrokenHyphens(text)).toBe(text)
   })
 })
