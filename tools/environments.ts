@@ -46,14 +46,14 @@
  * annotation too); the nightly job covers the repository-level half with
  * `--secrets-from-env` instead. `--require-all` makes a check not run a
  * failure: the nightly job passes it when it holds the owner's read-only
- * admin token (`SETTINGS_READ_TOKEN`), with which every check can run.
+ * admin token (`SETTINGS_READ_TOKEN`, from 1Password), with which every check can run.
  *
  * `SETTINGS_READ_TOKEN` is the owner's fine-grained token on SalvageUnion-io,
  * SU-SRD only, with Read-only repository permissions and nothing else:
  * Metadata, Actions (Environments, branch policies, reviewers), Administration
  * (the ruleset's bypass actors), Environments and Secrets (secret names; the
- * API never returns a value). A repository secret, in `REPOSITORY_SECRETS`,
- * because the job that reads it stays outside every Environment.
+ * API never returns a value). It lives in the jrvs-works-ci 1Password
+ * Environment; the job that loads it stays outside every Environment.
  *
  * It never reads, prints or writes a secret value. `--apply` creates or updates
  * Environments, their branch policies and their required reviewers and nothing else: it prints the
@@ -108,13 +108,14 @@ export const RETIRED_SECRETS: readonly string[] = ['CLOUDFLARE_API_TOKEN', 'DISC
 /**
  * Secrets allowed at repository level, readable from any branch. Only a
  * credential that reaches no deploy belongs here: the Claude review's token
- * (`claude-review.yml`, `claude.yml`) spends review usage, and
- * `SETTINGS_READ_TOKEN` reads settings, read-only. Every deploy secret stays
- * in its Environment.
+ * (`claude-review.yml`, `claude.yml`) spends review usage, and the 1Password
+ * service account's token reads the jrvs-works-ci 1Password Environment (the
+ * read-only `SETTINGS_READ_TOKEN`), loaded by `.github/scripts/op-env.sh`.
+ * Every deploy secret stays in its Environment.
  */
 export const REPOSITORY_SECRETS: readonly string[] = [
   'CLAUDE_CODE_OAUTH_TOKEN',
-  'SETTINGS_READ_TOKEN',
+  'OP_SERVICE_ACCOUNT_TOKEN',
 ]
 
 /**
