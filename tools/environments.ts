@@ -106,13 +106,17 @@ export const ENVIRONMENTS: readonly EnvironmentSpec[] = [
 export const RETIRED_SECRETS: readonly string[] = ['CLOUDFLARE_API_TOKEN', 'DISCORD_TOKEN']
 
 /**
- * Secrets allowed at repository level, readable from any branch. Only the
- * 1Password service account's token: it reads the jrvs-town-ci 1Password
- * Environment, which holds the workflows' own credentials (the Claude review's
- * `CLAUDE_CODE_OAUTH_TOKEN`, the read-only `SETTINGS_READ_TOKEN`), loaded by
- * `.github/scripts/op-env.sh`. Every deploy secret stays in its Environment.
+ * Secrets allowed at repository level, readable from any branch. Only a
+ * credential that reaches no deploy belongs here: the Claude review's token
+ * (`claude-review.yml`, `claude.yml`) spends review usage, and the 1Password
+ * service account's token reads the jrvs-town-ci 1Password Environment (the
+ * read-only `SETTINGS_READ_TOKEN`), loaded by `.github/scripts/op-env.sh`.
+ * Every deploy secret stays in its Environment.
  */
-export const REPOSITORY_SECRETS: readonly string[] = ['OP_SERVICE_ACCOUNT_TOKEN']
+export const REPOSITORY_SECRETS: readonly string[] = [
+  'CLAUDE_CODE_OAUTH_TOKEN',
+  'OP_SERVICE_ACCOUNT_TOKEN',
+]
 
 /**
  * The one job that maps Environment secrets WITHOUT declaring the Environment,
