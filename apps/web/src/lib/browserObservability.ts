@@ -197,17 +197,23 @@ function bare(url: string): string {
 }
 
 /**
- * Whether a Trusted Types violation came from a script inline in the page
- * (its `sourceFile` is the document itself). The site's inline scripts are
- * all data (JSON-LD, the speculation rules, the embed JSON) and never reach a
- * sink, so such a report is a browser's own injected script: Edge on iOS
- * reads the page through `innerHTML` (samples like `Skip to content`, `⌘K`,
- * the page's `<head>`), with `sourceFile` the page and line 1. Not ours to
- * fix, and it would bury the sinks enforcing Trusted Types has to clear.
+ * Whether a Trusted Types violation came from a script the site did not serve,
+ * so is not ours to fix and would bury the sinks enforcing has to clear:
+ *
+ * - inline in the page (its `sourceFile` is the document itself). The site's
+ *   inline scripts are all data (JSON-LD, the speculation rules, the embed
+ *   JSON) and never reach a sink, so it is a browser's own injected script:
+ *   Edge on iOS reads the page through `innerHTML` (samples like
+ *   `Skip to content`, `⌘K`, the page's `<head>`), with line 1;
+ * - with no `sourceFile`, a `blob:` URL, an extension or another origin. Every
+ *   script of the site loads from its own origin; in production these were an
+ *   `eval` in a `blob:` script and an `innerHTML` of the whole page, nearly
+ *   every report. `blob:https://…` fails the origin prefix too.
  */
-function isInlineViolation(violation: SecurityPolicyViolationEvent): boolean {
+function isForeignViolation(violation: SecurityPolicyViolationEvent): boolean {
   const page = violation.documentURI || currentPage()
-  return !!violation.sourceFile && !!page && bare(violation.sourceFile) === bare(page)
+  const source = violation.sourceFile
+  return !page || bare(source) === bare(page) || !source.startsWith(`${new URL(page).origin}/`)
 }
 
 /** Long enough for any real message and a deep minified stack; the Worker reads 16 KB. */
@@ -421,7 +427,7 @@ export function createBrowserObservability(
         const violation = event as SecurityPolicyViolationEvent
         if (violation.disposition !== 'report') return
         if (!violation.effectiveDirective.startsWith('require-trusted-types-for')) return
-        if (isInlineViolation(violation)) return
+        if (isForeignViolation(violation)) return
         captureException(
           `${violation.effectiveDirective} ${violation.sample} ${violation.sourceFile}:${violation.lineNumber}`,
           undefined,
