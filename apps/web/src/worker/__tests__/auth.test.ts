@@ -1,13 +1,13 @@
 import type { Database } from 'bun:sqlite'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, spyOn } from 'bun:test'
+import type { Sql } from '@srdtown/worker/d1'
+import { d1Sql } from '@srdtown/worker/d1'
 import { NATIVE_FETCH_GLOBALS } from '../../../test/env'
 import type { SessionAnswer } from '../../lib/auth/paths'
 import { AUTH_PATHS } from '../../lib/auth/paths'
 import { SIGN_IN_FAILED } from '../../lib/auth/signInMark'
 import type { AuthDeps } from '../auth/index'
 import { discordAvatar, handleAuth, identityOf } from '../auth/index'
-import type { AuthSql } from '../auth/store'
-import { d1Sql } from '../auth/store'
 import type { Env } from '../env'
 import { testDb } from '../shared/__tests__/d1'
 import { worker } from './worker'
@@ -50,7 +50,7 @@ beforeEach(() => {
     calls.push({ url, authorization, body: await request.text() })
     if (url === 'https://discord.com/api/oauth2/token')
       return Response.json({ access_token: 'discord-token', token_type: 'Bearer' })
-    if (url === 'https://discord.com/api/users/@me') return Response.json(discordUser)
+    if (url === 'https://discord.com/api/v10/users/@me') return Response.json(discordUser)
     return new Response('unexpected', { status: 500 })
   }) as unknown as typeof fetch)
 })
@@ -60,7 +60,7 @@ afterEach(() => {
 })
 
 /** `bun:sqlite` as the store's slice of D1. */
-function bunAuthSql(db: Database): AuthSql {
+function bunAuthSql(db: Database): Sql {
   db.run('pragma foreign_keys = on')
   return {
     async run(query, ...bindings) {
@@ -68,6 +68,9 @@ function bunAuthSql(db: Database): AuthSql {
     },
     async first<Row>(query: string, ...bindings: (string | number | null)[]) {
       return (db.query(query).get(...bindings) as Row | null) ?? null
+    },
+    async all<Row>(query: string, ...bindings: (string | number | null)[]) {
+      return db.query(query).all(...bindings) as Row[]
     },
   }
 }
@@ -540,9 +543,11 @@ describe('what goes wrong', () => {
       // The reason is the log's; the page learns only that it failed.
       expect(failedMarkOf(back)).toBe(FAILED_MARK)
       expect(back.headers.getSetCookie().join('\n')).not.toContain('invalid_client')
-      expect(errors.mock.calls[0]?.[0]).toBe(
-        'Discord sign-in failed: invalid_client Invalid client secret'
-      )
+      // Reported through the kit's reportError: the error, then its context.
+      expect(errors.mock.calls[0]?.[1]).toMatchObject({
+        step: 'discord-sign-in',
+        message: 'Discord sign-in failed: invalid_client Invalid client secret',
+      })
     } finally {
       errors.mockRestore()
     }
@@ -554,10 +559,13 @@ describe('what goes wrong', () => {
     expect((await answer(post(AUTH_PATHS.testSignIn), deps())).status).toBe(400)
   })
 
-  it('answers no other path, nor the wrong method', async () => {
+  it('answers no other path, and the wrong method no further', async () => {
     const d = deps()
     expect(await handleAuth(new Request(`${ORIGIN}/auth/elsewhere`), d)).toBeNull()
-    expect(await handleAuth(new Request(`${ORIGIN}${AUTH_PATHS.signOut}`), d)).toBeNull()
+    // A write path answers any other method 405, naming POST.
+    const get = await handleAuth(new Request(`${ORIGIN}${AUTH_PATHS.signOut}`), d)
+    expect(get?.status).toBe(405)
+    expect(get?.headers.get('allow')).toBe('POST')
     expect(await handleAuth(post(AUTH_PATHS.session), d)).toBeNull()
   })
 })

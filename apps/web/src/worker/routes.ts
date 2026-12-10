@@ -29,6 +29,7 @@
  *     (`./miss.ts`).
  */
 
+import { d1Sql } from '@srdtown/worker/d1'
 import {
   accountSocketPath,
   gameOfSocketPath,
@@ -38,7 +39,6 @@ import {
 import { isAccountPath, serveAccount } from './accountRoutes'
 import { serveApp } from './app'
 import { handleAuth } from './auth/index'
-import { d1Sql } from './auth/store'
 import type { Env } from './env'
 import { handleErrorReport } from './errorReports'
 import { serveGameCall } from './gameCalls'

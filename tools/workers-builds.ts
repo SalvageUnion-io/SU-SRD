@@ -48,7 +48,7 @@ const NAME_MAX = 63 - `-${WORKER}`.length
 /**
  * A branch's Preview name: a DNS label, so `<name>-su-srd.<subdomain>` is its
  * host and the build can link to it before it exists. The auth handoff
- * accepts any such host (`PREVIEW_HOST`, `worker/auth/index.ts`).
+ * accepts any such host (`PREVIEW_SUFFIX`, `worker/auth/index.ts`).
  */
 export function previewName(branch: string): string {
   const name = branch

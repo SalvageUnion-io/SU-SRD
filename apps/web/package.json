@@ -32,7 +32,6 @@
     "@srdtown/worker": "catalog:",
     "@tanstack/react-router": "1.170.31",
     "@tanstack/router-plugin": "1.168.34",
-    "arctic": "3.7.0",
     "clsx": "2.1.1",
     "game-domain": "workspace:*",
     "lucide-react": "catalog:",

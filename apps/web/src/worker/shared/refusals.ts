@@ -4,6 +4,8 @@
  * own, as the rooms keep theirs.
  */
 
+import { activityOrigin } from '@srdtown/worker/auth'
+
 export const REFUSALS = {
   signIn: 'Sign in first',
   adminsOnly: 'Only a site admin can do that',
@@ -19,9 +21,7 @@ export const REFUSALS = {
  * `<client id>.discordsays.com` and proxies it to this Worker (the portal's
  * URL Mappings), so the frame's requests arrive with that origin.
  */
-export function activityOrigin(clientId: string): string {
-  return `https://${clientId}.discordsays.com`
-}
+export { activityOrigin }
 
 /**
  * Whether a cookie-signed write came from another site's page, which the
