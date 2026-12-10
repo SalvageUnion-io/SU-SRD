@@ -212,23 +212,36 @@ function Mark({ src }: { src: string }) {
 const STAMPS_MARGIN = '200px'
 
 /**
- * Defines the stamps' elements once the footer comes near the window. They
- * are the last thing on every page, so the app's routes load them only when
- * the footer is about to show, never on the way in (`app-bundle-budget.e2e.ts`).
- * Their boxes are sized beforehand (`footer.css`), so nothing moves when they
- * draw.
+ * How long the footer stays mounted after it first comes near the window
+ * before its stamps load. A route that hides the footer once it is ready
+ * (Play) mounts it for a moment on the way in; the stamps must not load for
+ * that moment.
+ */
+const STAMPS_SETTLE_MS = 1500
+
+/**
+ * Defines the stamps' elements once the footer has come near the window and
+ * stayed mounted (`STAMPS_SETTLE_MS`). The observer stops at the first
+ * crossing, so the timer is set once.
+ * They are the last thing on every page, so the app's routes load them only
+ * when the footer is about to show, never on the way in
+ * (`app-bundle-budget.e2e.ts`). Their boxes are sized beforehand
+ * (`footer.css`), so nothing moves when they draw.
  */
 function useStampElements(marks: { current: HTMLElement | null }) {
   useEffect(() => {
     const node = marks.current
     if (!node) return
+    let timer: ReturnType<typeof setTimeout> | undefined
     const define = () => {
-      void import('@srdtown/ui/jrvs-works-stamp')
-      void import('@randsum/ui/rolls-by')
+      timer = setTimeout(() => {
+        void import('@srdtown/ui/jrvs-works-stamp')
+        void import('@randsum/ui/rolls-by')
+      }, STAMPS_SETTLE_MS)
     }
     if (typeof IntersectionObserver === 'undefined') {
       define()
-      return
+      return () => clearTimeout(timer)
     }
     const observer = new IntersectionObserver(
       (entries) => {
@@ -239,7 +252,10 @@ function useStampElements(marks: { current: HTMLElement | null }) {
       { rootMargin: STAMPS_MARGIN }
     )
     observer.observe(node)
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      clearTimeout(timer)
+    }
   }, [marks])
 }
 
