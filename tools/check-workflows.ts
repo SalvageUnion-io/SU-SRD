@@ -108,7 +108,8 @@ const AGGREGATOR = 'quality-checks'
  */
 const GATE_WORKFLOWS: Record<string, string> = {
   'PR title is a conventional commit': '.github/workflows/pr-title.yml',
-  'Claude review': '.github/workflows/claude-review.yml',
+  'review / Review': '.github/workflows/shared.yml',
+  'audit / Audit': '.github/workflows/shared.yml',
   CodeQL: '.github/workflows/codeql.yml',
 }
 

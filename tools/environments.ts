@@ -111,7 +111,7 @@ export const RETIRED_SECRETS: readonly string[] = ['CLOUDFLARE_API_TOKEN', 'DISC
  * account's token reads the jrvs-works-ci 1Password Environment (the read-only
  * `SETTINGS_READ_TOKEN`), loaded by `.github/scripts/op-env.sh`. Every deploy
  * secret stays in its Environment. No Claude token: reviews run on the owner's
- * machine and CI only checks their stamps (`claude-review.yml`).
+ * machine and CI only checks their stamps (`shared.yml`).
  */
 export const REPOSITORY_SECRETS: readonly string[] = ['OP_SERVICE_ACCOUNT_TOKEN']
 

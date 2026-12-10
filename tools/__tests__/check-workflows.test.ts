@@ -95,8 +95,8 @@ function ctx(overrides: {
       'jobs:\n  pr-title:\n    steps:\n      - run: echo ok\n'
     ),
     yaml(
-      '.github/workflows/claude-review.yml',
-      'jobs:\n  review:\n    steps:\n      - run: echo ok\n'
+      '.github/workflows/shared.yml',
+      'jobs:\n  review:\n    uses: jrvs-works/ci/.github/workflows/review.yml@v1\n'
     ),
     yaml(
       '.github/workflows/nightly.yml',
