@@ -63,12 +63,26 @@ function setOnline(value: boolean): void {
 
 const wrap = (ui: ReactNode) => render(<SyncProvider>{ui}</SyncProvider>)
 
-/** Open a `HeaderMenu` from its trigger and hand back the menu. */
+/**
+ * Open the account menu from its trigger and hand back its element: the
+ * `role="menu"` panel is in the kit's shadow root, its rows are the
+ * element's own children.
+ */
 async function openMenu(trigger: HTMLElement): Promise<HTMLElement> {
   await act(async () => {
     fireEvent.click(trigger)
   })
-  return screen.getByRole('menu')
+  const menu = trigger.closest<HTMLElement>('st-account-menu')
+  if (!menu?.hasAttribute('open')) throw new Error('the account menu did not open')
+  return menu
+}
+
+/** Choose a row; the menu closes after the row's own click has run. */
+async function choose(menu: HTMLElement, name: string): Promise<void> {
+  await act(async () => {
+    fireEvent.click(within(menu).getByRole('menuitem', { name }))
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  })
 }
 
 afterEach(() => {
@@ -85,9 +99,11 @@ afterEach(() => {
 afterAll(serverMocks.restore)
 
 describe('signed in and connected', () => {
-  test('the trigger is a menu button showing the display name and avatar initials', () => {
+  test('the trigger is a menu button showing the display name and avatar initials', async () => {
     serve(QUERIES)
     wrap(<HeaderActions />)
+    // The kit's element names the trigger a menu button once it has rendered.
+    await act(async () => {})
 
     const trigger = screen.getByRole('button', { name: 'Account menu for Beefcake' })
     expect(trigger.getAttribute('aria-haspopup')).toBe('menu')
@@ -122,9 +138,7 @@ describe('signed in and connected', () => {
     wrap(<HeaderActions />)
     for (const name of ['Your Games', 'Training Bay']) {
       const menu = await openMenu(screen.getByRole('button', { name: 'Account menu for Beefcake' }))
-      await act(async () => {
-        fireEvent.click(within(menu).getByRole('menuitem', { name }))
-      })
+      await choose(menu, name)
     }
     expect(serverMocks.navigations).toEqual([{ to: '/campaigns' }, { to: '/' }])
   })
@@ -134,11 +148,9 @@ describe('signed in and connected', () => {
     wrap(<HeaderActions />)
 
     const menu = await openMenu(screen.getByRole('button', { name: 'Account menu for Beefcake' }))
-    await act(async () => {
-      fireEvent.click(within(menu).getByRole('menuitem', { name: 'Settings' }))
-    })
+    await choose(menu, 'Settings')
     expect(serverMocks.navigations).toEqual([{ to: '/settings' }])
-    expect(screen.queryByRole('menu')).toBeNull()
+    expect(menu.hasAttribute('open')).toBe(false)
   })
 
   test('Sign out signs out, and goes home', async () => {
@@ -146,9 +158,7 @@ describe('signed in and connected', () => {
     wrap(<HeaderActions />)
 
     const menu = await openMenu(screen.getByRole('button', { name: 'Account menu for Beefcake' }))
-    await act(async () => {
-      fireEvent.click(within(menu).getByRole('menuitem', { name: 'Sign out' }))
-    })
+    await choose(menu, 'Sign out')
     expect(signOut).toHaveBeenCalledTimes(1)
     expect(serverMocks.navigations).toEqual([{ to: '/' }])
   })
@@ -191,9 +201,7 @@ describe('signed in but offline', () => {
     wrap(<HeaderActions />)
 
     const menu = await openMenu(screen.getByRole('button', { name: 'Account menu for Beefcake' }))
-    await act(async () => {
-      fireEvent.click(within(menu).getByRole('menuitem', { name: 'Sign out' }))
-    })
+    await choose(menu, 'Sign out')
     expect(signOut).toHaveBeenCalledTimes(1)
   })
 

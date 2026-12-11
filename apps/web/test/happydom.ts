@@ -19,7 +19,8 @@ globalThis.BASE_UI_ANIMATIONS_DISABLED = true
 // A browser upgrades the elements already in the page when their definition
 // arrives; happy-dom does not. `Segmented` and `Tabs` load the kit's
 // elements after they render, so they are defined here, before any test
-// renders one.
+// renders one; so does `AccountMenu`.
+await import('@srdtown/ui/account-menu')
 await import('@srdtown/ui/segmented')
 await import('@srdtown/ui/tab-list')
 await import('@srdtown/ui/tabs')

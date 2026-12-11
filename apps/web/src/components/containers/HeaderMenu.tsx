@@ -2,21 +2,12 @@ import { Menu } from '@base-ui/react/menu'
 import { ChevronDown, Ellipsis } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Fragment } from 'react'
-import {
-  borderWidth,
-  color,
-  font,
-  fontSize,
-  iconSize,
-  layer,
-  radius,
-  space,
-} from '../../design/tokens'
+import { iconSize, layer, space } from '../../design/tokens'
 import { cn } from '../../lib/cn'
 import { buttonVariants } from '../atoms/buttonVariants'
-import { capsLabel } from '../atoms/capsLabel'
 import { Eyebrow } from '../atoms/Eyebrow'
 import { FOCUS_RING } from '../atoms/interaction'
+import { ITEM, ITEM_LABEL, SEPARATOR, TRIGGER, TRIGGER_CAPS } from '../atoms/menuLook'
 import { POPUP_SURFACE } from '../atoms/popupSurface'
 import { SegmentedOption } from '../atoms/Segmented'
 
@@ -36,7 +27,9 @@ import { SegmentedOption } from '../atoms/Segmented'
  * Compacts are `sections` of plain `{ id, label, hint?, onSelect }` records, with a
  * rule drawn between sections. That keeps the menu ignorant of what a row DOES
  * — its callers hand in closures over the router and the session — while
- * the menu owns every pixel of the row, so the two menus in the masthead cannot
+ * the menu owns every pixel of the row. The trigger's and rows' static look is
+ * `atoms/menuLook.ts`, which the account menu (`compositions/AccountMenu.tsx`,
+ * run by the kit's `st-account-menu`) wears too, so the bar's menus cannot
  * drift apart.
  *
  * A row with no `onSelect` is `disabled`: it is how an empty state ("No games
@@ -114,22 +107,6 @@ type HeaderMenuProps = {
   onOpenChange?: (open: boolean) => void
 }
 
-const TRIGGER = {
-  alignItems: 'center',
-  background: 'none',
-  border: 'none',
-  borderRadius: radius.card,
-  cursor: 'pointer',
-  display: 'inline-flex',
-  flexShrink: 0,
-  gap: space[6],
-  // The Union bar's one control height (`--su-union-bar-control`), so the
-  // account menu matches the search and buttons beside it.
-  height: 'var(--su-union-bar-control, auto)',
-  padding: `${space[4]} 0`,
-} satisfies CSSProperties
-const TRIGGER_CAPS = capsLabel({ size: 'lede' })
-
 // The overflow trigger is an action chip, Button's `mini` rung, so it
 // sits among a Compact's chips at their height. Only its open state, the inverse
 // plate, is `.su-header-menu-trigger--overflow`'s.
@@ -153,29 +130,6 @@ const POPUP = {
   overflowY: 'auto',
   overscrollBehavior: 'contain',
   padding: `${space[4]} 0`,
-} satisfies CSSProperties
-
-// No `outline` here: the highlight sets one for forced-colors mode, and an
-// inline value would out-rank it.
-const ITEM = {
-  display: 'flex',
-  flexDirection: 'column',
-  gap: space[2],
-  padding: `${space[8]} ${space[14]}`,
-  userSelect: 'none',
-} satisfies CSSProperties
-
-const ITEM_LABEL = {
-  fontFamily: font.body,
-  fontSize: fontSize.body,
-  lineHeight: 1.3,
-  overflowWrap: 'anywhere',
-} satisfies CSSProperties
-
-const SEPARATOR = {
-  backgroundColor: color.ink15,
-  height: borderWidth.hairline,
-  margin: `${space[4]} 0`,
 } satisfies CSSProperties
 
 export function HeaderMenu({
