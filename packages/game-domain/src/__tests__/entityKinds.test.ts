@@ -38,6 +38,10 @@ describe('app addresses', () => {
     expect(sheetPath('npc', 'n1')).toBe('/npcs/n1')
     expect(publicPath('npc', 'n1')).toBe('/p/npc/n1')
     expect(publicPath('pattern', 'pat-1')).toBe('/p/pattern/pat-1')
+    // The short address every shared link already carries (ADR-032).
+    expect(
+      publicPath('pilot', '0a1b2c3d-4e5f-4789-abcd-ef0123456789', 'Rook "Ironside" Vance')
+    ).toBe('/p/pilot/rook-ironside-vance-0a1b2c3d4e5f')
     expect(gamePath('g1')).toBe('/campaigns/g1')
     expect(mediatePath('g1')).toBe('/campaigns/g1/mediate')
     expect(cockpitPath('p1')).toBe('/pilots/p1/play')
