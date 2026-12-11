@@ -17,7 +17,9 @@
  *   then the production smoke list. A failed smoke fails the build.
  * - `preview` (any other branch): the Previews' database, then
  *   `wrangler preview` under the same name `build` derived, and a check that
- *   the Preview answers at the origin the build linked to.
+ *   the Preview answers at the origin the build linked to. A Preview missing
+ *   one of the base config's secrets is remade; if the base config's secrets
+ *   can't be listed, the build fails rather than guess.
  * - `deploy-bot`: the bot's `wrangler deploy`, then its slash commands, with
  *   the build's `DISCORD_TOKEN` variable.
  *

@@ -104,6 +104,8 @@ jobs:
               - 'apps/**'
               - 'packages/**'
               - 'tools/**'
+              # the check registry, which static-checks and coverage read
+              - 'gates.config.ts'
               # tools/__tests__/claude-hooks.test.ts runs the hook scripts and
               # asserts the deny rules in settings.json
               - '.claude/hooks/**'

@@ -418,7 +418,7 @@ export function checkFixHints(root: string, hints: FixHint[] = REGISTRY_FIX_HINT
     checked += found.checked
   }
 
-  return { ok: `check.ts fix hints name real paths and scripts (${checked} checked)`, failures }
+  return { ok: `registry fix hints name real paths and scripts (${checked} checked)`, failures }
 }
 
 // ─── claims ─────────────────────────────────────────────────────────────────

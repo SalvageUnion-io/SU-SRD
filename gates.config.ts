@@ -36,6 +36,8 @@ export const CHECKS: readonly CheckSpec[] = [
     fix: 'commit the files it just regenerated; never hand-edit a generated file; `bun tools/check-generated.ts --force` re-runs every generator',
     cmd: ['bun', 'tools/check-generated.ts'],
     first: true,
+    // A failure leaves the regenerated files in place, so the rest still report.
+    blocks: false,
     areas: ['code'],
     profiles: ['full', 'pre-push', 'ci'],
   },

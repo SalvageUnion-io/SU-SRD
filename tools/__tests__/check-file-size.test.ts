@@ -38,7 +38,7 @@ describe('scannedFiles', () => {
         'apps/web/src/Card.tsx',
         'packages/a/lib/index.ts',
         'apps/web/public/sw-lifecycle.js',
-        'tools/check.ts',
+        'tools/check-generated.ts',
         'apps/b/src/__tests__/Card.test.tsx',
         'apps/b/e2e/flow.e2e.ts',
         'apps/web/test/convex/harness.ts',
@@ -52,7 +52,7 @@ describe('scannedFiles', () => {
       'apps/web/src/Card.tsx',
       'packages/a/lib/index.ts',
       'apps/web/public/sw-lifecycle.js',
-      'tools/check.ts',
+      'tools/check-generated.ts',
     ])
   })
 })
