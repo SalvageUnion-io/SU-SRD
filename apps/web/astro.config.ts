@@ -9,6 +9,7 @@ import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import cloudflare from '@astrojs/cloudflare'
 import react from '@astrojs/react'
+import srdtown from '@srdtown/astro'
 import { TanStackRouterVite } from '@tanstack/router-plugin/vite'
 import { defineConfig } from 'astro/config'
 import { CHECKOUT_HEADER, CHECKOUT_ROOT, portFor } from 'gates/ports'
@@ -17,20 +18,27 @@ import type { VitePluginPWAAPI } from 'vite-plugin-pwa'
 import { VitePWA } from 'vite-plugin-pwa'
 import { appGraph } from './astro/build/appGraph'
 import { appShellInDev, baseStylesheetModule } from './astro/build/appPlugins'
+import { appAnswersFrom } from './astro/build/appRoutes'
 import { HASHED_NAMES } from './astro/build/assetNames'
 import { DEV_STATE, devWorker } from './astro/build/devWorker'
 import { FONTS } from './astro/build/fonts'
 import { islandDirectives } from './astro/build/islandDirectives'
 import { referenceStamp } from './astro/build/referenceStamp'
 import { site } from './astro/build/site'
-import { siteSitemap } from './astro/build/sitemap'
+import { SITEMAP } from './astro/build/sitemap'
 import { workerRoutes } from './astro/build/workerRoutes'
 import { ROUTER_PLUGIN_OPTIONS } from './routeTree.config'
 import { SITE_URL } from './src/lib/constants'
+import { SITE_NAME } from './src/lib/documentHead'
 import { SITE_WORKER, WORKBOX_OPTIONS } from './src/pwa'
 import { emitBaseStylesheet } from './src/styles/baseStylesheet'
 
 const HERE = import.meta.dirname
+
+/** The app's generated route tree, which names every route its links may open. */
+const ROUTE_TREE = join(HERE, 'src/routeTree.gen.ts')
+/** Which paths the app answers, for the dead-link refusals. */
+const APP_ANSWERS = appAnswersFrom(ROUTE_TREE)
 const PORT = Number(process.env.PORT ?? portFor())
 
 // Absolute addresses follow the env they are served from
@@ -125,8 +133,22 @@ export default defineConfig({
     islandDirectives(),
     workerRoutes(),
     devWorker(),
-    siteSitemap(),
-    site({ pwa: pwaApi }),
+    site({ pwa: pwaApi, appAnswers: APP_ANSWERS }),
+    // The sitemap and the build's refusals (`@srdtown/astro`), after `site` so
+    // they read the pages as they deploy. No `/api/info.json` or `llms.txt`
+    // from the kit yet: the site serves its own.
+    srdtown({
+      game: { name: SITE_NAME, site: SITE_URL },
+      info: false,
+      sitemap: SITEMAP,
+      refuse: {
+        home: { script: true },
+        // Every rendered page has a title (the kit's default, named here).
+        head: { require: ['title'] },
+        // The Worker's catch-all would pass every link: the app's route tree says what it answers.
+        deadLinks: { onDemand: APP_ANSWERS },
+      },
+    }),
   ],
   devToolbar: { enabled: false },
   vite: {

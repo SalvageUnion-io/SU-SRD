@@ -24,10 +24,10 @@
  * (`/og/:kind/:id`) read a shared row, which a Starter Set template never has.
  */
 
+import { urlsetXml } from '@srdtown/astro/urlset'
 import type { SheetKind } from 'game-domain/entityKinds'
 import { isSheetKind } from 'game-domain/entityKinds'
 import { color } from '../design/tokens'
-import { urlsetXml } from '../lib/sitemapXml'
 import type { StarterPage } from '../lib/starterSet/starterTemplates'
 import {
   STARTER_SET_ADVENTURE,
