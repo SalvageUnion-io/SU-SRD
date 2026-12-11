@@ -1,5 +1,5 @@
 # zizmor configuration — read by `tools/lint-workflows.sh` (the `actionlint`
-# check in tools/check.ts), which runs in CI's static-checks job.
+# check in gates.config.ts), which runs in CI's static-checks job.
 rules:
   # Every action, GitHub's own included, is pinned to a commit SHA with its
   # version in a trailing comment; Dependabot moves both. A tag can be moved

@@ -21,7 +21,7 @@ import type { CanonContext } from 'gates/lib/canon'
 import { CANON, canonFaults, canonLaws, gatesOf, gateTier } from 'gates/lib/canon'
 import { assertScanFloor } from 'gates/lib/scanFloor'
 import { RULE_SETS } from 'gates/rules/ruleSets'
-import { CHECKS } from './check'
+import { CHECKS } from '../gates.config'
 
 const ROOT = join(import.meta.dir, '..')
 

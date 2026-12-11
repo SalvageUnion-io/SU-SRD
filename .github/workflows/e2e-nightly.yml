@@ -14,7 +14,7 @@ name: E2E (nightly)
 # (tools/smoke-production.sh) against the live hostnames, so drift between
 # deploys opens the same tracking issue. `audit` runs `bun run audit` against
 # the unchanged tree, so a newly published advisory does too. `nightly-checks`
-# runs the registry's `nightly` profile (tools/check.ts): the gates too slow
+# runs the registry's `nightly` profile (gates.config.ts): the gates too slow
 # for a PR.
 #
 # Trigger manually any time via the "Run workflow" button (workflow_dispatch).
@@ -136,7 +136,7 @@ jobs:
         run: bun run audit
 
   nightly-checks:
-    # tools/check.ts's `nightly` profile, so the list lives in the registry:
+    # gates.config.ts's `nightly` profile, so the list lives in the registry:
     # today `test-order`, every suite run once more with its files reversed
     # (about 12 minutes on 4 cores, most of it apps/web).
     runs-on: ubuntu-latest
@@ -151,7 +151,7 @@ jobs:
         uses: ./.github/actions/setup-bun
 
       - name: Run the nightly-only registry checks
-        run: bun tools/check.ts --profile=nightly
+        run: bun run check --profile=nightly
 
   environments:
     # The live half of `secrets-env` (tools/check-workflows.ts): the GitHub

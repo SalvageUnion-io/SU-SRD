@@ -6,8 +6,9 @@ says what runs it and why; read that, not a roster. They reach `gates`
 relative path.
 
 **Every gate is registered once**, in the `CHECKS` list in
-[`check.ts`](check.ts): `bun run check`, `check:fast`, pre-push and CI's
-`static-checks` all run it with a different profile.
+[`gates.config.ts`](../gates.config.ts), run by the kit's `@srdtown/gates`:
+`bun run check`, `check:fast`, pre-push and CI's `static-checks` all run it
+with a different profile.
 
 **Adding a gate:** first prefer what already fails the build (typecheck, a
 Biome rule, a package `exports` map). A new gate's header cites the incident it

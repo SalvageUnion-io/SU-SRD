@@ -142,7 +142,7 @@ jobs:
         uses: ./.github/actions/setup-bun
 
       # Every gate except the test suite and the site build (their own jobs
-      # below), from the ONE registry in tools/check.ts — the same list
+      # below), from the ONE registry in gates.config.ts — the same list
       # `bun run check` and pre-push run. Add a gate THERE, never as a step
       # here. The areas decide which checks a diff needs: always-on checks
       # (Biome, styling) run on every PR; repo invariants (doc drift, data, …)
@@ -159,7 +159,7 @@ jobs:
           if [ "$CODE" = "true" ]; then areas="code"; fi
           if [ "$DOCS" = "true" ]; then areas="${areas:+$areas,}docs"; fi
           if [ "$DEPS" = "true" ]; then areas="${areas:+$areas,}deps"; fi
-          bun tools/check.ts --profile=ci --areas="$areas"
+          bun run check --profile=ci --areas="$areas"
 
   # THE test gate: every workspace (tools/ included) instrumented and held to
   # its line-coverage floor, concurrently (tools/run-coverage.ts). There is no
@@ -185,7 +185,7 @@ jobs:
       # their logic is covered above, under bun test. Through the registry, as
       # `bun run check` runs it.
       - name: Room wiring in workerd
-        run: bun tools/check.ts test-workerd
+        run: bun run check test-workerd
 
   # The build jobs need only `changes`: they take no artifact from the check
   # jobs, and `CI Success` already fails on any of them.

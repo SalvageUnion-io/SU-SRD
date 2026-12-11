@@ -8,6 +8,7 @@
         "@biomejs/biome": "2.5.10",
         "@cloudflare/workers-types": "5.20261001.1",
         "@playwright/test": "1.62.1",
+        "@srdtown/gates": "0.14.0",
         "@types/node": "26.2.0",
         "@types/react": "19.2.18",
         "@types/react-dom": "19.2.4",
@@ -114,6 +115,7 @@
       "name": "tools",
       "version": "0.0.0",
       "devDependencies": {
+        "@srdtown/gates": "0.14.0",
         "@srdtown/rules": "0.9.0",
         "gates": "workspace:*",
         "salvageunion-reference": "workspace:*",
@@ -891,6 +893,8 @@
     "@srdtown/bot": ["@srdtown/bot@0.9.0", "", { "dependencies": { "@randsum/discord": "0.2.0", "@randsum/roller": "~5.1.0" } }, "sha512-A/MYts87wEdGyDY5VLmhiTcnTjYCPlu6yotZ0PWT8BDUaMzXuTGGpPALvGE2yWDNu6BBDCCsxEzvtcSyfsHBUg=="],
 
     "@srdtown/core": ["@srdtown/core@0.9.0", "", {}, "sha512-E4+FdMXmT2dEC8c20NFCUlB29wH9F+bEli8A8VIBJQdoaUB7E9QKqVVQqVzygY+AHqKvmDkIQ0dCZ1cXBYVWqA=="],
+
+    "@srdtown/gates": ["@srdtown/gates@0.14.0", "", { "bin": { "srdtown-gates": "dist/bin.js" } }, "sha512-AvOgjZdZhcXW5u/ak3Mfx0LPSAk9yKtBe46SX56OESvQao5C5VyY2sWJgSktkVrd7oF0aXSbah60TBhmmEtMwQ=="],
 
     "@srdtown/rules": ["@srdtown/rules@0.9.0", "", { "bin": { "srdtown-rules": "dist/bin.js" } }, "sha512-KuRVoqbX+bXZTCwXLyXv5CfbQC/zieJagDDVxEeQCMZTtpGLpfDFAnLf/4LFGHcNHXM5JfveLpzjws3ZVYAK9A=="],
 

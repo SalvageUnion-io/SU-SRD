@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path'
 import { checkCommentHistory } from 'gates/lib/commentHistory'
 import { assertScanFloor } from 'gates/lib/scanFloor'
 import { checkSessionLoad, gitignoredMatcher, importsOf, markdownIn } from 'gates/lib/sessionLoad'
-import { CHECK_IDS, CHECKS as GATES } from './check'
+import { CHECK_IDS, CHECKS as GATES } from '../gates.config'
 import {
   CLAUDE_MD_BUDGET,
   COLLAPSED_DOCS,
@@ -340,7 +340,7 @@ function scriptReferenceFailures(
       if (!CHECK_IDS.includes(id)) {
         failures.push(
           `${label} references \`bun run check ${id}\`, but \`${id}\` is not a check id in ` +
-            `tools/check.ts (known: ${CHECK_IDS.join(', ')}).`
+            `gates.config.ts (known: ${CHECK_IDS.join(', ')}).`
         )
       }
     }
@@ -378,7 +378,7 @@ export function checkReferencedScripts(root: string): CheckResult {
 
 // ─── fixes ──────────────────────────────────────────────────────────────────
 
-/** A gate's one-line fix hint, as the `tools/check.ts` registry prints it under a failure. */
+/** A gate's one-line fix hint, as the `gates.config.ts` registry prints it under a failure. */
 export type FixHint = { id: string; fix: string }
 
 const REGISTRY_FIX_HINTS: FixHint[] = GATES.map(({ id, fix }) => ({ id, fix }))
@@ -404,12 +404,12 @@ export function checkFixHints(root: string, hints: FixHint[] = REGISTRY_FIX_HINT
   let checked = 0
 
   for (const { id, fix } of hints) {
-    const label = `tools/check.ts fix hint for \`${id}\``
+    const label = `gates.config.ts fix hint for \`${id}\``
     for (const m of fix.matchAll(FIX_HINT_PATH)) {
       const candidate = (m[1] as string).replace(/\/$/, '')
       if (FIX_HINT_TEMPLATE.test(candidate)) continue
       checked++
-      if (!resolvesFrom(root, 'tools/check.ts', candidate, workspaces)) {
+      if (!resolvesFrom(root, 'gates.config.ts', candidate, workspaces)) {
         failures.push(`${label} names ${candidate}, which does not exist. Fix the hint.`)
       }
     }
