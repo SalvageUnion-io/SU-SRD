@@ -111,7 +111,9 @@ test.describe('bundle-size budget', { tag: '@pr' }, () => {
     // script's search-arrival focus (r8 G3). Measured 27,798 before the foot's
     // install offer moved onto the kit (`@srdtown/ui`, `runtime/installKit.ts`):
     // the page script's import of it names a chunk list, 171 bytes more,
-    // 27,969; the owner raised the ratchet to 28,000 for it.
+    // 27,969; the owner raised the ratchet to 28,000 for it. Measured 27,997
+    // once a Mini's chip fit reads through a kit button to the button it
+    // wraps (`chipFit.ts`, for `Toggle` on the kit).
     expect(totals.bytes).toBeLessThan(28_000)
   })
 

@@ -1,9 +1,8 @@
 import type { ComponentPropsWithRef, ReactNode } from 'react'
-import { cn } from '../../lib/cn'
-import { buttonVariants } from './buttonVariants'
+import { Button } from './Button'
 
 /**
- * Toggle — one on/off (chrome K10): a `Button` at its line's
+ * Toggle — one on/off (chrome K10): a `Button` (so the kit's `st-button`) at its line's
  * Size that stays pressed, `aria-pressed` carrying the state, pressed the ink
  * plate (a state, never rust: ruleset §3.1). An NPC's Actions, a reactor's
  * Shut down.
@@ -40,15 +39,19 @@ export function Toggle({
   children: ReactNode
 }) {
   const look = variant ?? (pressed ? 'ink' : 'default')
+  // The kit's button (`st-button` native, through `Button`) around SU's own:
+  // a native toggle says `aria-pressed` itself.
   return (
-    <button
+    <Button
       type="button"
       aria-pressed={pressed}
-      className={cn(buttonVariants({ variant: look, size }), className)}
+      variant={look}
+      size={size}
+      glyph={glyph}
+      className={className}
       {...rest}
     >
-      {glyph != null && <span aria-hidden="true">{glyph}</span>}
       {children}
-    </button>
+    </Button>
   )
 }

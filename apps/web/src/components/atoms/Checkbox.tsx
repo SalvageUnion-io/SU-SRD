@@ -1,5 +1,5 @@
 import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react'
-import { useId } from 'react'
+import { createElement, useId } from 'react'
 import { cn } from '../../lib/cn'
 import { FOCUS_RING } from './interaction'
 
@@ -31,6 +31,16 @@ const WORDS_ROW = {
   gap: 'var(--space-8)',
   minHeight: 'var(--size-full)',
 } satisfies CSSProperties
+
+/**
+ * The kit's checkbox (`@srdtown/ui`'s `st-checkbox`, native) around SU's own
+ * input: it stays in the page with SU's look and the browser's
+ * behaviour, and works without script, so the element's code never loads.
+ * `st-checkbox[native]` is `display: contents` (partials/atoms-fields.css).
+ */
+function kit(control: ReactNode) {
+  return createElement('st-checkbox', { native: '' }, control)
+}
 
 /**
  * A native `<input type="checkbox">` at the one size every check is drawn at
@@ -68,18 +78,20 @@ export function Checkbox({
       id={id}
     />
   )
+  // Inside SU's own label (named by `for`, so the form-associated host never
+  // takes the label), so the label stays the box its container lays out.
   if (words != null) {
     return (
       <label htmlFor={id} style={WORDS_ROW}>
-        {box}
+        {kit(box)}
         <span>{words}</span>
       </label>
     )
   }
-  if (!hitArea) return box
+  if (!hitArea) return kit(box)
   return (
     <label htmlFor={id} style={HIT}>
-      {box}
+      {kit(box)}
     </label>
   )
 }

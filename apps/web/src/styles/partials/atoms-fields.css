@@ -3,6 +3,15 @@
  * inputs and Radio. `../index.css` imports the parts in cascade order.
  */
 
+/* The kit's checkbox and radio (@srdtown/ui st-checkbox and st-radio,
+   native) hold every Checkbox's box and Radio's input: laid out as if SU's own
+   input stood in the page. The kit's st-field is a Field's own box (its
+   inline style draws it). */
+st-checkbox[native],
+st-radio[native] {
+  display: contents;
+}
+
 /* ── Field, inputs, Radio ── */
 /* `atoms/inputs.tsx` + `atoms/Field.tsx`: the `Input` / `Textarea` / `Select`
  * skin. ALL of it is a class, geometry included: the three are public and

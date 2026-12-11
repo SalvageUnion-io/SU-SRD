@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react'
+import { createElement } from 'react'
 import { color, font, fontSize, radius, space, weight } from '../../design/tokens'
 import { cn } from '../../lib/cn'
 import { INPUT_FOCUS } from './interaction'
@@ -93,7 +94,12 @@ export function Radio({
       {description != null && <span style={DESCRIPTION}>{description}</span>}
     </>
   )
+  // The kit's radio (`st-radio`, native) around SU's own input and words,
+  // inside SU's label, so the label stays the box its container lays out: the
+  // browser groups the inputs by name, and the element's code never loads.
+  // `st-radio[native]` is `display: contents` (partials/atoms-fields.css).
   return (
+    // biome-ignore lint/a11y/noLabelWithoutControl: the input is inside, through createElement('st-radio'), which the rule cannot see
     <label
       className={cn(
         'su-choice',
@@ -103,13 +109,17 @@ export function Radio({
       )}
       style={stacked ? CHOICE_ROW_STACKED : CHOICE_ROW}
     >
-      <input
-        type="radio"
-        className={INPUT_FOCUS}
-        style={{ ...(stacked ? CHOICE_INPUT_STACKED : CHOICE_INPUT), ...style }}
-        {...props}
-      />
-      {stacked ? <span style={STACK}>{text}</span> : text}
+      {createElement(
+        'st-radio',
+        { native: '' },
+        <input
+          type="radio"
+          className={INPUT_FOCUS}
+          style={{ ...(stacked ? CHOICE_INPUT_STACKED : CHOICE_INPUT), ...style }}
+          {...props}
+        />,
+        stacked ? <span style={STACK}>{text}</span> : text
+      )}
     </label>
   )
 }

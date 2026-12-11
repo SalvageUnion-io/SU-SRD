@@ -1,6 +1,6 @@
 import { ChevronDown } from 'lucide-react'
 import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react'
-import { useEffect, useRef, useState } from 'react'
+import { createElement, useEffect, useRef, useState } from 'react'
 import {
   borderWidth,
   color,
@@ -242,6 +242,26 @@ function FieldLabel({
 }
 
 /**
+ * The kit's field (`@srdtown/ui`'s `st-field`, native) as the Field's own box,
+ * holding SU's label and control: they stay in the page with SU's look and the
+ * browser's behaviour, and work without script, so the element's code never
+ * loads. The host takes the root's class and style, so the rules that lay a
+ * Field out in its row (`.su-sheet-npc-lines > *`, the wizard grids) still
+ * reach it. The typeset read state is print, not a control, so it stays a div.
+ */
+function KitField({
+  className,
+  style,
+  children,
+}: {
+  className: string | undefined
+  style: CSSProperties
+  children: ReactNode
+}) {
+  return createElement('st-field', { native: '', class: className, style }, children)
+}
+
+/**
  * Form field block (design-spec §2.5 `.field`) — the ONE labelled control, its
  * label the small caps `Eyebrow` over the control in every shape (R16; Edit
  * looks like Read):
@@ -266,7 +286,7 @@ export function Field(props: FieldProps) {
   // ---- Static: the label wires to a caller-supplied control. -----------------
   if ('children' in props) {
     return (
-      <div className={className} style={FIELD_ROOT}>
+      <KitField className={className} style={FIELD_ROOT}>
         <FieldLabel
           label={label}
           htmlFor={props.htmlFor}
@@ -275,7 +295,7 @@ export function Field(props: FieldProps) {
           overBox
         />
         {props.children}
-      </div>
+      </KitField>
     )
   }
 
@@ -320,7 +340,7 @@ export function Field(props: FieldProps) {
   // ---- Picker: a value box that opens a modal. -------------------------------
   if (onEditClick) {
     return (
-      <div className={className} style={FIELD_ROOT}>
+      <KitField className={className} style={FIELD_ROOT}>
         {typesetLabel}
         <button
           type="button"
@@ -342,7 +362,7 @@ export function Field(props: FieldProps) {
         >
           {valueSpan}
         </button>
-      </div>
+      </KitField>
     )
   }
 
@@ -350,7 +370,7 @@ export function Field(props: FieldProps) {
   // A handler is the ONLY gate: if the caller can persist it, the reader can
   // edit it. (Without one the field was typeset above.)
   return (
-    <div className={className} style={fill ? FIELD_ROOT_FILL : FIELD_ROOT}>
+    <KitField className={className} style={fill ? FIELD_ROOT_FILL : FIELD_ROOT}>
       {typesetLabel}
       <FieldEditor
         value={value}
@@ -370,7 +390,7 @@ export function Field(props: FieldProps) {
           prominent && 'su-field__prominent'
         )}
       />
-    </div>
+    </KitField>
   )
 }
 

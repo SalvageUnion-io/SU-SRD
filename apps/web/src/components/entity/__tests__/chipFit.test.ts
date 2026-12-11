@@ -29,9 +29,14 @@ describe('stripRoom', () => {
  * A contentful Mini as `Mini` draws it: the head and its pill (`pill` wide,
  * a 6px column gap), the name's cut-out, the strip (a 4px gap) with an
  * economy lane of `widths` and, given `cost`, a cost lane; then the body, its
- * overflow row first. Each chip measures its `data-w`.
+ * overflow row first; given `menu`, a menu lane whose control is a kit
+ * button (`st-button` native around SU's own, as `Toggle` draws it). Each
+ * chip measures its `data-w`.
  */
-function token(widths: number[], { pill, cost }: { pill: number; cost?: number }) {
+function token(
+  widths: number[],
+  { pill, cost, menu }: { pill: number; cost?: number; menu?: number }
+) {
   const el = document.createElement('div')
   el.className = 'su-entity-mini'
   el.setAttribute('data-contentful', '')
@@ -41,6 +46,7 @@ function token(widths: number[], { pill, cost }: { pill: number; cost?: number }
       <span class="su-chips su-entity-mini__chips" style="column-gap: 4px">
         <span class="su-chip-lane" data-chip-class="economy">${widths.map((w, i) => `<span data-w="${w}" id="c${i}">chip ${i}</span>`).join('')}</span>
         ${cost === undefined ? '' : `<span class="su-chip-lane" data-chip-class="cost"><span data-w="${cost}" data-cost>cost</span></span>`}
+        ${menu === undefined ? '' : `<span class="su-chip-lane" data-chip-class="menu"><st-button native><button type="button" data-w="${menu}">Details</button></st-button></span>`}
       </span>
     </span></a>
     <div class="su-entity-mini__body"><div class="su-chips su-chip-overflow" data-chip-overflow hidden></div><p>Text</p></div>`
@@ -65,6 +71,14 @@ function token(widths: number[], { pill, cost }: { pill: number; cost?: number }
 describe('fitTokenOverflow', () => {
   afterEach(() => {
     document.body.innerHTML = ''
+  })
+
+  test('a kit button counts as the button it wraps, not its box-less wrapper', () => {
+    // Room 250: the menu's 100 stays (kept) and leaves 146 for two 84s, so
+    // one leaves; read as the wrapper's 0, both would have stayed.
+    const t = token([80, 80], { pill: 400, menu: 100 })
+    fitTokenOverflow(t.el)
+    expect(t.out()).toEqual(['chip 0'])
   })
 
   test('chips that fit beside the name all stay; the row stays hidden', () => {
