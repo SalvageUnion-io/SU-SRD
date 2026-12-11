@@ -17,9 +17,11 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true
 globalThis.BASE_UI_ANIMATIONS_DISABLED = true
 
 // A browser upgrades the elements already in the page when their definition
-// arrives; happy-dom does not. `Segmented` and `Tabs` load the kit's
-// elements after they render, so they are defined here, before any test
-// renders one.
+// arrives; happy-dom does not. `Segmented`, `Tabs`, `SearchBox` and `State`
+// load the kit's elements after they render, so they are defined here, before
+// any test renders one.
 await import('@srdtown/ui/segmented')
 await import('@srdtown/ui/tab-list')
 await import('@srdtown/ui/tabs')
+await import('@srdtown/ui/search')
+await import('@srdtown/ui/state')
