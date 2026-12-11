@@ -18,7 +18,7 @@
  *   bun run rules:find heat cap --limit=0 every hit (default: the first 40)
  *
  * Matching is case-insensitive and by prefix ("Heat Cap" finds "Heat
- * Capacity"). Where the extract lives: `findExtractDir` in `extract-rules.ts`.
+ * Capacity"). Where the extract lives: `findExtractDir` in `rulesExtract.ts`.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -31,7 +31,7 @@ import {
   termPattern,
 } from '@srdtown/rules'
 import { BOOK_SPECS, pickLatest } from 'gates/lib/rulesBooks'
-import { findExtractDir, LAYER_DIR } from './extract-rules'
+import { findExtractDir, LAYER_DIR } from './rulesExtract'
 
 // The matching is the SrdTown kit's: a page's text on one line (typography
 // folded, wraps joined), the term anchored at a word start and matched by

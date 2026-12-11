@@ -14,7 +14,7 @@ carries a quote and a page.
 Run `bun run rules:find <term>` from the repo root. It prints one line per
 hit, `Book p.N: …snippet…`, with the page already resolved and line wraps
 joined, so a term split across lines still matches. It finds the extract
-itself (`findExtractDir` in `tools/extract-rules.ts`).
+itself (`findExtractDir` in `tools/rulesExtract.ts`).
 
 - It searches the 2.0a books and Leyline's errata by default. Cite those
   first; an `Errata` hit corrects the page it names, so it outranks it. `--all` adds every other edition (the 1.1 `SUSS` books,

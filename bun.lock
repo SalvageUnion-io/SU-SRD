@@ -116,7 +116,7 @@
       "version": "0.0.0",
       "devDependencies": {
         "@srdtown/gates": "0.15.0",
-        "@srdtown/rules": "0.9.0",
+        "@srdtown/rules": "0.16.0",
         "@srdtown/worker": "catalog:",
         "gates": "workspace:*",
         "salvageunion-reference": "workspace:*",
@@ -897,7 +897,7 @@
 
     "@srdtown/gates": ["@srdtown/gates@0.15.0", "", { "bin": { "srdtown-gates": "dist/bin.js" } }, "sha512-dcbWBVO1YzhiC130UhQX+1aZHpRlCZVE74pz3G1/VUc9AwXi45GTtSADYaBsQtZANIeZKf7abehEmJNv32eEhA=="],
 
-    "@srdtown/rules": ["@srdtown/rules@0.9.0", "", { "bin": { "srdtown-rules": "dist/bin.js" } }, "sha512-KuRVoqbX+bXZTCwXLyXv5CfbQC/zieJagDDVxEeQCMZTtpGLpfDFAnLf/4LFGHcNHXM5JfveLpzjws3ZVYAK9A=="],
+    "@srdtown/rules": ["@srdtown/rules@0.16.0", "", { "bin": { "srdtown-rules": "dist/bin.js" } }, "sha512-VYWzPB7tD3BEFc2Of5GDZGA5j6XYnUgVPFuBtK5V5ufYqVOYVWC+m0vm8P8dI6EJFjRsp8+dXVQT9SLXDZ9Xag=="],
 
     "@srdtown/ui": ["@srdtown/ui@0.9.0", "", { "dependencies": { "@srdtown/core": "0.9.0", "lit": "^3.3.3" }, "peerDependencies": { "@lit-labs/ssr": ">=3", "astro": ">=5", "react": ">=18", "svelte": ">=5", "vue": ">=3.3" }, "optionalPeers": ["@lit-labs/ssr", "astro", "react", "svelte", "vue"] }, "sha512-UOdW2TdgYQyo8vXkXsB0VBs9hzQAsoaGDzcp94u+R6i8y2rwCekO7V/BHAdmdEsSFbWkxulYXp0KMkm+HvdE6w=="],
 

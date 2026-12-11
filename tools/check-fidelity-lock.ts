@@ -14,7 +14,8 @@
  * stat line) has an entry keyed `…@stat`, hashed over the fields as the book
  * prints them.
  *
- * This gate needs no book. It fails when:
+ * This gate needs no book; it is the kit's lock gate (`runLockGate` in
+ * `@srdtown/rules/fidelity`) over SU's strings and stat blocks. It fails when:
  *
  *   - a prose string or stat block has no lock entry, or its entry was for different text:
  *     the edit has not been checked against the book. Run
@@ -41,43 +42,15 @@
  * Run:  bun tools/check-fidelity-lock.ts [--prune | --update-baseline [--allow-increase]]
  */
 
-import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { LockItem } from 'gates/lib/proseFidelity'
-import {
-  collectProse,
-  compareWithLock,
-  LOCK_PATH,
-  pruneLock,
-  readLockFile,
-  VERDICTS,
-  writeLockFile,
-} from 'gates/lib/proseFidelity'
+import type { LockItem } from '@srdtown/rules/fidelity'
+import { runLockGate } from '@srdtown/rules/fidelity'
+import { collectProse, LOCK_COMMENT, LOCK_PATH } from 'gates/lib/proseFidelity'
 import { assertScanFloor } from 'gates/lib/scanFloor'
 import { collectStats } from 'gates/lib/statFidelity'
+import { PROSE_RULES } from 'salvageunion-reference/proseDeviations'
 
 const BASELINE_PATH = join(import.meta.dir, 'baselines', 'fidelity.json')
-const UPDATE_BASELINE = 'bun tools/check-fidelity-lock.ts --update-baseline'
-
-/** The verdicts that say a string is not the book's words, held from growing. */
-const RATCHETED = ['deviation', 'unverified', 'unverified-source'] as const
-type Counts = Record<(typeof RATCHETED)[number], number>
-
-/** One line per ratcheted verdict whose count differs from the baseline. */
-export function ratchetProblems(baseline: Partial<Counts>, counts: Counts): string[] {
-  return RATCHETED.flatMap((v) => {
-    const allowed = baseline[v] ?? 0
-    if (counts[v] > allowed)
-      return [
-        `${counts[v]} \`${v}\` verdicts, baseline ${allowed}: compare the new prose with the book, or record the rise with \`${UPDATE_BASELINE} --allow-increase\` and say why in the PR`,
-      ]
-    if (counts[v] < allowed)
-      return [
-        `${counts[v]} \`${v}\` verdicts, baseline ${allowed}: lock the gain in with \`${UPDATE_BASELINE}\``,
-      ]
-    return []
-  })
-}
 
 /** ~65% of the 5,359 strings the dataset held when this gate was written. */
 const PROSE_FLOOR = 3500
@@ -85,14 +58,6 @@ const PROSE_FLOOR = 3500
 const STAT_FLOOR = 600
 
 const FIX = 'bun tools/check-rules-fidelity.ts --update'
-
-function readCounts(path: string): Partial<Counts> {
-  try {
-    return JSON.parse(readFileSync(path, 'utf8')) as Partial<Counts>
-  } catch {
-    return {}
-  }
-}
 
 /** Every prose string and stat block in the dataset, each held to its scan floor. */
 function collectItems(): { prose: LockItem[]; stats: LockItem[] } {
@@ -124,81 +89,16 @@ export function main(
   }: MainOptions = {}
 ): number {
   const { prose, stats } = collect()
-  const items = [...prose, ...stats]
-  const file = readLockFile(lockPath)
-  if (!file) {
-    error(`✗ ${lockPath} is missing or not JSON. Run \`${FIX}\` where the rules extract exists.`)
-    return 1
-  }
-
-  if (argv.includes('--prune')) {
-    const pruned = pruneLock(file, items)
-    const dropped = Object.keys(file.entries).length - Object.keys(pruned.entries).length
-    writeLockFile(pruned, lockPath)
-    log(`Dropped ${dropped} stale entr${dropped === 1 ? 'y' : 'ies'}.`)
-    return 0
-  }
-
-  const diff = compareWithLock(items, file)
-  const countOf = (v: string) => [...diff.entries.values()].filter((e) => e.verdict === v).length
-  const counts = VERDICTS.map((v) => `${countOf(v)} ${v}`).join(', ')
-  log(`${prose.length} prose strings, ${stats.length} stat blocks; lock: ${counts}`)
-
-  const ratcheted = Object.fromEntries(RATCHETED.map((v) => [v, countOf(v)])) as Counts
-  const baseline = readCounts(baselinePath)
-  if (argv.includes('--update-baseline')) {
-    const raised = RATCHETED.filter((v) => ratcheted[v] > (baseline[v] ?? 0))
-    if (raised.length > 0 && !argv.includes('--allow-increase')) {
-      error(
-        `✗ refusing to RAISE ${raised.join(', ')}: a baseline only falls. Pass --allow-increase only with the reason in the PR.`
-      )
-      return 1
-    }
-    writeFileSync(baselinePath, `${JSON.stringify(ratcheted, null, 2)}\n`)
-    log('✓ baseline written: tools/baselines/fidelity.json')
-    return 0
-  }
-
-  const problems: string[] = []
-  if (diff.malformed.length) {
-    problems.push(
-      `\n✗ ${diff.malformed.length} malformed lock entr${diff.malformed.length === 1 ? 'y' : 'ies'}:`,
-      ...diff.malformed.slice(0, 20).map((m) => `  ${m.key}: ${m.problem}`)
-    )
-  }
-  if (diff.unverified.length) {
-    problems.push(
-      `\n✗ ${diff.unverified.length} prose string(s) or stat block(s) not checked against the book:`,
-      ...diff.unverified
-        .slice(0, 20)
-        .map(
-          ({ item, was }) =>
-            `  ${item.key} ${was ? '(edited)' : '(new)'}  "${item.text.slice(0, 70)}${item.text.length > 70 ? '…' : ''}"`
-        )
-    )
-    if (diff.unverified.length > 20) problems.push(`  … and ${diff.unverified.length - 20} more`)
-    problems.push(`  Run \`${FIX}\` (needs the local rules extract) and commit the lock.`)
-  }
-  if (diff.stale.length) {
-    problems.push(
-      `\n✗ ${diff.stale.length} lock entr${diff.stale.length === 1 ? 'y' : 'ies'} for strings that no longer exist:`,
-      ...diff.stale.slice(0, 20).map((k) => `  ${k}`),
-      '  Run `bun tools/check-fidelity-lock.ts --prune` (no book needed).'
-    )
-  }
-  const ratchet = ratchetProblems(baseline, ratcheted)
-  if (ratchet.length) {
-    problems.push(
-      '\n✗ drift verdicts off their baseline (tools/baselines/fidelity.json):',
-      ...ratchet.map((line) => `  ${line}`)
-    )
-  }
-  if (problems.length) {
-    for (const line of problems) error(line)
-    return 1
-  }
-  log('✓ every prose string and stat block has a fidelity verdict, drift at baseline')
-  return 0
+  return runLockGate(argv, {
+    items: [...prose, ...stats],
+    lockPath,
+    baselinePath,
+    fix: FIX,
+    comment: LOCK_COMMENT,
+    reasons: Object.keys(PROSE_RULES),
+    log,
+    error,
+  })
 }
 
 if (import.meta.main) process.exit(main())
