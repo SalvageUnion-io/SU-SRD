@@ -3,8 +3,8 @@ export { toast } from './toast'
 
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react'
 
-/** The toast region itself, loaded on first draw (`SonnerToaster.tsx`). */
-const Toaster = lazy(() => import('./SonnerToaster').then(({ Toaster }) => ({ default: Toaster })))
+/** The toast region itself, loaded on first draw (`KitToaster.tsx`). */
+const Toaster = lazy(() => import('./KitToaster').then(({ Toaster }) => ({ default: Toaster })))
 
 /**
  * Who draws the document's one toaster: every mounted `ToasterMount`, in mount

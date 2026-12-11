@@ -2,7 +2,7 @@ import { afterEach, expect } from 'bun:test'
 import { format } from 'node:util'
 import * as matchers from '@testing-library/jest-dom/matchers'
 import { act, cleanup, configure } from '@testing-library/react'
-import { toast } from 'sonner'
+import { toast } from '../src/components/containers/toast'
 
 expect.extend(matchers)
 
@@ -20,10 +20,10 @@ afterEach(async () => {
   // into the next test's pristine mount.
   sessionStorage.clear()
   localStorage.clear()
-  // Sonner keeps every toast in module state and replays the active ones to
-  // the next `Toaster` that mounts, so one test's toasts would show in the
-  // next file's (`--no-isolate`). Dismissed toasts are never replayed.
+  // The document's toaster lives in the body, outside what `cleanup` takes
+  // away: one test's toasts (and its live region) must not reach the next.
   toast.dismiss()
+  for (const toaster of document.querySelectorAll('st-toaster')) toaster.remove()
 })
 
 // These two React warnings fail the test that raises them rather than scroll past:

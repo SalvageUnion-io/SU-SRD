@@ -57,7 +57,11 @@ const KIT_VARIANT = {
 function kit(variant: ButtonOwnProps['variant'], size: ButtonOwnProps['size'], control: ReactNode) {
   return createElement(
     'st-button',
-    { native: '', variant: KIT_VARIANT[variant ?? 'default'], size: size === 'full' ? 'md' : 'sm' },
+    {
+      native: true,
+      variant: KIT_VARIANT[variant ?? 'default'],
+      size: size === 'full' ? 'md' : 'sm',
+    },
     control
   )
 }

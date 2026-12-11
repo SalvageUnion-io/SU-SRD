@@ -1,12 +1,14 @@
 import { describe, expect, test } from 'bun:test'
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import { ToasterMount, toast } from '../Toaster'
 import { holdPlayToasts, holdToastsOnTop } from '../toastPlacement'
 
-const regions = () => document.body.querySelectorAll('section[aria-label^="Notifications"]')
+const regions = () => document.body.querySelectorAll('st-toaster')
+const list = () => document.body.querySelector('st-toaster')
+const at = () => list()?.getAttribute('position')
 
 describe('ToasterMount (chrome K5)', () => {
-  test('three mounts on a page draw one toast region', () => {
+  test('three mounts on a page draw one toast region', async () => {
     render(
       <>
         <ToasterMount />
@@ -14,14 +16,14 @@ describe('ToasterMount (chrome K5)', () => {
       </>
     )
     render(<ToasterMount />)
-    expect(regions()).toHaveLength(1)
+    await waitFor(() => expect(regions()).toHaveLength(1))
   })
 
   test('when the one drawing it goes, the next takes it over', async () => {
     const first = render(<ToasterMount />)
     render(<ToasterMount />)
     first.unmount()
-    expect(regions()).toHaveLength(1)
+    await waitFor(() => expect(regions()).toHaveLength(1))
     await act(async () => {
       toast('Saved')
     })
@@ -34,8 +36,7 @@ describe('ToasterMount (chrome K5)', () => {
       toast('Saved')
     })
     await screen.findByText('Saved')
-    const list = () => document.body.querySelector('[data-sonner-toaster]')
-    expect(list()?.getAttribute('data-y-position')).toBe('bottom')
+    await waitFor(() => expect(at()).toBe('bottom-right'))
     let release = () => {}
     await act(async () => {
       release = holdToastsOnTop()
@@ -44,13 +45,13 @@ describe('ToasterMount (chrome K5)', () => {
       toast('Held')
     })
     await screen.findByText('Held')
-    expect(list()?.getAttribute('data-y-position')).toBe('top')
+    expect(at()).toBe('top-center')
     await act(async () => {
       release()
       // Letting go twice lets go once.
       release()
     })
-    expect(list()?.getAttribute('data-y-position')).toBe('bottom')
+    expect(at()).toBe('bottom-right')
   })
 
   test('a Play screen holds them bottom left, one at a time (r6 A3)', async () => {
@@ -64,17 +65,13 @@ describe('ToasterMount (chrome K5)', () => {
       toast('Second')
     })
     await screen.findByText('Second')
-    const list = () => document.body.querySelector('[data-sonner-toaster]')
-    expect(list()?.getAttribute('data-x-position')).toBe('left')
+    await waitFor(() => expect(at()).toBe('bottom-left'))
     // The newer replaces the older: one shows.
-    const shown = [...document.body.querySelectorAll('[data-sonner-toast]')].filter(
-      (each) => each.getAttribute('data-visible') === 'true'
-    )
-    expect(shown).toHaveLength(1)
+    expect(document.body.querySelectorAll('[part="toast"]')).toHaveLength(1)
     await act(async () => {
       release()
     })
-    expect(list()?.getAttribute('data-x-position')).toBe('right')
+    expect(at()).toBe('bottom-right')
   })
 
   test('everywhere a newer toast replaces the older (r7 A4)', async () => {
@@ -106,14 +103,13 @@ describe('ToasterMount (chrome K5)', () => {
         toast('Built Longhaul Tank from the pattern.')
       })
       await screen.findByText('Built Longhaul Tank from the pattern.')
-      const list = () => document.body.querySelector('[data-sonner-toaster]')
-      expect(list()?.getAttribute('data-y-position')).toBe('top')
+      await waitFor(() => expect(at()).toBe('top-center'))
       const dialog = document.createElement('div')
       dialog.setAttribute('role', 'dialog')
       await act(async () => {
         document.body.append(dialog)
       })
-      expect(list()?.getAttribute('data-y-position')).toBe('bottom')
+      await waitFor(() => expect(at()).toBe('bottom-right'))
       await act(async () => {
         dialog.remove()
         release()

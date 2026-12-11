@@ -42,8 +42,8 @@ const FAILURE = 'That could not be saved. Try again.'
 
 class FileRefused extends Error {}
 
-// sonner's store is process-global and replays a live toast into the next
-// <Toaster/> mounted anywhere in the run (see runWrite.test.ts).
+// The document's toaster outlives a test's cleanup, so a live toast would
+// reach the next test (see runWrite.test.ts).
 afterEach(() => {
   toast.dismiss()
 })

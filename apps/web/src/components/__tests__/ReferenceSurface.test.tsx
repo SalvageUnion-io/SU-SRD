@@ -21,9 +21,11 @@ describe('ReferenceSurface', () => {
     const title = await screen.findByText(
       /^A\.I\. Personality Table: rolled (\d+) \((\d+(?:-\d+)?)\)$/
     )
-    const toast = title.closest('[data-sonner-toast]')
+    const toast = title.closest('[part="toast"]')
     expect(toast).not.toBeNull()
     // The outcome follows as the toast's description.
-    expect(toast?.querySelector('[data-description]')?.textContent?.length ?? 0).toBeGreaterThan(0)
+    expect(toast?.querySelector('[part="description"]')?.textContent?.length ?? 0).toBeGreaterThan(
+      0
+    )
   })
 })

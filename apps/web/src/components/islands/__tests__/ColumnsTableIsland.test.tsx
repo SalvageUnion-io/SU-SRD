@@ -85,8 +85,8 @@ describe('the columns table’s page', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Roll the dice on Callsign Table' }))
     })
     const title = await screen.findByText('Callsign Table: rolled 7 (column 9–12)')
-    const toast = title.closest('[data-sonner-toast]')
-    expect(toast?.querySelector('[data-description]')?.textContent).toBe('Silverback')
+    const toast = title.closest('[part="toast"]')
+    expect(toast?.querySelector('[part="description"]')?.textContent).toBe('Silverback')
     const cell = screen.getByRole('cell', { name: 'Silverback' })
     expect(cell.getAttribute('aria-current')).toBe('true')
     // The narrow stack marks the same entry and its column's head.

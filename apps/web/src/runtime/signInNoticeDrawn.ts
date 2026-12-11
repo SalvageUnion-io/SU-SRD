@@ -9,13 +9,13 @@ import { createRoot } from 'react-dom/client'
 import { ToasterMount } from '../components/containers/Toaster'
 import { saySignInNotice } from './signInNotice'
 
-/** Draws the toaster and says the notice; the answer takes the toaster down (a test's use). */
-export async function drawSignInNotice(doc: Document = document): Promise<() => void> {
+/** Draws the toaster and says the notice; the answer unmounts what it drew (a test's use). */
+export function drawSignInNotice(doc: Document = document): () => void {
   // The toast region is fixed, so its host's place in the page does not show.
   const host = doc.body.appendChild(doc.createElement('div'))
   const root = createRoot(host)
   root.render(createElement(ToasterMount))
-  await saySignInNotice(doc)
+  saySignInNotice(doc)
   return () => {
     root.unmount()
     host.remove()

@@ -6,27 +6,23 @@
  * catalogue and the toaster out of the chunks every route already loads.
  */
 
-import { toast } from 'sonner'
+import { toast } from '../components/containers/toast'
 import { takeSignInFailed } from '../lib/auth/signInFailed'
 import { containersCopy } from '../messages/components-containers'
 
 /** How long the notice stays: it arrives with the page, not under a press. */
 const SIGN_IN_NOTICE_MS = 8000
-const SHOWN = '[data-sonner-toast]'
-const WAIT_MS = 50
-const WAITS = 100
 
-/** Says the notice once, where the page carries the mark, and takes the mark away. */
-export async function saySignInNotice(doc: Document = document): Promise<void> {
+/**
+ * Says the notice once, where the page carries the mark, and takes the mark
+ * away. A toaster it has to make waits to settle first (`toast.ts`), so the
+ * notice is read out.
+ */
+export function saySignInNotice(doc: Document = document): void {
   if (!takeSignInFailed(doc)) return
-  // Sonner shows only what is said once its toaster listens, and the toaster
-  // is itself loaded late: say it under one id until it stands.
-  for (let i = 0; i < WAITS && !doc.querySelector(SHOWN); i++) {
-    // A failed act is `toast.error` (K8).
-    toast.error(containersCopy('signInDidNotFinish'), {
-      id: 'sign-in-failed',
-      duration: SIGN_IN_NOTICE_MS,
-    })
-    await new Promise<void>((done) => setTimeout(done, WAIT_MS))
-  }
+  // A failed act is `toast.error` (K8).
+  toast.error(containersCopy('signInDidNotFinish'), {
+    id: 'sign-in-failed',
+    duration: SIGN_IN_NOTICE_MS,
+  })
 }

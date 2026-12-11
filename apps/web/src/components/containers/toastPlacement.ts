@@ -10,7 +10,7 @@
  *
  * Everywhere one stands at a time, a newer replacing the older (r7 A4); over
  * a dialog on a phone they stand at the foot, clear of its head
- * (`SonnerToaster`). A Play screen holds them its own way (r6 A3): at the
+ * (`KitToaster`). A Play screen holds them its own way (r6 A3): at the
  * bottom left from `lg`, clear of the Propose dock
  * and Mediate's right column, and above the tab row on a phone
  * (`holdPlayToasts`).

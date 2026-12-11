@@ -20,15 +20,16 @@ export type AnnouncedRoll = {
  * own page): one toast with the die and the range it lands on, then the
  * outcome's name and text. A reroll on the same table replaces its toast
  * rather than stacking another. It shows in the document's one toaster
- * (`ToasterMount`). Sonner loads with the first roll, so a reference page's
+ * (`ToasterMount`). The kit's toaster loads with the first roll, so a reference page's
  * islands do not carry it until a reader rolls.
  */
 export function toastRoll({ table, roll, range, label, text }: AnnouncedRoll): void {
-  void import('sonner').then(({ toast }) =>
+  void import('./toast').then(({ toast }) =>
     toast(range ? `${table}: rolled ${roll} (${range})` : `${table}: rolled ${roll}`, {
       id: rollToastId(table),
       description: label ? `${label}: ${text}` : text,
       duration: 8000,
+      besideActions: true,
     })
   )
 }
@@ -44,5 +45,5 @@ function rollToastId(table: string): string {
  * (RR8-05).
  */
 export function dismissRoll(table: string): void {
-  void import('sonner').then(({ toast }) => toast.dismiss(rollToastId(table)))
+  void import('./toast').then(({ toast }) => toast.dismiss(rollToastId(table)))
 }

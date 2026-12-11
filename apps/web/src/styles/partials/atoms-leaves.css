@@ -82,9 +82,7 @@
 }
 
 /* ── Toaster ── */
-/* components/containers/Toaster.tsx — a success or error toast's status icon takes
- * the status colour. Sonner renders the icon, so only a descendant rule
- * reaches it; `classNames` puts the class on the toast. */
+/* The toasts themselves are `partials/toaster.css`. */
 /* A phone's toast stands 16px over the screen's foot, clear of the home
  * indicator and of a tab row there: a surface that has one says how tall in
  * `--su-foot-clear` (Play's frame, `styles/play/frame.css`). */
@@ -97,20 +95,6 @@
     max(env(safe-area-inset-top, 0px), var(--su-toast-head, 0px)) +
     var(--space-8)
   );
-}
-
-.su-toast--ok > [data-icon] {
-  color: var(--color-status-ok);
-}
-
-.su-toast--bad > [data-icon] {
-  color: var(--color-status-bad);
-}
-
-/* A toast's description reads in the toast's own paper (its colour is
-   `theme.css`'s, unlayered, past Sonner's own grey). */
-.su-toast__description {
-  opacity: 0.85;
 }
 
 /* ── StatProvenance, Tooltip, Text ── */

@@ -547,7 +547,7 @@ describe('every verb that changes who has a build asks first', () => {
     await choose(await openMenu('Roach-Boy'), 'Assign to me')
     await settle(() => mutations.length > 0)
     const said = (await screen.findByText('Roach-Boy is assigned to you.')).closest(
-      'li'
+      '[part="toast"]'
     ) as HTMLElement
     mutations.length = 0
     await act(async () => {

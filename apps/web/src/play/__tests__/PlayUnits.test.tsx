@@ -73,7 +73,7 @@ describe('a live pilot', () => {
     fireEvent.click(minus)
     fireEvent.click(minus)
     const undo = await screen.findByRole('button', { name: 'Undo' })
-    const line = undo.closest('[data-sonner-toast]')?.textContent ?? ''
+    const line = undo.closest('[part="toast"]')?.textContent ?? ''
     expect(line).toContain('HP 6')
     expect(line).toContain('5')
     fireEvent.click(undo)

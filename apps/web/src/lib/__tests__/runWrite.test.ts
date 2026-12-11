@@ -4,7 +4,7 @@
  * The defect it replaces was `void store.update(...)`: a rejected promise with
  * nothing attached to it, which is an unhandled rejection and, to the player, a
  * control that does nothing and says nothing. So the property under test is not
- * "it toasts" (that is sonner's job) but "nothing escapes" — for a rejection AND
+ * "it toasts" (that is the toaster's job) but "nothing escapes" — for a rejection AND
  * for a synchronous throw, which an injected store can produce.
  */
 
@@ -17,18 +17,9 @@ const realError = console.error
 
 afterEach(() => {
   console.error = realError
-  // `reportWriteFailure` raises a REAL sonner toast, and sonner's store is a
-  // process-global `Observer` whose `subscribe` REPLAYS every still-active
-  // toast into the next `<Toaster/>` mounted anywhere in the process. This file
-  // mounts none, so the four toasts it raises reached no subscriber and were
-  // never dismissed — they simply waited.
-  //
-  // Any file that mounts a `<Toaster/>` and asserts on the offline refusal
-  // copy, which is byte-identical to the one raised here, inherits this file's
-  // stale copy, finds two matching elements, and — because `findByText` retries
-  // a multiple-match throw rather than surfacing it — spends the full 1000 ms
-  // `waitFor` budget and reports a timeout. Same module-global hazard as
-  // `mock.module`, different module.
+  // `reportWriteFailure` raises a REAL toast in the document's toaster, which
+  // outlives Testing Library's cleanup: a later file asserting on the same
+  // offline refusal copy would find two matching elements and time out.
   toast.dismiss()
 })
 

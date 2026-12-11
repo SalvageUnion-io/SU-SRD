@@ -111,7 +111,7 @@ test.describe('bundle-size budget', { tag: '@pr' }, () => {
     // left `components/index.ts` for `components/app.ts`, which no island
     // imports). A chunk group cannot split that shared chunk
     // (`astro/build/appGraph.ts`): keep app-only weight out of the islands'
-    // reach (`components/app.ts`, or a lazy import as sonner's). Turning either splitting mechanism off re-forms a chunk well
+    // reach (`components/app.ts`, or a lazy import as the toaster's). Turning either splitting mechanism off re-forms a chunk well
     // past it (a ~615 KB shared chunk before the `codeSplitting` groups, one
     // ~1.24 MB entry before autoCodeSplitting), so it asserts against the app
     // bundle without classifying chunks by name.

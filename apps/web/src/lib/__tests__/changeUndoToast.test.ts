@@ -2,7 +2,7 @@
  * changeUndoToast: one line a number, and each change its own Undo (r3 B2).
  */
 import { afterEach, describe, expect, test } from 'bun:test'
-import { toast } from 'sonner'
+import { toast } from '../../components/containers/toast'
 import { changeUndoToast } from '../changeUndoToast'
 
 const open = (id: string) =>
