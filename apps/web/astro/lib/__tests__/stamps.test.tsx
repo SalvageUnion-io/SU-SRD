@@ -6,6 +6,8 @@
 import { describe, expect, it } from 'bun:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Footer } from '../../../src/components/app'
+import { DISCORD_SAMPLES } from '../../../src/generated/discordSamples'
+import { DiscordReply } from '../../../src/reference/DiscordReply'
 import { renderStamps } from '../stamps'
 
 const footer = (): string =>
@@ -24,6 +26,17 @@ describe('renderStamps', () => {
       expect(element).toContain('<template shadowroot')
       expect(element).toContain(`href="${href}"`)
     }
+  })
+
+  it("fills in the Discord page's reply from its JSON attribute", async () => {
+    const html = await renderStamps(
+      renderToStaticMarkup(<DiscordReply sample={DISCORD_SAMPLES.roll} label="A reply" />)
+    )
+    expect(html).toContain('<template shadowroot')
+    // Drawn in the shadow root, not only carried in the attribute.
+    const drawn = html.slice(html.indexOf('<template shadowroot'))
+    expect(drawn).toContain(DISCORD_SAMPLES.roll.command.slice(1))
+    expect(html).toMatch(/part="card"[^>]*--_dc-accent/)
   })
 
   it('leaves no Lit hydration markers behind', async () => {

@@ -1,5 +1,6 @@
 /**
- * stamps — fills in the footer stamps' shadow roots on a reference page.
+ * stamps — fills in the footer stamps' shadow roots on a reference page, and
+ * those of the /bot page's `st-discord-reply` pictures (`reference/DiscordReply.tsx`).
  *
  * The site `Footer` draws the JRVS.works stamp (`@srdtown/ui`) and Rolls by
  * RANDSUM (`@randsum/ui`) as their React wrappers, which render each element's
@@ -12,8 +13,11 @@
 import { renderToString as renderRandsum } from '@randsum/ui/ssr'
 import { renderToString as renderSrdTown } from '@srdtown/ui/ssr'
 
-/** A stamp's tag as React renders it: the element, its attributes, nothing inside. */
-const STAMP = /<(st-jrvs-works-stamp|randsum-rolls-by)(?:\s[^>]*)?><\/\1>/g
+/**
+ * A kit tag as React renders it: the element, its attributes, nothing inside.
+ * The stamps, and the /bot page's pictures of the bot's replies.
+ */
+const STAMP = /<(st-jrvs-works-stamp|randsum-rolls-by|st-discord-reply)(?:\s[^>]*)?><\/\1>/g
 
 /**
  * Lit's hydration markers. Nothing hydrates these copies (a reference page

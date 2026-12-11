@@ -92,7 +92,9 @@ export function measureFilterFrame(page: Page): Promise<FilterFrame> {
       const key = Object.keys(boxes).at(-1)
       if (key && boxes[key]) boxes[key].h = 0
     }
-    for (const el of document.querySelectorAll('.su-rail :is(button, select, input, fieldset)')) {
+    for (const el of document.querySelectorAll(
+      '.su-rail :is(button, select, input, fieldset, [role="group"])'
+    )) {
       if (el.closest('.su-rail__status')) continue
       // A control by what it is, never by a count it prints (Filters 2).
       const name = (
