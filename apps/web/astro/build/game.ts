@@ -9,6 +9,7 @@
  */
 import type { GameConfig } from '@srdtown/core'
 import { defineGame } from '@srdtown/core'
+import { SITE_NAME } from '../../src/lib/documentHead'
 import { compositionsCopy } from '../../src/messages/components-compositions'
 import { endpointsCopy } from '../../src/messages/reference-endpoints'
 
@@ -36,10 +37,11 @@ export const GAME: GameConfig = defineGame({
     name: endpointsCopy('licenceName'),
     url: 'https://leyline.press/pages/salvage-union-open-game-licence-1-0b',
     attribution: compositionsCopy('salvageUnionIsCopyrightedBy'),
-    notices: [endpointsCopy('licenceNote')],
+    notices: [compositionsCopy('unofficialFanProject', { site: SITE_NAME })],
     text: 'verbatim',
     commercial: false,
-    excluded: [],
+    // The licence covers game text and mechanics only.
+    excluded: [endpointsCopy('licenceNote')],
   },
   rules: { repo: 'jrvs-works/su-rules', extracted: 'extracted' },
 })

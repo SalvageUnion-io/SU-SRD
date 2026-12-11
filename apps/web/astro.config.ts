@@ -136,9 +136,9 @@ export default defineConfig({
     workerRoutes(),
     devWorker(),
     site({ pwa: pwaApi, appAnswers: APP_ANSWERS }),
-    // The sitemap and the build's refusals (`@srdtown/astro`), after `site` so
-    // they read the pages as they deploy. No `/api/info.json` or `llms.txt`
-    // from the kit yet: the site serves its own.
+    // The sitemap, `/api/info.json` (from `astro/build/game.ts`) and the
+    // build's refusals (`@srdtown/astro`), after `site` so they read the pages
+    // as they deploy. `llms.txt` is the site's own endpoint, on `@srdtown/api`.
     srdtown({
       // The game config at this build's origin (a preview's, or salvageunion.io).
       game: { ...GAME, site: SITE_URL },
