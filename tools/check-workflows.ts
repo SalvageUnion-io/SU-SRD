@@ -26,9 +26,10 @@
  *   pinning       every `bunx`/`npx` tool with no manifest entry carries an
  *                 exact version: it runs in jobs holding deploy credentials.
  *                 zizmor's `unpinned-uses` covers action SHAs only.
- *   secrets-env   no job reads a deploy credential: they live in Cloudflare's
- *                 build settings (`RETIRED_SECRETS` in `tools/environments.ts`,
- *                 ADR-033 §4), so a GitHub copy is only a leak. Every job that
+ *   secrets-env   no job reads a deploy credential from GitHub: they live in
+ *                 the jrvs-works-ci 1Password Environment (`RETIRED_SECRETS` in
+ *                 `tools/environments.ts`, ADR-033 §4), so a GitHub copy is
+ *                 only a leak. Every job that
  *                 reads an Environment secret declared there declares an
  *                 Environment holding it, and every Environment a job names is
  *                 declared there. The nightly repository-secret sentinel maps
@@ -315,8 +316,8 @@ export function checkSecretsEnv(
 ): CheckResult {
   const failures: string[] = []
   const workflows = new Set<string>()
-  // A name may live in more than one Environment (the Cloudflare token is in
-  // `production` and `preview`); a job inside any of them may read it.
+  // A name may live in more than one Environment; a job inside any of them
+  // may read it.
   const owner = new Map<string, string[]>()
   for (const e of decl.environments) {
     for (const s of e.secrets) owner.set(s, [...(owner.get(s) ?? []), e.name])
@@ -360,7 +361,7 @@ export function checkSecretsEnv(
       for (const name of names.filter((n) => decl.retired.includes(n))) {
         failures.push(
           `${f.path} job \`${id}\` reads secrets.${name}, a deploy credential that lives in ` +
-            "Cloudflare's build settings (ADR-033 §4) — GitHub holds no copy. Deploy through Workers Builds."
+            'the jrvs-works-ci 1Password Environment (ADR-033 §4) — GitHub holds no copy. Deploy through deploy.yml.'
         )
       }
       const owned = names.filter((n) => owner.has(n))

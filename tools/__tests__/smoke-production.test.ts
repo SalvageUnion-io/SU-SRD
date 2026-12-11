@@ -21,7 +21,7 @@ const workflow = (name: string) => readFileSync(join(WORKFLOWS, name), 'utf-8')
 
 describe('smoke-production wiring', () => {
   test('the production deploy runs the script after the Worker ships', () => {
-    // Workers Builds runs `bun tools/workers-builds.ts deploy` (ADR-033 §4).
+    // deploy.yml runs `bun tools/workers-builds.ts deploy` (ADR-033 §4).
     const deploy = readFileSync(join(ROOT, 'tools', 'workers-builds.ts'), 'utf-8')
     const ship = deploy.indexOf("sh.run(['bunx', 'wrangler', 'deploy'], { cwd: WEB })")
     const smoke = deploy.indexOf("sh.run(['bash', 'tools/smoke-production.sh'])")

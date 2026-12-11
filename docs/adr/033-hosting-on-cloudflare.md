@@ -15,18 +15,20 @@ security headers, `cache-control` immutable on 200 and `no-store` otherwise);
 a cache rule; and a WAF block on `raw.http.request.uri.path` starting
 `/cdn-cgi/`, so only the two widths ever bill.
 
-**4. Cloudflare Workers Builds builds and deploys both Workers** (amended
-2026-12-05; it was GitHub Actions with `wrangler`). Each Worker is connected to
-this repository, and its dashboard commands each call
-`tools/workers-builds.ts`, so what a build does is reviewed in git: `build`,
-then `deploy` on `main` (D1 migrations, `wrangler deploy`, the smoke list), or
-`preview` on any other branch. The earlier reason for Actions, a build that ran
-Chromium for the reference pages' OG cards, is gone: the Worker draws those on
-request (`referenceOgImage.ts`). GitHub keeps CI, the review, the release and
-the nightly; CI's gates still stand in front of every deploy through the
-`main` ruleset. If the dashboard's *Connect to a repository* lists no
-branches (GitHub answers 401), the account's GitHub connection has lapsed:
-redo it from *Git account › New GitHub connection*.
+**4. GitHub Actions deploys both Workers, after green CI** (amended
+2026-12-11; from 2026-12-05 it was Cloudflare Workers Builds, before that
+GitHub Actions with `wrangler`). Jrvs chose one deploy path for every JRVS.works
+site, and nothing shipping before CI passes: `.github/workflows/deploy.yml`
+calls the shared Deploy from jrvs-works/ci once the `CI` workflow is green on
+`main`'s head. Its jobs still call `tools/workers-builds.ts`, so what a deploy
+does is reviewed in git: `build`, then `deploy` on `main` (D1 migrations,
+`wrangler deploy`, the smoke list); the bot's `deploy-bot`; and, only for a PR
+labelled `preview`, `preview`. Credentials come from the jrvs-works-ci
+1Password Environment; GitHub holds only the 1Password service account token.
+Both Workers' Workers Builds connections are disconnected, or a push would
+deploy twice, once ahead of CI. Only `CI` gates a deploy: the shared Review
+and Audit checks on `main` do not, because a merge already needed both green
+on its PR.
 
 **5. Convex stays, and nothing here may foreclose moving it.** The
 Worker↔Convex boundary stays plain HTTP with a bearer token.

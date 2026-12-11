@@ -1,13 +1,16 @@
 #!/usr/bin/env bun
 /**
- * workers-builds — the commands Cloudflare Workers Builds runs for our two
- * Workers (ADR-033 §4), on the kit's `@srdtown/gates/workers-builds`. The dashboard holds one line per command, each a call
- * to this file, so what a build does is reviewed here, in git:
+ * workers-builds — the commands that build and deploy our two Workers
+ * (ADR-033 §4), on the kit's `@srdtown/gates/workers-builds`. `deploy.yml`
+ * (the shared Deploy from jrvs-works/ci) calls them once CI is green, naming
+ * the branch and commit as `WORKERS_CI_BRANCH` and `WORKERS_CI_COMMIT_SHA`
+ * (Cloudflare Workers Builds' names, from when it ran them), so what a deploy
+ * does is reviewed here, in git:
  *
- *   su-srd          build     bun tools/workers-builds.ts build
- *                   deploy    bun tools/workers-builds.ts deploy
- *                   preview   bun tools/workers-builds.ts preview
- *   su-discord-bot  deploy    bun tools/workers-builds.ts deploy-bot
+ *   site job (su-srd)          build     bun tools/workers-builds.ts build
+ *                              deploy    bun tools/workers-builds.ts deploy
+ *                              preview   bun tools/workers-builds.ts preview
+ *   bot job (su-discord-bot)   deploy    bun tools/workers-builds.ts deploy-bot
  *
  * - `build`: the site's one build. Its commit is `WORKERS_CI_COMMIT_SHA`;
  *   off `main` its origin is the branch's Preview, so every absolute link
@@ -15,16 +18,16 @@
  *   `main`'s history (ADR-041), so a shallow clone is deepened first.
  * - `deploy` (`main`): the shared database's migrations, `wrangler deploy`,
  *   then the production smoke list. A failed smoke fails the build.
- * - `preview` (any other branch): the Previews' database, then
+ * - `preview` (a PR branch labelled `preview`): the Previews' database, then
  *   `wrangler preview` under the same name `build` derived, and a check that
  *   the Preview answers at the origin the build linked to. A Preview missing
  *   one of the base config's secrets is remade; if the base config's secrets
  *   can't be listed, the build fails rather than guess.
  * - `deploy-bot`: the bot's `wrangler deploy`, then its slash commands, with
- *   the build's `DISCORD_TOKEN` variable.
+ *   `DISCORD_TOKEN` (`SU_DISCORD_TOKEN` in 1Password).
  *
- * Builds hold Cloudflare's build token (`CLOUDFLARE_API_TOKEN`, D1 Edit
- * included); nothing here prints a secret.
+ * The deploy holds the jrvs-works-ci Cloudflare token (`CLOUDFLARE_API_TOKEN`,
+ * D1 Edit included); nothing here prints a secret.
  *
  * Usage: bun tools/workers-builds.ts <build|deploy|preview|deploy-bot>
  */
@@ -48,7 +51,7 @@ const ROOT = resolve(import.meta.dir, '..')
 const WEB = join(ROOT, 'apps/web')
 const BOT = join(ROOT, 'apps/discord-bot')
 
-/** The branch Workers Builds deploys to production. */
+/** The branch that deploys to production. */
 const PRODUCTION_BRANCH = 'main'
 
 /** The site's Worker, and the account's workers.dev subdomain its Previews answer on. */
@@ -120,7 +123,7 @@ function deployBot(env: BuildEnv, sh: Shell): void {
   onlyOn(branchOf(env, sh), PRODUCTION_BRANCH, true, 'deploy-bot')
   if (!env.DISCORD_TOKEN) {
     throw new Error(
-      'no DISCORD_TOKEN build variable, so the slash commands could not be registered'
+      'no DISCORD_TOKEN (SU_DISCORD_TOKEN in the jrvs-works-ci 1Password Environment), so the slash commands could not be registered'
     )
   }
   sh.run(['bunx', 'wrangler', 'deploy'], { cwd: BOT })

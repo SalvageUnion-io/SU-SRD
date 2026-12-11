@@ -3,7 +3,7 @@
  * d1-migrate — bring one of su-srd's D1 databases up to `apps/web/migrations`
  * before the Worker that reads it ships.
  *
- * Run by `tools/workers-builds.ts` in Workers Builds: `deploy` (`su-shared`)
+ * Run by `tools/workers-builds.ts` from deploy.yml: `deploy` (`su-shared`)
  * and `preview` (`su-shared-preview`), from `apps/web`:
  *
  *   1. creates the database when the account has none of that name (a new

@@ -168,7 +168,7 @@ describe('compare', () => {
     )
     expect(v.failures).toEqual([
       expect.stringContaining(
-        'CLOUDFLARE_API_TOKEN is a deploy credential that lives in Cloudflare'
+        'CLOUDFLARE_API_TOKEN is a deploy credential that lives in 1Password'
       ),
       expect.stringContaining('DISCORD_TOKEN is readable in GitHub Actions'),
     ])
@@ -188,8 +188,13 @@ describe('the declaration', () => {
       for (const name of RETIRED_SECRETS) expect(env.secrets).not.toContain(name)
   })
 
-  test("github-pages admits main alone and holds no secret: its job runs main's code", () => {
-    expect(ENVIRONMENTS).toEqual([{ name: 'github-pages', branches: ['main'], secrets: [] }])
+  test('github-pages and the deploys hold no secret, and only Previews admit a branch but main', () => {
+    expect(ENVIRONMENTS).toEqual([
+      { name: 'github-pages', branches: ['main'], secrets: [] },
+      { name: 'production', branches: ['main'], secrets: [] },
+      { name: 'su-discord-bot', branches: ['main'], secrets: [] },
+      { name: 'preview', branches: ['**'], secrets: [] },
+    ])
   })
 
   test('only the 1Password service account token is allowed at repository level, and no Environment holds it', () => {
@@ -300,6 +305,7 @@ describe('readLive', () => {
 })
 
 describe('apply', () => {
+  const PAGES_ONLY = ENVIRONMENTS.filter((e) => e.name === 'github-pages')
   const policy = { protected_branches: false, custom_branch_policies: true }
 
   test('sets the policy and reviewers, adds the missing branch, removes a stale one, never touches secrets', () => {
@@ -308,7 +314,7 @@ describe('apply', () => {
         branch_policies: [{ id: 7, name: 'release', type: 'branch' }],
       }),
     })
-    expect(apply(api)).toEqual([
+    expect(apply(api, PAGES_ONLY)).toEqual([
       'github-pages: custom deployment branch policy',
       'github-pages: admits main',
       'github-pages: no longer admits release',
@@ -330,7 +336,7 @@ describe('apply', () => {
         branch_policies: [{ id: 3, name: 'main', type: 'branch' }],
       }),
     })
-    expect(apply(api)).toEqual(['github-pages: custom deployment branch policy'])
+    expect(apply(api, PAGES_ONLY)).toEqual(['github-pages: custom deployment branch policy'])
   })
 })
 

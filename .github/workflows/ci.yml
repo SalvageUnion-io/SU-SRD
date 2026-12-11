@@ -7,16 +7,23 @@ name: CI
 on:
   # No `branches:` filter: it matches the PR's BASE, so it would give stacked
   # PRs no checks at all — and `CI Success` is required.
-  # CI runs on PRs only: the ruleset requires `CI Success` on a branch that is
-  # up to date with `main`, so a merged tree has already passed.
+  # The ruleset requires `CI Success` on a branch that is up to date with
+  # `main`, so a merged tree has already passed once.
   pull_request:
+  # It runs again on main because production deploys only after a green CI
+  # run on main's head (deploy.yml, the shared Deploy). `version-bump` skips
+  # there (no base ref), and the path filters compare against the previous
+  # commit on main.
+  push:
+    branches: [main]
 
 permissions:
   contents: read
   pull-requests: read
   statuses: read
 
-# A new push supersedes the in-flight run of the same PR.
+# A new push supersedes the in-flight run of the same PR (or of main: the
+# next green run deploys the newer head).
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -40,7 +47,7 @@ jobs:
       docs: ${{ steps.filter.outputs.docs }}
       deps: ${{ steps.filter.outputs.deps }}
     steps:
-      # The PR's merge commit and its first parent, the base's tip.
+      # The PR's merge commit (or main's new tip) and its first parent.
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -197,7 +204,7 @@ jobs:
   # shared database local to the runner: a PR gate makes no production calls.
   #
   # The build carries the test sign-in seam (`test-auth`), so Play's signed-in
-  # flows gate merges (#1632). That ships nothing: Workers Builds builds its
+  # flows gate merges (#1632). That ships nothing: deploy.yml builds its
   # own from the merged commit (tools/workers-builds.ts, ADR-033 §4), never
   # this `dist`, and the seam's server half is only this
   # runner's `.dev.vars`. The seam renders nothing, so the
