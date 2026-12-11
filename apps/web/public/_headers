@@ -169,6 +169,15 @@ https://su-srd.alxjrvs.workers.dev/*
   Content-Type: application/json
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
+# What the site says about itself to the rest of the family (`@srdtown/api`'s
+# info.json, written by `@srdtown/astro` from `astro/build/game.ts`): read by
+# any origin, kept a minute as the kit's own answer is.
+/api/info.json
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET
+  Content-Type: application/json
+  Cache-Control: public, max-age=60
+
 # The remaining generated, deploy-stable files — every one of which matched NO
 # rule above and therefore inherited the same `max-age=0, must-revalidate` the
 # `/schema/*.json` block was added to fix.
