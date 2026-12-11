@@ -105,7 +105,7 @@ function signed(n: number): string {
  * enough: a hover-only affordance is unreachable by keyboard and on touch, and
  * the max numeral is exactly the kind of small target a touch user needs this
  * for. `PopoverPanel` supplies the accessible core (a real button trigger,
- * Escape to close, focus management, `aria-expanded`/`aria-controls`) and the
+ * Escape to close with focus back on the trigger, `aria-expanded`) and the
  * immediate hover open (`openOnHover`).
  *
  * Purely presentational — the caller does the arithmetic and hands over a
@@ -141,7 +141,6 @@ export function StatProvenance({
       side="top"
       align="center"
       panelStyle={POPUP}
-      arrowColor={color.ink}
     >
       <div className={capsLabel({ size: 'badge', weight: 'inherit' })} style={TITLE}>
         {title}

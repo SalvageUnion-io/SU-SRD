@@ -1,0 +1,28 @@
+/* ══ Popover (`components/containers/PopoverPanel.tsx`) ═════════════════════
+ *
+ * The kit's `st-popover` around SU's own panel: its host has no box
+ * (`display: contents`), so the trigger stays the flex item it was, and its
+ * panel draws nothing, so the panel box inside it (paper, or a caller's ink)
+ * is the whole look. The kit places it in the top layer beside the trigger.
+ * The panel sits in the page where its trigger does (a caps stat head, say),
+ * so it takes the page's own type and ink back rather than the trigger's.
+ */
+.su-popover {
+  display: contents;
+}
+
+.su-popover::part(panel) {
+  min-inline-size: 0;
+  max-inline-size: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--color-ink);
+  font: var(--font-weight-normal) 1rem / 1.5 var(--font-body);
+  letter-spacing: normal;
+  text-align: start;
+  text-transform: none;
+  white-space: normal;
+}

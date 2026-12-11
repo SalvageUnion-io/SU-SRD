@@ -23,8 +23,9 @@
  *
  * The confirm is the CALLER's (`confirm`, from `useConfirm`), not this
  * control's. The sheet renders this inside its ⋯ menu, which unmounts its
- * children on any outside pointerdown — and the dialog is portalled outside
- * it, so a dialog owned here would be torn down by the press that answers it.
+ * children when it closes (a press outside it, Escape, or a dialog opening,
+ * this confirm included) — and the dialog is portalled outside it, so a dialog owned here would be
+ * torn down by the press that answers it.
  *
  * ## A move is one field, and that is the whole design
  *

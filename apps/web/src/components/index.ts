@@ -193,7 +193,7 @@ export { ModalShell } from './containers/ModalShell'
 // Pending — the one "Loading X…" line (role="status"), for data that resolves inside a screen
 export { Pending } from './containers/Pending'
 // PopoverPanel — a trigger and the small non-modal panel of controls it opens
-// (Base UI Popover); the app's sheet "⋯" overflow
+// (the kit's st-popover); the app's sheet "⋯" overflow
 // RadioCardGroup — the radiogroup around an exactly-one picker's cards (Base UI
 // RadioGroup): one tab stop, arrow keys between the cards
 export { RadioCardGroup } from './containers/RadioCardGroup'
