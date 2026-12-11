@@ -4,11 +4,11 @@
  *
  * Routes and bodies speak the singular kind (`pilot`); tables speak the
  * plural (`pilots`). This module is the one map between them, read by the
- * client, the Worker and the Discord bot. It imports nothing but its sibling
- * `shareAddress`, so the bot can read it without pulling in React.
+ * client, the Worker and the Discord bot. It imports nothing but
+ * `@srdtown/core`'s share links, so the bot can read it without pulling in React.
  */
 
-import { shareSegment } from './shareAddress'
+import { sharePath } from '@srdtown/core'
 
 /** Every kind with a sheet of its own: a pilot, mech, crawler or built NPC. */
 export const ENTITY_KINDS = ['pilot', 'mech', 'crawler', 'npc'] as const
@@ -79,7 +79,7 @@ export function sheetPath(kind: EntityKind, id: string): string {
  * given (`shareSegment`: `/p/pilot/rook-vance-0a1b2c3d4e5f`).
  */
 export function publicPath(kind: PublicKind, appId: string, name?: string): string {
-  return `/p/${kind}/${encodeURIComponent(shareSegment(appId, name))}`
+  return sharePath(kind, appId, name)
 }
 
 /** A Game's own page (ADR-066): `/campaigns/<gameId>`. */

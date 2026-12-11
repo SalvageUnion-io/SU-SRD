@@ -6,7 +6,8 @@
  * ONE declaration, two readers, so a change to an answer is a compile error
  * on both sides. It imports nothing but `entityKinds`: every file the bot
  * imports is type-checked under the bot's settings, and a leaf costs the bot
- * nothing at runtime.
+ * next to nothing at runtime (`entityKinds` loads only `@srdtown/core`, which
+ * has no dependencies and no side effects).
  *
  * The types still describe a boundary, so the bot keeps reading them
  * defensively: bot and site ship separately, and a bot can meet a site older
