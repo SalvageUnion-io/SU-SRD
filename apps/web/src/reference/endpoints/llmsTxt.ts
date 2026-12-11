@@ -1,10 +1,11 @@
 /**
  * `/llms.txt` — the site summary for LLM crawlers.
  *
- * Its words are the catalogue's `llmsTxt` (`messages/reference-endpoints.ts`): exact,
- * including the trailing newline, and shipped byte for byte. **Do not reflow it.**
+ * The kit's `llmsTxt` lays it out (llmstxt.org); its words are the catalogue's `llms*` keys
+ * (`messages/reference-endpoints.ts`), shipped byte for byte. **Do not reflow them.**
  */
 
+import { llmsTxt } from '@srdtown/api'
 import { PRODUCT } from 'game-domain/product'
 import { getEntitySlug } from 'salvageunion-reference'
 import { apiSampleChassis } from '../../lib/apiSample'
@@ -25,19 +26,46 @@ function body(): string {
 
   const sampleSlug = getEntitySlug(apiSampleChassis())
 
+  const guidesUrl = `${SITE_URL}${schemaHref('guides')}`
+
   // `{schemaId}`, `{slug}`, `{kind}` and `{id}` are the document's own URL patterns: said as written.
-  return endpointsCopy('llmsTxt', {
-    build: PRODUCT.build,
-    play: PRODUCT.play,
-    contentCategories,
-    guidesUrl: `${SITE_URL}${schemaHref('guides')}`,
-    siteUrl: SITE_URL,
-    sampleSlug,
-    schemaIds,
-    schemaId: '{schemaId}',
-    slug: '{slug}',
-    kind: '{kind}',
-    id: '{id}',
+  return llmsTxt({
+    title: endpointsCopy('llmsTitle'),
+    summary: endpointsCopy('llmsSummary'),
+    text: [endpointsCopy('llmsIntro', { build: PRODUCT.build, play: PRODUCT.play })],
+    sections: [
+      {
+        heading: endpointsCopy('llmsCategoriesHeading'),
+        text: endpointsCopy('llmsCategories', { contentCategories }),
+      },
+      { heading: endpointsCopy('llmsLicensingHeading'), text: endpointsCopy('llmsLicensing') },
+      {
+        heading: endpointsCopy('llmsRulesMapHeading'),
+        text: endpointsCopy('llmsRulesMap', { guidesUrl, siteUrl: SITE_URL, slug: '{slug}' }),
+      },
+      {
+        heading: endpointsCopy('llmsJsonApiHeading'),
+        text: endpointsCopy('llmsJsonApi', {
+          siteUrl: SITE_URL,
+          sampleSlug,
+          schemaIds,
+          schemaId: '{schemaId}',
+          slug: '{slug}',
+        }),
+      },
+      {
+        heading: endpointsCopy('llmsCharacterManagerHeading'),
+        text: endpointsCopy('llmsCharacterManager', {
+          siteUrl: SITE_URL,
+          kind: '{kind}',
+          id: '{id}',
+        }),
+      },
+      {
+        heading: endpointsCopy('llmsOtherPagesHeading'),
+        text: endpointsCopy('llmsOtherPages', { siteUrl: SITE_URL }),
+      },
+    ],
   })
 }
 

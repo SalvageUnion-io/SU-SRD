@@ -48,6 +48,7 @@
         "@randsum/games": "catalog:",
         "@randsum/roller": "catalog:",
         "@randsum/ui": "0.5.1",
+        "@srdtown/api": "catalog:",
         "@srdtown/ui": "0.9.0",
         "@srdtown/worker": "catalog:",
         "@tanstack/react-router": "1.170.31",
@@ -170,6 +171,7 @@
     "@fontsource/caveat": "5.3.0",
     "@randsum/games": "6.0.0",
     "@randsum/roller": "5.1.0",
+    "@srdtown/api": "0.19.0",
     "@srdtown/worker": "0.15.1",
     "lucide-react": "1.33.0",
     "react": "19.2.8",
@@ -891,9 +893,11 @@
 
     "@speed-highlight/core": ["@speed-highlight/core@1.2.24", "", {}, "sha512-qeW2e1l78afw8VhRPfPQ1Gjj+KU5XFQ/OFV5ti6eTa9bruO7mJyZtA4vw0ofqmA3tKCkROE9xLk3VZoeRc98nw=="],
 
+    "@srdtown/api": ["@srdtown/api@0.19.0", "", { "dependencies": { "@srdtown/core": "^0.19.0" } }, "sha512-OchwCZi13YR18Ctx8EflWN/dC3oIvj3TEff7DjRsvNlDfCQQK8AwleWOmmNG2GjU0n7V1iQZpFAjbVCTgP8mFw=="],
+
     "@srdtown/bot": ["@srdtown/bot@0.9.0", "", { "dependencies": { "@randsum/discord": "0.2.0", "@randsum/roller": "~5.1.0" } }, "sha512-A/MYts87wEdGyDY5VLmhiTcnTjYCPlu6yotZ0PWT8BDUaMzXuTGGpPALvGE2yWDNu6BBDCCsxEzvtcSyfsHBUg=="],
 
-    "@srdtown/core": ["@srdtown/core@0.9.0", "", {}, "sha512-E4+FdMXmT2dEC8c20NFCUlB29wH9F+bEli8A8VIBJQdoaUB7E9QKqVVQqVzygY+AHqKvmDkIQ0dCZ1cXBYVWqA=="],
+    "@srdtown/core": ["@srdtown/core@0.19.0", "", {}, "sha512-D2bju8DspUh3M5ZqwpHjml+PLUTq1xrvrVXWLCrY9aYxkF3mQhC39WwKOZuhC+QdvRFK2ymiATLC48mn0tVYHA=="],
 
     "@srdtown/gates": ["@srdtown/gates@0.15.0", "", { "bin": { "srdtown-gates": "dist/bin.js" } }, "sha512-dcbWBVO1YzhiC130UhQX+1aZHpRlCZVE74pz3G1/VUc9AwXi45GTtSADYaBsQtZANIeZKf7abehEmJNv32eEhA=="],
 
@@ -2142,6 +2146,8 @@
     "@rollup/plugin-replace/magic-string": ["magic-string@0.30.21", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.5" } }, "sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ=="],
 
     "@rollup/pluginutils/estree-walker": ["estree-walker@2.0.2", "", {}, "sha512-Rfkk/Mp/DL7JVje3u18FxFujQlTNR2q6QfMSMB7AvCBx91NGj/ba3kCfza0f6dVDbw7YlRf/nDrn7pQrCCyQ/w=="],
+
+    "@srdtown/ui/@srdtown/core": ["@srdtown/core@0.9.0", "", {}, "sha512-E4+FdMXmT2dEC8c20NFCUlB29wH9F+bEli8A8VIBJQdoaUB7E9QKqVVQqVzygY+AHqKvmDkIQ0dCZ1cXBYVWqA=="],
 
     "@tanstack/router-generator/magic-string": ["magic-string@0.30.21", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.5" } }, "sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ=="],
 
