@@ -16,8 +16,8 @@
  * `production` existed with no branch policy and no secrets, all four deploy
  * secrets were repository-wide (readable by a workflow copy dispatched from any
  * branch), and the gate was green. Settings changed by hand drift silently;
- * this makes the drift red. Since deploys moved to Workers Builds (ADR-033 §4)
- * the deploy credentials live in Cloudflare, and the same checks keep any
+ * this makes the drift red. Since deploys moved to the shared Deploy (ADR-033
+ * §4) the deploy credentials live in 1Password, and the same checks keep any
  * GitHub copy of them red (`RETIRED_SECRETS`).
  *
  * ## What it checks
@@ -94,14 +94,36 @@ export const ENVIRONMENTS: readonly EnvironmentSpec[] = [
     branches: ['main'],
     secrets: [],
   },
+  {
+    // `deploy.yml`'s `site` job on main (the shared Deploy from jrvs-works/ci,
+    // ADR-033 §4). Its credentials come from 1Password, so it holds no secret.
+    name: 'production',
+    branches: ['main'],
+    secrets: [],
+  },
+  {
+    // `deploy.yml`'s `bot` job on main.
+    name: 'su-discord-bot',
+    branches: ['main'],
+    secrets: [],
+  },
+  {
+    // `deploy.yml`'s `site` job for a PR labelled `preview`. Any PR branch may
+    // deploy a Preview, so it admits every branch. It holds no secret; the
+    // Cloudflare token comes from 1Password, and only a same-repo PR that a
+    // maintainer labelled gets it.
+    name: 'preview',
+    branches: ['**'],
+    secrets: [],
+  },
 ]
 
 /**
- * The deploy credentials, which live in Cloudflare's build settings since
- * deploys moved to Workers Builds (ADR-033 §4): the build token Cloudflare
- * holds, and the bot's `DISCORD_TOKEN` build variable. GitHub holds no copy,
- * so no job may read one (`secrets-env`) and the nightly sentinel fails on any
- * it can.
+ * The deploy credentials, which live in the jrvs-works-ci 1Password
+ * Environment since deploys moved to the shared Deploy (ADR-033 §4, amended
+ * 2026-12-11): the Cloudflare token, and the bot's Discord token (there
+ * `SU_DISCORD_TOKEN`). GitHub holds no copy, so no job may read one
+ * (`secrets-env`) and the nightly sentinel fails on any it can.
  */
 export const RETIRED_SECRETS: readonly string[] = ['CLOUDFLARE_API_TOKEN', 'DISCORD_TOKEN']
 
@@ -109,7 +131,7 @@ export const RETIRED_SECRETS: readonly string[] = ['CLOUDFLARE_API_TOKEN', 'DISC
  * Secrets allowed at repository level, readable from any branch. Only a
  * credential that reaches no deploy belongs here: the 1Password service
  * account's token reads the jrvs-works-ci 1Password Environment (the read-only
- * `SETTINGS_READ_TOKEN`), loaded by `.github/scripts/op-env.sh`. Every deploy
+ * `SETTINGS_READ_TOKEN`), loaded by `.github/scripts/op-env.sh` (the nightly) and the shared Deploy's `op-env`. Every deploy
  * secret stays in its Environment. No Claude token: reviews run on the owner's
  * machine and CI only checks their stamps (`shared.yml`).
  */
@@ -227,7 +249,7 @@ export function compare(
     for (const name of live.repositorySecrets.filter((s) => !allowedRepoSecrets.includes(s))) {
       failures.push(
         retired.includes(name)
-          ? `${name} is a deploy credential that lives in Cloudflare now — ` +
+          ? `${name} is a deploy credential that lives in 1Password now — ` +
               `\`gh secret delete ${name} --repo ${REPO}\``
           : envSecrets.has(name)
             ? `${name} is still a repository secret, readable from any branch — once the Environment ` +
@@ -252,7 +274,7 @@ export function compare(
     for (const name of live.readableOutside.filter((s) => retired.includes(s))) {
       failures.push(
         `${name} is readable in GitHub Actions, so a repository- or organisation-level copy ` +
-          "exists — delete it; the credential lives in Cloudflare's build settings"
+          'exists — delete it; the credential lives in the jrvs-works-ci 1Password Environment'
       )
     }
   }
@@ -476,9 +498,12 @@ export function readRuleset(name: string, api: GhApi = gh): LiveRuleset | null |
  * the PUT states the whole protection rather than leaving a reviewer the
  * declaration does not name.
  */
-export function apply(api: GhApi = gh): string[] {
+export function apply(
+  api: GhApi = gh,
+  environments: readonly EnvironmentSpec[] = ENVIRONMENTS
+): string[] {
   const done: string[] = []
-  for (const env of ENVIRONMENTS) {
+  for (const env of environments) {
     const path = `repos/${REPO}/environments/${encodeURIComponent(env.name)}`
     const reviewers = (env.reviewers ?? []).map((login) => {
       const user = must(api([`users/${login}`]), `GET user ${login}`) as { id: number }

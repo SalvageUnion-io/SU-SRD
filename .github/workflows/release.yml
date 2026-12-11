@@ -7,9 +7,9 @@ name: Release
 # version finds the tag already there and does nothing; the `paths` filter
 # skips merges that leave the root package.json alone.
 #
-# Separate from the deploy, which Cloudflare Workers Builds runs (ADR-033 §4):
-# a release needs no deploy credentials, and a failed deploy is retried in the
-# Cloudflare dashboard without re-releasing.
+# Separate from the deploy, which deploy.yml runs once CI is green (ADR-033 §4):
+# a release needs no deploy credentials, and a failed deploy is retried by
+# re-running its Deploy run without re-releasing.
 
 on:
   push:

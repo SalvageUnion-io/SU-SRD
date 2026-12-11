@@ -87,10 +87,10 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
     `main` ruleset (`MAIN_RULESET` in `tools/environments.ts`): no deletion or force-push, PR only, strict `CI Success` + PR-title checks, CodeQL.
     Actions are allowlisted and SHA-pinned (zizmor); ruleset and Environments drift-checked nightly; no merge queue.
 28. **Deploy** <a id="deploy"></a>
-    Cloudflare Workers Builds on `main` push, per Worker (ADR-033 §4): `tools/workers-builds.ts` builds, migrates D1, deploys, smokes. Roll back in the dashboard.
+    `deploy.yml`, the shared Deploy from jrvs-works/ci, once CI is green on `main`, per Worker (ADR-033 §4): `tools/workers-builds.ts` builds, migrates D1, deploys, smokes. Roll back in the dashboard.
     D1 migrates before the Worker ships and never back, so a migration is expand-only: a drop or rename lands once no deployed Worker reads it (`check-migrations.ts`).
 29. **Preview deploys** <a id="previews"></a>
-    Every pushed branch gets a su-srd Preview named for it (its own rooms), rebuilt per push, linked on its PR.
+    Off by default: a PR labelled `preview` gets a su-srd Preview named for its branch (its own rooms), rebuilt on each green head.
     Previews share the D1 `su-shared-preview`.
 30. **Dependencies** <a id="dependencies"></a>
     Dependabot updates Actions only; Bun deps by hand, pinned exactly, with a 3-day `bunfig.toml` cooldown.

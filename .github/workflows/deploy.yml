@@ -1,0 +1,74 @@
+# Deploys salvageunion.io and its Discord bot once CI is green, with the shared
+# Deploy from jrvs-works/ci (ADR-033 §4, amended 2026-12-11): every JRVS.works
+# site ships the same way, and nothing reaches production before CI passes.
+# What each step does is still `tools/workers-builds.ts`.
+#
+# - `site` on main: `build`, then `deploy` (su-shared migrations,
+#   `wrangler deploy`, the production smoke list).
+# - `site` on a pull request labelled `preview` (off by default): `build`, then
+#   `preview` (su-shared-preview migrations, a named Preview), once CI is green
+#   on the PR's head and on every later green head. Adding the label to a PR
+#   whose CI is already green deploys straight away.
+# - `bot` on main, after `site` and only when something since its last deploy
+#   touches it: `deploy-bot` (`wrangler deploy`, then the slash commands).
+#
+# Credentials come from the jrvs-works-ci 1Password Environment, loaded with
+# the repository secret OP_SERVICE_ACCOUNT_TOKEN (REPOSITORY_SECRETS in
+# tools/environments.ts); GitHub holds no copy of a deploy credential. To
+# redeploy, re-run the last green Deploy run.
+#
+# zizmor's dangerous-triggers is suppressed: the shared Deploy runs only this
+# repository's commits (never a fork's), keeps no token in the checkout, uses
+# no artifact from the triggering run, and runs a PR's code only after someone
+# who can label it asked for a preview.
+name: Deploy
+
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [CI]
+    types: [completed]
+  pull_request: # a `preview` label on a PR whose CI is already green
+    types: [labeled]
+
+permissions: {}
+
+jobs:
+  site:
+    uses: jrvs-works/ci/.github/workflows/deploy.yml@v1
+    permissions:
+      contents: write
+      actions: write
+      pull-requests: read
+      deployments: read
+    with:
+      name: su-srd
+      previews: true
+      # The changelog page is main's history (ADR-041).
+      fetch-depth: 0
+      build: WORKERS_CI_BRANCH="$BRANCH" WORKERS_CI_COMMIT_SHA="$SHA" bun tools/workers-builds.ts build
+      run: >-
+        WORKERS_CI_BRANCH="$BRANCH" WORKERS_CI_COMMIT_SHA="$SHA"
+        bun tools/workers-builds.ts "$(if [ "$TARGET" = preview ]; then echo preview; else echo deploy; fi)"
+      op-environment-id: ${{ vars.OP_ENVIRONMENT_ID }}
+      url: https://salvageunion.io
+    secrets:
+      OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+
+  bot:
+    # After the site, whose deploy applies the su-shared migrations.
+    needs: site
+    uses: jrvs-works/ci/.github/workflows/deploy.yml@v1
+    permissions:
+      contents: write
+      actions: write
+      pull-requests: read
+      deployments: read
+    with:
+      name: su-discord-bot
+      environment: su-discord-bot
+      paths: '^(apps/discord-bot/|packages/|vendor/|tools/workers-builds\.ts$|bun\.lock$|bunfig\.toml$|package\.json$|tsconfig[^/]*\.json$|\.github/workflows/deploy\.yml$)'
+      run: DISCORD_TOKEN="$SU_DISCORD_TOKEN" WORKERS_CI_BRANCH="$BRANCH" bun tools/workers-builds.ts deploy-bot
+      keys: CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID SU_DISCORD_TOKEN
+      op-environment-id: ${{ vars.OP_ENVIRONMENT_ID }}
+    secrets:
+      OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}

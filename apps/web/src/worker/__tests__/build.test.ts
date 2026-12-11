@@ -84,7 +84,7 @@ describe('wrangler.jsonc agrees with the Worker', () => {
       dbs.find((db) => db.binding === 'SHARED')?.database_name
     expect(name(config.d1_databases)).toBe('su-shared')
     expect(name(config.previews.d1_databases)).toBe('su-shared-preview')
-    // The commands Workers Builds runs (ADR-033 §4).
+    // The commands deploy.yml runs (ADR-033 §4).
     const builds = readFileSync(
       join(import.meta.dir, '../../../../../tools/workers-builds.ts'),
       'utf8'
