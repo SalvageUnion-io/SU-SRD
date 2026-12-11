@@ -30,4 +30,15 @@ describe('CiteLine', () => {
       expect((link as HTMLElement).style.display).toBe('inline-block')
     }
   })
+
+  // The kit's line of printings (`st-citation`): each printing in its own
+  // slot, the element drawing the bold `//` between two.
+  test("is the kit's line, a printing to each slot", () => {
+    const { container } = render(<CiteLine text={LINE} hrefs={['/a/']} />)
+    const line = container.querySelector('st-citation') as HTMLElement & { printings?: number }
+    // An attribute before the kit's element is defined, its property after.
+    expect(Number(line.getAttribute('printings') ?? line.printings)).toBe(2)
+    expect(screen.getByRole('link').getAttribute('slot')).toBe('printing-1')
+    expect(screen.getByText('Starter Set (PC) · p.12').getAttribute('slot')).toBe('printing-2')
+  })
 })

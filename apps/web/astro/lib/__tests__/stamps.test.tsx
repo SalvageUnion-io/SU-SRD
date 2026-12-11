@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'bun:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Footer } from '../../../src/components/app'
+import { CiteLine } from '../../../src/components/index'
 import { DISCORD_SAMPLES } from '../../../src/generated/discordSamples'
 import { DiscordReply } from '../../../src/reference/DiscordReply'
 import { renderStamps } from '../stamps'
@@ -37,6 +38,23 @@ describe('renderStamps', () => {
     const drawn = html.slice(html.indexOf('<template shadowroot'))
     expect(drawn).toContain(DISCORD_SAMPLES.roll.command.slice(1))
     expect(html).toMatch(/part="card"[^>]*--_dc-accent/)
+  })
+
+  it("draws a citation line's separators, its printings kept in their slots", async () => {
+    const line = 'Workshop Manual · p.100 // Starter Set (PC) · p.12'
+    const html = await renderStamps(
+      renderToStaticMarkup(<CiteLine text={line} hrefs={['/sources/workshop-manual/']} />)
+    )
+    const shadow = html.slice(html.indexOf('<template shadowroot'), html.indexOf('</template>'))
+    expect(shadow).toContain('part="separator"')
+    expect(shadow).toContain('name="printing-1"')
+    expect(shadow).toContain('name="printing-2"')
+    // The site's own printings follow the shadow root, inside the element.
+    const light = html.slice(html.indexOf('</template>'), html.indexOf('</st-citation>'))
+    expect(light).toContain('slot="printing-1"')
+    expect(light).toContain('href="/sources/workshop-manual/"')
+    expect(light).toContain('slot="printing-2"')
+    expect(html).not.toMatch(/<!--\/?lit-|<\?lit\$/)
   })
 
   it('leaves no Lit hydration markers behind', async () => {
