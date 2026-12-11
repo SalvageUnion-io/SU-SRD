@@ -110,7 +110,7 @@ export function scanSheetGrammar({
   if (!hero && !plain && !dash) {
     found.push({ rule: 'hero', detail: `${kind}: the body opens on no SheetHero` })
   }
-  if (plain && !body.querySelector('[role="tablist"]')) {
+  if (plain && !body.querySelector('[role="tablist"], st-tab-list')) {
     found.push({ rule: 'phone-tabs', detail: `${kind}: no tabs under the vitals` })
   }
   // From the 64rem rung a sheet with a sidebar draws its vitals at its head.

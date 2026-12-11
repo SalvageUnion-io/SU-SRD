@@ -12,6 +12,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, test } from 'bun:test
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { pilotFixture } from '../../components/__tests__/fixtures'
 import { installServerMocks, setQueryAnswers } from '../../components/__tests__/serverMock'
+import { hasTabRow, tabRow } from '../../components/__tests__/tabRow'
 import { CHAPTER_BAND_COLOR } from '../../components/atoms/chapterBandColor'
 import { closeRooms, serveReads } from '../../replica/__tests__/fakeRooms'
 import type { SyncStatus } from '../../replica/sync'
@@ -212,7 +213,7 @@ describe('the Cockpit frame', () => {
     await renderCockpit({ gameId: null, gameName: null })
     const foot = within(screen.getByRole('contentinfo'))
     expect(foot.getByText('Solo · nothing is shared')).toBeTruthy()
-    expect(screen.queryByRole('tablist')).toBeNull()
+    expect(hasTabRow()).toBe(false)
     expect(screen.queryByRole('tabpanel')).toBeNull()
   })
 
@@ -249,7 +250,7 @@ describe('below `lg`: the same panes as tabs (play.md §11)', () => {
       expect(screen.queryByRole('region', { name: 'Units and Feed' })).toBeNull()
       // No foot: the tabs take the screen's foot.
       expect(screen.queryByRole('contentinfo')).toBeNull()
-      const tabs = within(screen.getByRole('tablist', { name: 'Play' })).getAllByRole('tab')
+      const tabs = within(tabRow('Play')).getAllByRole('tab')
       expect(tabs.map((t) => t.textContent)).toEqual(['Act', 'Crew', 'Feed', 'Rules'])
       const bar = within(screen.getByRole('banner'))
       // The band's crumb names the Game and the phase; the title says who is playing.

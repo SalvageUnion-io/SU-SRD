@@ -32,6 +32,7 @@ import { CRAFT_STEP_NAME, downtimeStepNames } from 'game-domain/rules/downtime'
 import { crawlerFixture } from '../../components/__tests__/fixtures'
 import type { QueryAnswers } from '../../components/__tests__/serverMock'
 import { installServerMocks, setQueryAnswers } from '../../components/__tests__/serverMock'
+import { tabRow } from '../../components/__tests__/tabRow'
 import { ToasterMount } from '../../components/index'
 import {
   acts,
@@ -1554,8 +1555,7 @@ describe('below `lg`, on a phone (play.md §11)', () => {
   })
   afterEach(() => restore())
 
-  const phoneTab = (name: string) =>
-    within(screen.getByRole('tablist', { name: 'Play' })).getByRole('tab', { name })
+  const phoneTab = (name: string) => within(tabRow('Play')).getByRole('tab', { name })
   /** The open panel: the one tabpanel not hidden. */
   const openPanel = () => {
     const open = screen.getAllByRole('tabpanel').filter((p) => !p.hidden)
@@ -1567,7 +1567,7 @@ describe('below `lg`, on a phone (play.md §11)', () => {
   test('Table, Opposition, Tables, Propose, the Scene / Downtime switch heading the Table', async () => {
     await renderCockpit()
     expect(screen.queryByRole('region', { name: 'The table' })).toBeNull()
-    const tabs = within(screen.getByRole('tablist', { name: 'Play' })).getAllByRole('tab')
+    const tabs = within(tabRow('Play')).getAllByRole('tab')
     expect(tabs.map((t) => t.textContent)).toEqual(['Table', 'Opposition', 'Rolls', 'Propose'])
     expect(document.querySelector('.su-play-frame__pinned')).toBeNull()
     expect(openPanel().getByRole('group', { name: 'Game state' })).toBeTruthy()

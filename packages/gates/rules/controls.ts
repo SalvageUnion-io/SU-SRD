@@ -28,7 +28,7 @@
  * searcher's `aria-pressed` Badge pills and hand-made pressed buttons, so a
  * reader met the same job drawn three ways.
  *
- * - `tab-role`: `role="tablist"` or `role="tab"` only in `Tabs` (Base UI's).
+ * - `tab-role`: `role="tablist"` or `role="tab"` only in `Tabs` (the kit's `st-tabs`).
  * - `pressed`: `aria-pressed` only in `Segmented` (the options of a value) and
  *   `Toggle` (one on/off), bar `ONE_ON_OFF`: each a single control's pressed
  *   state that another rule owns (a picker card's select is R15's).

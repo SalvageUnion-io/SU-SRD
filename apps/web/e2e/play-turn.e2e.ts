@@ -141,8 +141,11 @@ test('a boarded turn on a 390 × 844 phone: the Act tab, then Rolls', { tag: '@p
   await page.setViewportSize({ width: PHONE.width, height: PHONE.height })
   await openPlay(page, play, { dice: true })
 
-  const tabs = page.getByRole('tablist', { name: 'Play' })
-  await expect(tabs).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByRole('tablist', { name: 'Play' })).toBeVisible({ timeout: 30_000 })
+  // The kit draws the tablist in its row's shadow root; the tabs are the row's own children.
+  const tabs = page
+    .locator('st-tab-list')
+    .filter({ has: page.getByRole('tablist', { name: 'Play' }) })
   await expect(tabs.getByRole('tab', { name: 'Act' })).toHaveAttribute('aria-selected', 'true')
   const pinned = pinnedVitals(page)
   await expect(pinned.getByRole('button', { name: /^Bonesaw HP / })).toBeVisible()

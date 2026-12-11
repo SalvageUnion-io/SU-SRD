@@ -24,6 +24,7 @@ import type { Pilot } from 'game-domain/schemas/pilot'
 import { getEntitySlug, SalvageUnionReference } from 'salvageunion-reference'
 import { mechFixture, pilotFixture } from '../../components/__tests__/fixtures'
 import { installServerMocks, setQueryAnswers } from '../../components/__tests__/serverMock'
+import { tabRow } from '../../components/__tests__/tabRow'
 import { resolveSystem } from '../../lib/rules/mechItems'
 import type { Situation } from '../situation.model'
 import { mechStats } from '../unitStats.model'
@@ -155,8 +156,7 @@ async function click(el: Element) {
   })
 }
 
-const tab = (name: string) =>
-  within(screen.getByRole('tablist', { name: 'Play' })).getByRole('tab', { name })
+const tab = (name: string) => within(tabRow('Play')).getByRole('tab', { name })
 
 /** The open pane: the one tabpanel not hidden. */
 function openPanel(): HTMLElement {
@@ -274,7 +274,7 @@ describe('the model', () => {
 describe('the tabs', () => {
   test('Act, Crew, Feed, Rules along the foot; Act opens first (r8 A5)', async () => {
     await renderPhone({ situation: 'boarded' })
-    const tabs = within(screen.getByRole('tablist', { name: 'Play' })).getAllByRole('tab')
+    const tabs = within(tabRow('Play')).getAllByRole('tab')
     expect(tabs.map((t) => t.textContent)).toEqual(['Act', 'Crew', 'Feed', 'Rules'])
     expect(tab('Act').getAttribute('aria-selected')).toBe('true')
     expect(within(openPanel()).getByRole('group', { name: 'Filter actions by type' })).toBeTruthy()
@@ -322,7 +322,7 @@ describe('the tabs', () => {
 
   test('solo: no Crew tab', async () => {
     await renderPhone({ situation: 'onFoot', solo: true })
-    const tabs = within(screen.getByRole('tablist', { name: 'Play' })).getAllByRole('tab')
+    const tabs = within(tabRow('Play')).getAllByRole('tab')
     expect(tabs.map((t) => t.textContent)).toEqual(['Act', 'Feed', 'Rules'])
   })
 })
