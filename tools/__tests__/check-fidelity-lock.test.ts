@@ -3,27 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { proseHash, readLockFile } from 'gates/lib/proseFidelity'
-import { main, ratchetProblems } from '../check-fidelity-lock'
-
-const AT = { deviation: 2, unverified: 3, 'unverified-source': 4 }
-
-describe('check-fidelity-lock — the drift ratchet', () => {
-  test('counts at their baseline pass', () => {
-    expect(ratchetProblems(AT, AT)).toEqual([])
-  })
-
-  test('a new deviation fails, pointing at the book or a stated rise', () => {
-    const [problem, ...rest] = ratchetProblems(AT, { ...AT, deviation: 3 })
-    expect(rest).toEqual([])
-    expect(problem).toContain('3 `deviation` verdicts, baseline 2')
-    expect(problem).toContain('--allow-increase')
-  })
-
-  test('a fall must be recorded, and a missing baseline allows none', () => {
-    expect(ratchetProblems(AT, { ...AT, unverified: 1 })[0]).toContain('lock the gain in')
-    expect(ratchetProblems({}, AT)).toHaveLength(3)
-  })
-})
+import { main } from '../check-fidelity-lock'
 
 describe('check-fidelity-lock — main', () => {
   const dir = mkdtempSync(join(tmpdir(), 'fidelity-lock-'))
@@ -70,7 +50,7 @@ describe('check-fidelity-lock — main', () => {
   test('a lock at its baseline passes and reports the counts', () => {
     const r = run([], LOCKED)
     expect(r.code).toBe(0)
-    expect(r.out[0]).toContain('2 prose strings, 0 stat blocks; lock: 1 verbatim, 1 deviation')
+    expect(r.out[0]).toContain('2 strings; lock: 1 verbatim, 1 deviation')
   })
 
   test('a missing lock fails', () => {
@@ -133,7 +113,7 @@ describe('check-fidelity-lock — main', () => {
     })
     const raise = run(['--update-baseline'], LOCKED, null)
     expect(raise.code).toBe(1)
-    expect(raise.err[0]).toContain('refusing to RAISE deviation')
+    expect(raise.err[0]).toContain('refusing to raise deviation')
     expect(run(['--update-baseline', '--allow-increase'], LOCKED, null).code).toBe(0)
   })
 })

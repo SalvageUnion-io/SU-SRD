@@ -49,7 +49,7 @@
  *
  * ## Matching
  *
- * Each book is read in two text layers (see `extract-rules.ts`): poppler's
+ * Each book is read in two text layers (written by `srdtown-rules extract`): poppler's
  * reading order, and content-stream order (`-raw`), which keeps a paragraph
  * whole where the reading order interleaves two columns, a sidebar or a stat
  * line into it. A string is searched near its cited page in every layer at
@@ -64,7 +64,7 @@
  * Requires the gitignored extract: `bun run rules:extract`, or the su-rules
  * checkout beside this one. With none present this exits 0 with a notice (a
  * local check, not a CI gate); `--verify` and `--update` exit 1 instead. Where
- * it looks: `findExtractDir` in `extract-rules.ts`.
+ * it looks: `findExtractDir` in `rulesExtract.ts`.
  *
  * Run:  bun tools/check-rules-fidelity.ts            # verify; report what the lock would change
  *       bun tools/check-rules-fidelity.ts --verify   # ... and fail when there is no extract
@@ -105,9 +105,9 @@ import {
   OWNER_SUFFIX,
   TRAIT_MARKUP,
 } from 'salvageunion-reference/proseDeviations'
-import type { Layer } from './extract-rules'
-import { findExtractDir, LAYER_DIR } from './extract-rules'
 import { excerpt, label, printStatSummary, printSummary } from './fidelityReport'
+import type { Layer } from './rulesExtract'
+import { findExtractDir, LAYER_DIR } from './rulesExtract'
 
 /** A cited page and its neighbours: a paragraph may run over a page break. */
 const NEAR = 2
