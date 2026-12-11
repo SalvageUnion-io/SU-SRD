@@ -186,8 +186,10 @@ describe('designing a slot', () => {
       name: 'Roll A.I. Personality on the A.I. Personality table',
     })
     await click(roll)
-    // The field the button sits beside.
-    const field = roll.parentElement?.querySelector('input, textarea') as HTMLInputElement
+    // The field the button sits beside (the button is wrapped in the kit's st-button).
+    const field = (roll.closest('st-button') ?? roll).parentElement?.querySelector(
+      'input, textarea'
+    ) as HTMLInputElement
     await waitFor(() => expect(field.value).not.toBe(''))
     expect(screen.getByText(`Rolled: ${field.value}`)).toBeTruthy()
   })

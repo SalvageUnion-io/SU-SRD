@@ -56,7 +56,7 @@ describe('the Stop Sign button', () => {
     expect(button.textContent).toBe('Stop · hold')
     // The hint is at the button itself (r4 B6), and says nothing until a tap comes up short.
     const hint = screen.getByRole('status')
-    expect(hint.parentElement === button.parentElement).toBe(true)
+    expect(hint.parentElement === (button.closest('st-button') ?? button).parentElement).toBe(true)
     expect(hint.textContent).toBe('')
     // A tap: down, up before the hold is over, then the browser's click.
     fireEvent.pointerDown(button)
@@ -65,18 +65,18 @@ describe('the Stop Sign button', () => {
     expect(s.shown()).toBe(0)
     expect(h.waiting()).toBe(false)
     expect(hint.textContent).toBe('Hold to show the Stop Sign')
-    expect(button.parentElement?.hasAttribute('data-holding')).toBe(false)
+    expect(button.closest('.su-play-stop')?.hasAttribute('data-holding')).toBe(false)
     // A hold: the button fills while the finger is down, and the hint goes;
     // the timer runs out with the finger still down.
     fireEvent.pointerDown(button)
-    expect(button.parentElement?.hasAttribute('data-holding')).toBe(true)
+    expect(button.closest('.su-play-stop')?.hasAttribute('data-holding')).toBe(true)
     expect(hint.textContent).toBe('')
     act(() => h.elapse())
     expect(s.shown()).toBe(1)
     fireEvent.pointerUp(button)
     fireEvent.click(button, { detail: 1 })
     expect(s.shown()).toBe(1)
-    expect(button.parentElement?.hasAttribute('data-holding')).toBe(false)
+    expect(button.closest('.su-play-stop')?.hasAttribute('data-holding')).toBe(false)
     expect(hint.textContent).toBe('')
   })
 
@@ -87,7 +87,7 @@ describe('the Stop Sign button', () => {
     const button = screen.getByRole('button', { name: 'Show the Stop Sign' })
     fireEvent.pointerDown(button)
     fireEvent.pointerLeave(button)
-    expect(button.parentElement?.hasAttribute('data-holding')).toBe(false)
+    expect(button.closest('.su-play-stop')?.hasAttribute('data-holding')).toBe(false)
     expect(h.waiting()).toBe(false)
     expect(s.shown()).toBe(0)
   })

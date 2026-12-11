@@ -146,7 +146,9 @@ describe('Print markup — PilotSheet', () => {
     )
     expect(button).toBeTruthy()
     expect(button?.getAttribute('data-print')).toBeNull()
-    const name = [...(button?.parentElement?.children ?? [])].find((el) => el !== button)
+    // The button is wrapped in the kit's st-button; its name is the wrapper's sibling.
+    const host = button?.closest('st-button') ?? button
+    const name = [...(host?.parentElement?.children ?? [])].find((el) => el !== host)
     expect(name?.textContent).toBe('Engineer')
     expect(name?.closest('button')).toBeNull()
   })

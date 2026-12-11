@@ -41,7 +41,8 @@
 }
 
 @media not (width >= 40rem) {
-  .su-front-pitch__actions > * {
+  .su-front-pitch__actions > :not(st-button),
+  .su-front-pitch__actions > st-button > * {
     flex: 1 1 100%;
   }
 }
@@ -87,11 +88,15 @@
     max-width: 30rem;
   }
 
-  .su-front-pitch__actions > * {
+  /* A kit st-button lays its button out in its place (display: contents):
+     the rule reaches through it. */
+  .su-front-pitch__actions > :not(st-button),
+  .su-front-pitch__actions > st-button > * {
     flex: 1 1 calc(50% - var(--space-8));
   }
 
-  .su-front-pitch__actions > :first-child:nth-last-child(2n + 1) {
+  .su-front-pitch__actions > :first-child:nth-last-child(2n + 1):not(st-button),
+  .su-front-pitch__actions > st-button:first-child:nth-last-child(2n + 1) > * {
     flex-basis: 100%;
   }
 

@@ -85,7 +85,8 @@
   gap: var(--space-8);
 }
 
-.su-entity-stamps > .su-chip-lane > * {
+.su-entity-stamps > .su-chip-lane > *,
+.su-entity-stamps > .su-chip-lane > st-button > * {
   flex: 0 1 auto;
   min-width: 0;
 }

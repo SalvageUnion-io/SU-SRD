@@ -208,7 +208,11 @@
   padding: 0;
 }
 
-.su-rule-head:not(.su-rule-head--sub) > .su-rule-head__actions > .su-btn:not(.su-btn--icon-only) {
+.su-rule-head:not(.su-rule-head--sub) > .su-rule-head__actions > .su-btn:not(.su-btn--icon-only),
+.su-rule-head:not(.su-rule-head--sub)
+  > .su-rule-head__actions
+  > st-button
+  > .su-btn:not(.su-btn--icon-only) {
   flex: 0 0 auto;
   width: auto;
 }

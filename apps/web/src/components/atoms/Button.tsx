@@ -1,5 +1,5 @@
 import type { ComponentPropsWithRef, ElementType, ReactNode } from 'react'
-import { useContext } from 'react'
+import { createElement, useContext } from 'react'
 import { cn } from '../../lib/cn'
 import { EntitySurfaceContext } from '../entity/entitySurfaceContext'
 import { BackLabel } from './BackLabel'
@@ -38,6 +38,30 @@ type ButtonAsLink = ButtonOwnProps &
 
 type ButtonProps = ButtonAsButton | ButtonAsLink
 
+/** The kit's word for each SU variant: SU's classes draw the look, the kit says what it is. */
+const KIT_VARIANT = {
+  default: 'secondary',
+  primary: 'primary',
+  ghost: 'quiet',
+  ink: 'secondary',
+  quiet: 'quiet',
+  pencil: 'secondary',
+} as const
+
+/**
+ * The kit's button (`@srdtown/ui`'s `st-button`, native) around SU's own
+ * element: the button stays in the page with SU's classes, handlers and
+ * semantics, and works without script, so the element's code never loads.
+ * `st-button[native]` is `display: contents` (partials/button.css).
+ */
+function kit(variant: ButtonOwnProps['variant'], size: ButtonOwnProps['size'], control: ReactNode) {
+  return createElement(
+    'st-button',
+    { native: '', variant: KIT_VARIANT[variant ?? 'default'], size: size === 'full' ? 'md' : 'sm' },
+    control
+  )
+}
+
 /** The glyph Size a Button's label line takes (chrome K11). */
 const LABEL_SIZE = { full: 'full', compact: 'compact', mini: 'mini', iconOnly: 'compact' } as const
 
@@ -75,7 +99,9 @@ export function Button(props: ButtonProps) {
   if ('href' in rest && rest.href !== undefined) {
     const { href, linkAs, ...anchor } = rest as Omit<ButtonAsLink, keyof ButtonOwnProps>
     const Link: ElementType = linkAs ?? (surfaceLink && href.startsWith('/') ? surfaceLink : 'a')
-    return (
+    return kit(
+      variant,
+      size,
       <Link href={href} className={classes} {...anchor}>
         {label}
       </Link>
@@ -87,7 +113,9 @@ export function Button(props: ButtonProps) {
     linkAs: _none,
     ...button
   } = rest as Omit<ButtonAsButton, keyof ButtonOwnProps>
-  return (
+  return kit(
+    variant,
+    size,
     <button type={type} className={classes} {...button}>
       {label}
     </button>

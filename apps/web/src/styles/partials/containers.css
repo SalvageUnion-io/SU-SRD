@@ -333,7 +333,8 @@
    line is filled (R68): three buttons and a fourth read as a block, never a
    ragged right edge. Beside the title the box is its content's width, so
    nothing grows. A square stays a square. */
-.su-slab__actions > .su-btn:not(.su-btn--icon-only) {
+.su-slab__actions > .su-btn:not(.su-btn--icon-only),
+.su-slab__actions > st-button > .su-btn:not(.su-btn--icon-only) {
   flex: 1 1 auto;
 }
 

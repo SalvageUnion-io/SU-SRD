@@ -195,7 +195,9 @@ describe('UnitRow', () => {
     const slot = screen.getByRole('button', { name: 'Change Mech' }).parentElement
     const names = [...(slot?.children ?? [])]
       .filter((el) => !el.hasAttribute('hidden'))
-      .map((el) => el.getAttribute('aria-label') ?? el.textContent)
+      // A kit st-button wraps the control: name the control.
+      .map((el) => (el.matches('st-button') ? el.firstElementChild : el))
+      .map((el) => el?.getAttribute('aria-label') ?? el?.textContent)
     expect(names).toEqual(['Change Mech', 'View Iron Fist', 'Unassign Iron Fist'])
   })
 })

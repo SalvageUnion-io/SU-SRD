@@ -3,6 +3,12 @@
  * `../index.css` imports the parts in cascade order.
  */
 
+/* The kit's button (@srdtown/ui st-button, native) wraps every Button and
+   ChipButton: laid out as if SU's own element stood in the page. */
+st-button[native] {
+  display: contents;
+}
+
 /* ══ Button ═════════════════════════════════════════════════════════════════
  *
  * The `.btn` recipe (design-spec §2.4), ported from the `buttonVariants` recipe.

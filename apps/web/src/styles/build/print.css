@@ -315,7 +315,8 @@
    * "…", and a masthead label ("HP Hit Points") keeps its full line height.
    * ------------------------------------------------------------------------- */
   .su-strip__label:not(#\#) > small,
-  .su-strip__label:not(#\#) > .su-chip-link > small {
+  .su-strip__label:not(#\#) > .su-chip-link > small,
+  .su-strip__label:not(#\#) > st-button > .su-chip-link > small {
     overflow: visible;
     overflow-wrap: anywhere;
     text-overflow: clip;
