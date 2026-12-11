@@ -160,13 +160,18 @@ function Directory({
           </li>
         ))}
         {/* The one "Install app" control: drawn only while the browser
-              holds an install to offer (`runtime/installPrompt.ts`). A quiet
-              `Button` in the links' dress (`footer.css`), never rust: the
-              band holds no action. */}
+              holds an install to offer (the kit's `st-install-prompt`, given
+              the offer by `runtime/installPrompt.ts`). A quiet `Button` in the
+              links' dress (`footer.css`), never rust: the band holds no action. */}
         <li className="su-footer__install">
-          <Button variant="quiet" size="compact" data-install-action>
-            {compositionsCopy('installApp')}
-          </Button>
+          {createElement(
+            'st-install-prompt',
+            // `true`, not '': React sets it as the element's property once it is defined.
+            { native: true },
+            <Button variant="quiet" size="compact">
+              {compositionsCopy('installApp')}
+            </Button>
+          )}
         </li>
         {/* iOS has no install dialog to open: there the same words open
               one line saying where its own is (`footer.css` draws it on iOS

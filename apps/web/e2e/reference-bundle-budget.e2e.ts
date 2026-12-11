@@ -108,8 +108,11 @@ test.describe('bundle-size budget', { tag: '@pr' }, () => {
     // Worker: the bar's hint reads one key instead of scanning for Convex
     // Auth's. Measured 26,912 once a browser tab stopped fetching the
     // offline warm's chunk (only an installed app loads it), with the page
-    // script's search-arrival focus (r8 G3).
-    expect(totals.bytes).toBeLessThan(27_800)
+    // script's search-arrival focus (r8 G3). Measured 27,798 before the foot's
+    // install offer moved onto the kit (`@srdtown/ui`, `runtime/installKit.ts`):
+    // the page script's import of it names a chunk list, 171 bytes more,
+    // 27,969; the owner raised the ratchet to 28,000 for it.
+    expect(totals.bytes).toBeLessThan(28_000)
   })
 
   test('a chassis item page loads chassis-bundle data but not unrelated content schemas', async ({
@@ -126,7 +129,7 @@ test.describe('bundle-size budget', { tag: '@pr' }, () => {
 
     // The same ratchet as the leaf page: a chassis page's card is static HTML,
     // and nothing on it loads React or data until a reader reaches for it.
-    expect(totals.bytes).toBeLessThan(27_800)
+    expect(totals.bytes).toBeLessThan(28_000)
   })
 
   test('search never loads the salvageunion-reference data chunks — only the compact index', async ({

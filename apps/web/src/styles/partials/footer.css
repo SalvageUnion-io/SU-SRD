@@ -96,20 +96,19 @@
 }
 
 /* "Install app": a link of the row, drawn only while the browser holds an
-   install to offer (`runtime/installOffer.ts` marks the root); an installed
-   app is offered none. */
+   install to offer (the kit's `st-install-prompt` marks itself `available`;
+   until its script loads it is not); an installed app is offered none. */
 .su-footer__install,
 .su-footer__install-how {
   display: none;
 }
 
-:root[data-install] .su-footer__install {
+.su-footer__install:has(> st-install-prompt[available]) {
   display: block;
 }
 
 /* The quiet `Button`, redrawn as a link of the row (`.su-footer__link`). */
-.su-footer__install > .su-btn,
-.su-footer__install > st-button > .su-btn {
+.su-footer__install st-button > .su-btn {
   border-width: 0;
   color: inherit;
   font-family: var(--font-body);
@@ -124,8 +123,7 @@
 }
 
 @media (hover: hover) {
-  .su-footer__install > .su-btn:hover:not(:disabled),
-  .su-footer__install > st-button > .su-btn:hover:not(:disabled) {
+  .su-footer__install st-button > .su-btn:hover:not(:disabled) {
     background-color: transparent;
     color: inherit;
     text-decoration-thickness: 2px;

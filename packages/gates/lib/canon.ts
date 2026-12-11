@@ -209,7 +209,7 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
   ],
   K20: ['pressAndHover.test.ts'],
   K21: ['globalDress.test.ts'],
-  K22: ['installPrompt.test.ts', 'pwa.test.ts'],
+  K22: ['installPrompt.test.tsx', 'pwa.test.ts'],
   K23: ['copy/straight-apostrophe'],
   K24: ['constants.test.ts', 'document.test.tsx'],
   K25: ['headingAnchors.test.ts'],
