@@ -39,7 +39,7 @@ bun run lint | format | typecheck  # Biome is the only formatter (not .md/.yml)
 bun run build                      # reference generation, the app
 ```
 
-- A failed gate prints its fix. A new gate goes in the registry in `tools/check.ts`, which `check`, pre-push and CI all read.
+- A failed gate prints its fix. A new gate goes in `gates.config.ts`, which `check`, pre-push and CI all read.
 - Pre-commit runs `biome check --write` on staged files; pre-push runs the gates but no tests, so run the suites you touched. Raise a test's timeout only for a measured intrinsic cost, never for contention.
 - Git from your cwd: `cd … &&`, `git -c`, shell variables around git prompt.
 

@@ -449,7 +449,7 @@ describe('checkFixHints', () => {
 })
 
 describe('checkReferencedScripts', () => {
-  it('checks the ids after `bun run check` against the tools/check.ts registry', () => {
+  it('checks the ids after `bun run check` against the gates.config.ts registry', () => {
     const root = fixture({
       'package.json': JSON.stringify({ scripts: { check: 'x' } }),
       '.claude/hooks/h.sh':

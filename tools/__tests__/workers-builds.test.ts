@@ -1,14 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, spyOn } from 'bun:test'
 import type { Shell } from '../workers-builds'
-import {
-  buildEnv,
-  cli,
-  previewName,
-  previewOrigin,
-  previewUrlOf,
-  SHELL,
-  secretNames,
-} from '../workers-builds'
+import { buildEnv, cli, previewName, previewOrigin, SHELL } from '../workers-builds'
 
 type Call = { cmd: string; cwd?: string; env?: Record<string, string | undefined> }
 
@@ -68,26 +60,6 @@ describe('buildEnv', () => {
       VITE_SITE_ORIGIN: 'https://claude-x-su-srd.alxjrvs.workers.dev',
     })
     expect(previewOrigin('claude-x')).toBe('https://claude-x-su-srd.alxjrvs.workers.dev')
-  })
-})
-
-describe("wrangler's output", () => {
-  it('reads the last Preview URL, in either shape', () => {
-    const out = [
-      JSON.stringify({ type: 'wrangler-session' }),
-      JSON.stringify({ type: 'preview', preview_urls: ['https://old-su-srd.x.workers.dev/'] }),
-      JSON.stringify({
-        type: 'preview',
-        preview_urls: [{ url: 'https://a-su-srd.x.workers.dev/' }],
-      }),
-      '',
-    ].join('\n')
-    expect(previewUrlOf(out)).toBe('https://a-su-srd.x.workers.dev')
-    expect(previewUrlOf('')).toBeNull()
-  })
-
-  it('lists secret names', () => {
-    expect(secretNames('[{"name":"B","type":"secret_text"},{"name":"A"}]')).toEqual(['A', 'B'])
   })
 })
 
@@ -176,7 +148,7 @@ describe('the commands', () => {
     expect(calls[1]?.env?.WRANGLER_OUTPUT_FILE_PATH).toEndWith('preview.ndjson')
   })
 
-  it('remakes a Preview that lacks a base config secret, and keeps one that has them all', () => {
+  it('remakes a Preview that lacks a base config secret, keeps one that has them all, and stops when it cannot tell', () => {
     const lacking = fakeShell(
       { ...GIT, [OWN]: '[{"name":"A"}]', [BASE]: '[{"name":"A"},{"name":"B"}]' },
       OUT
@@ -184,9 +156,13 @@ describe('the commands', () => {
     expect(cli(['preview'], { WORKERS_CI_BRANCH: 'claude/x' }, lacking.sh)).toBe(0)
     expect(lacking.ran()).toContain('bunx wrangler preview delete --name claude-x -y')
 
-    const whole = fakeShell({ ...GIT, [OWN]: '[{"name":"A"}]' }, OUT)
+    const whole = fakeShell({ ...GIT, [OWN]: '[{"name":"A"}]', [BASE]: '[{"name":"A"}]' }, OUT)
     expect(cli(['preview'], { WORKERS_CI_BRANCH: 'claude/x' }, whole.sh)).toBe(0)
     expect(whole.ran().some((c) => c.includes('delete'))).toBe(false)
+
+    // An existing Preview whose base secrets can't be listed is never trusted blind.
+    const unknown = fakeShell({ ...GIT, [OWN]: '[{"name":"A"}]' }, OUT)
+    expect(cli(['preview'], { WORKERS_CI_BRANCH: 'claude/x' }, unknown.sh)).toBe(1)
   })
 
   it('fails a Preview that answers somewhere its links do not name', () => {

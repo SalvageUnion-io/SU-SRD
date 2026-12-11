@@ -14,8 +14,8 @@ const DOC_DRIFT_CHECKS = {
     fix: 'fix the command, or add the script to the package.json it names',
   },
   fixes: {
-    asks: 'every path and bun command in a `tools/check.ts` fix hint exists',
-    fix: 'fix the path or command in that tools/check.ts fix hint',
+    asks: 'every path and bun command in a `gates.config.ts` fix hint exists',
+    fix: 'fix the path or command in that gates.config.ts fix hint',
   },
   claims: {
     asks: 'no agent doc (the ADR entries excepted) repeats a claim the repo has retired (`RETIRED_CLAIMS`)',

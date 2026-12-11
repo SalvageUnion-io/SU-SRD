@@ -7,9 +7,9 @@
   // --treat-tag-hints-as-errors does not catch a stale tag; don't add it as a guard.
   "tags": ["-public", "-knipignore"],
   "workspaces": {
-    // The root holds no code of its own now that `tools/` is a workspace.
+    // The root's only code is the check registry, read by `srdtown-gates`.
     ".": {
-      "project": []
+      "entry": ["gates.config.ts"]
     },
     "tools": {
       // Every top-level script is run directly (`bun tools/<name>.ts`), by a

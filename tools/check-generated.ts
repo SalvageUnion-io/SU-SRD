@@ -40,7 +40,7 @@
  *   2. Fails on any tracked change OR untracked file under GENERATED_PATHS.
  *
  * It WRITES those files — that is how the diff is produced — so it must run
- * before anything that reads them (`tools/check.ts` runs it first, alone).
+ * before anything that reads them (`gates.config.ts` runs it first, alone).
  *
  * ## The local cache
  *

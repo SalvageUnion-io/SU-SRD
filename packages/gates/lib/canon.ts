@@ -9,7 +9,7 @@
  * A hold is a list of refs, each one of:
  *   - another law's id (`C2b`, `§4.7`): held by that law's gates;
  *   - a rule-set rule, `<set>/<rule>` (`tools/check-rule-sets.ts`);
- *   - a `bun run check` id, `check:<id>` (`tools/check.ts`);
+ *   - a `bun run check` id, `check:<id>` (`gates.config.ts`);
  *   - a file: a repo path, or a basename unique among the gate files
  *     (`chipFill.test.ts`), optionally `#token`, a string the file holds
  *     (an e2e finding's rule, a Biome override's message).

@@ -15,7 +15,7 @@
  * does not fail the check: the leak it reports must reproduce.
  *
  * Slow (every suite twice, serially), so it runs in the `nightly` profile of
- * `tools/check.ts`, not on a PR.
+ * `gates.config.ts`, not on a PR.
  *
  * Run:  bun tools/check-test-order.ts [<workspace dir> …]   # default: every workspace with a test script
  */

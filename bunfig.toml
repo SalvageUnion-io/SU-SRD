@@ -43,6 +43,7 @@ minimumReleaseAgeExcludes = [
   "@randsum/ui",
   "@srdtown/bot",
   "@srdtown/core",
+  "@srdtown/gates",
   "@srdtown/rules",
   "@srdtown/ui",
   "@srdtown/worker"

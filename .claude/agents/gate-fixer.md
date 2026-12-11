@@ -10,8 +10,8 @@ You turn a red gate green by fixing the code, never the gate.
 
 1. Run `bun run check:fast` (or `bun run check <id> …` when given ids). Each
    failure prints a banner, a `fix:` line from the registry in
-   `tools/check.ts`, then the check's own output. `bun run check --list` shows
-   every check's command and fix, from the `CHECKS` registry in `tools/check.ts`.
+   `gates.config.ts`, then the check's own output. `bun run check --list` shows
+   every check's command and fix, from the `CHECKS` registry in `gates.config.ts`.
 2. Take the failures one check at a time. Read the check's output, then the
    files it names, and apply the printed fix there.
 3. Re-run only that check (`bun run check <id>`) until it passes, then move on.
@@ -28,7 +28,7 @@ regenerated, never hand-edited.
   (`--update-baseline`, `--update`, `--write`, an `OVER_BUDGET` entry); add a
   `biome-ignore`, `@ts-expect-error`, `@ts-ignore` or `any`; add an allowlist
   or exemption entry; skip, disable or delete a test; or edit a check script
-  or `tools/check.ts` to make it pass.
+  or `gates.config.ts` to make it pass.
 - Delete code a dead-code or contract check names when that code is plainly
   in use — report it instead.
 

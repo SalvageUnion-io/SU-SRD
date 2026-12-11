@@ -128,17 +128,19 @@ describe('check-observability CSP', () => {
   // The edge injects the Web Analytics beacon, so the CSP is the only place
   // the repo can blind it: from the site's creation until 3.0.0 neither origin
   // was allowed and the dashboard recorded one page load in six weeks.
+  // The kit names the directive a <script> element reads (script-src-elem,
+  // which falls back to script-src).
   test.each([
-    ['script-src', 'https://static.cloudflareinsights.com'],
-    ['connect-src', 'https://cloudflareinsights.com'],
-  ])('a %s without %s fails', async (directive, source) => {
+    ['script-src', 'https://static.cloudflareinsights.com', 'script-src-elem'],
+    ['connect-src', 'https://cloudflareinsights.com', 'connect-src'],
+  ])('a %s without %s fails', async (_directive, source, reported) => {
     await withFileContents(
       HEADERS,
       (s) => s.replace(` ${source}`, ''),
       async () => {
         const { exitCode, stderr } = await runCheck()
         expect(exitCode).toBe(1)
-        expect(stderr).toContain(`CSP ${directive} does not allow ${source}`)
+        expect(stderr).toContain(`CSP ${reported} does not allow ${source}`)
       }
     )
   })

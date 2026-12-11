@@ -19,7 +19,7 @@
  *   - `ui-strings`   — the interface's words live in the message catalogue (packages/gates/rules/uiStrings.ts)
  *
  * Each set belongs to one of two `bun run check` ids, registered in
- * tools/check.ts: `copy` runs the copy sets, `copy` and `ui-strings` (`--group=copy`), `styling` every
+ * gates.config.ts: `copy` runs the copy sets, `copy` and `ui-strings` (`--group=copy`), `styling` every
  * other set (`--group=styling`). A new set is in a group the moment it is in
  * `RULE_SETS`, so no check can leave it out.
  *
