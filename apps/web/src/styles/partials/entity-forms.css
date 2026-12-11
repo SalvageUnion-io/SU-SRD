@@ -774,7 +774,8 @@
 
 .su-entity-compact[data-covered] .su-entity-compact__labels,
 .su-entity-compact[data-covered] .su-chips :is(a, button),
-.su-entity-compact[data-covered] .su-entity-compact__line > input {
+.su-entity-compact[data-covered] .su-entity-compact__line > input,
+.su-entity-compact[data-covered] .su-entity-compact__line > st-checkbox > input {
   position: relative;
   z-index: 1;
 }

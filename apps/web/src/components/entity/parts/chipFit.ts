@@ -51,13 +51,19 @@ function partsOf(token: HTMLElement) {
   return strip && pill && row ? { strip, pill, row } : undefined
 }
 
-/** The strip's chips, in order: each lane's children (the lanes are `display: contents`). */
+/**
+ * The strip's chips, in order: each lane's children (the lanes are `display:
+ * contents`), and for a kit button (`st-button` native, `display: contents`
+ * too: a `Button` or `Toggle`) the button it wraps, which draws the box.
+ */
 function chipsOf(strip: HTMLElement): HTMLElement[] {
   const chips: HTMLElement[] = []
   for (const lane of strip.children) {
-    for (const chip of lane.children) {
-      if (!(chip instanceof HTMLElement)) continue
-      if (isNotChip(chip)) continue
+    for (const child of lane.children) {
+      // Every chip is an HTML element; the cast, not an `instanceof` check,
+      // keeps the page script inside its budget (reference-bundle-budget).
+      const chip = (child.matches('st-button') ? child.firstElementChild : child) as HTMLElement
+      if (!chip || isNotChip(chip)) continue
       chips.push(chip)
     }
   }
