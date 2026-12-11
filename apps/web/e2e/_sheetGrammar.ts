@@ -85,10 +85,8 @@ export function scanSheetGrammar({
   const band = main.querySelector('.su-chapter-band')
   const corner = band?.querySelector('.su-chapter-band__corner')
   if (!corner) found.push({ rule: 'shell', detail: `${kind}: the band has no corner` })
-  // Read | Edit is a `Segmented`: a fieldset named by its legend.
-  const toggle = [...(corner?.querySelectorAll('fieldset > legend') ?? [])].find((l) =>
-    (l.textContent ?? '').startsWith('Read or edit')
-  )
+  // Read | Edit is a `Segmented`: a group named by its `aria-label`.
+  const toggle = corner?.querySelector('[role="group"][aria-label^="Read or edit"]')
   const writable = corner?.querySelector('[aria-label^="Share"]')
   if (writable && !toggle) {
     found.push({ rule: 'shell', detail: `${kind}: a writable sheet with no Read | Edit` })

@@ -518,6 +518,10 @@
 .su-seg[data-size='compact'] {
   --su-seg-height: var(--size-compact);
 }
+/* The kit's group box steps aside: the options are the frame's own row. */
+.su-seg::part(group) {
+  display: contents;
+}
 
 .su-seg__option {
   background-color: transparent;

@@ -22,7 +22,7 @@ beforeEach(() => {
   document.body.innerHTML = ''
 })
 
-const READ_EDIT = '<fieldset><legend>Read or edit this sheet</legend></fieldset>'
+const READ_EDIT = '<st-segmented role="group" aria-label="Read or edit this sheet"></st-segmented>'
 const SHARE = '<button aria-label="Share this sheet">Share</button>'
 
 /** A vital gauge captioned `words`, with a pip inside it. */

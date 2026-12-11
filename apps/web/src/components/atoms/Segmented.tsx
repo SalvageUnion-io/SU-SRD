@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react'
+import { createElement, useEffect } from 'react'
 import { cn } from '../../lib/cn'
 import { capsLabel } from './capsLabel'
 import { DISABLED, FOCUS_RING } from './interaction'
@@ -19,8 +20,12 @@ import { DISABLED, FOCUS_RING } from './interaction'
  * five ways. No option's label is cut to "…" (C5): a long row wraps
  * (`wrap`) or scrolls, never ellipsizes.
  *
- * A `fieldset` named by a visually hidden `legend`, so a screen reader hears
- * the group's name before its options. Every colour changes on hover or press,
+ * @srdtown/ui's `st-segmented` around this site's own buttons: the element is
+ * the group, named by `label` (`role="group"`, written here too, so a page
+ * that never loads its script still has it), and a screen reader hears the
+ * group's name before its options. The element's script loads after the
+ * page (as `Switch`'s does): the options are this site's buttons, so they
+ * show and work before it arrives. Every colour changes on hover or press,
  * so all of them are `.su-seg*`'s (`styles/partials/controls.css`), as are the
  * heights, one of the app's Sizes (`styles/sizing.ts`): Full for the SRD
  * rail's controls, Compact for a page's head actions and a sheet's forms, so it
@@ -52,18 +57,24 @@ export function Segmented({
   /** Geometry over the default; never a colour. */
   style?: CSSProperties
 }) {
-  return (
-    <fieldset
-      className={className ? `su-seg ${className}` : 'su-seg'}
-      data-size={size}
-      data-fill={fill || undefined}
-      data-wrap={wrap || undefined}
-      id={id}
-      style={style}
-    >
-      <legend className="su-sr-only">{label}</legend>
-      {children}
-    </fieldset>
+  useEffect(() => {
+    import('@srdtown/ui/segmented').catch(() => undefined)
+  }, [])
+
+  return createElement(
+    'st-segmented',
+    {
+      className: className ? `su-seg ${className}` : 'su-seg',
+      role: 'group',
+      'aria-label': label,
+      label,
+      'data-size': size,
+      'data-fill': fill || undefined,
+      'data-wrap': wrap || undefined,
+      id,
+      style,
+    },
+    children
   )
 }
 

@@ -1,5 +1,5 @@
 /**
- * Segmented — one named group of pressed-state options: the legend names the
+ * Segmented — one named group of pressed-state options: `aria-label` names the
  * group, `aria-pressed` says which option is on, and the ground and size reach
  * the stylesheet as data attributes.
  */

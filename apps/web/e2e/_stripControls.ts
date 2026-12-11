@@ -97,7 +97,7 @@ export const STRIP_CONTROL_SELECTORS: StripControlSelectors = {
   card: '.su-ec-frame',
   tokenGroup: '.su-mini-group',
   section:
-    'section, article, aside, nav, main, header, footer, form, dialog, fieldset, [role="region"], [role="tabpanel"], [role="dialog"]',
+    'section, article, aside, nav, main, header, footer, form, dialog, fieldset, [role="group"], [role="region"], [role="tabpanel"], [role="dialog"]',
   prepCard: '[data-prep-card]',
 }
 

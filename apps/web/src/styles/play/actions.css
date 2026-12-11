@@ -37,7 +37,7 @@
   min-width: 0;
 }
 
-/* A fieldset is min-content wide by default: let it give way, and scroll its
+/* Let a Segmented's frame give way, and scroll its
    options sideways, before it ever outgrows the column. */
 .su-play-act-tools .su-seg {
   max-width: 100%;
