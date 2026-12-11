@@ -6,11 +6,36 @@
 
 /* ══ Tabs (`components/atoms/Tabs.tsx`) ════════════════════════════════════
  *
- * Colour only: geometry and type are the component's style objects. All three
+ * Colour here: geometry and type are the component's style objects. All three
  * colour properties change on hover or selection, so each keeps its RESTING
- * value here. Base UI marks the open tab `data-active`. Unselected text is
- * ink-75, not ink-50, which fails AA at this size on paper.
+ * value here. `Tabs` marks the open tab `data-active`. Unselected text is
+ * ink-75, not ink-50, which fails AA at this size on paper. The one exception
+ * is the kit's own look, taken back first: its `st-tab` is set as the button
+ * it replaced, and its tablist box takes the row's layout from the
+ * `st-tab-list` around it (the style objects land on that element).
  */
+/* `st-tab` (`components/atoms/Tabs.tsx`) set as the button it replaced:
+   the site's type, its content centred, no tap-target floor of the kit's. */
+.su-tab {
+  font: inherit;
+  min-block-size: 0;
+  text-align: center;
+  user-select: auto;
+}
+.su-tab-list::part(tablist) {
+  align-items: inherit;
+  align-self: stretch;
+  border: 0;
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: inherit;
+  gap: inherit;
+  justify-content: inherit;
+  margin: 0;
+  min-width: 0;
+  overflow: visible;
+}
+
 .su-tab {
   background-color: var(--color-paper);
   border-color: var(--color-ink-20);

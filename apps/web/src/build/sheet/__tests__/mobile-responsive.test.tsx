@@ -27,6 +27,7 @@ import {
   makeEntityLookupMock,
   makeSoftLinkStoreMock,
 } from '../../../components/__tests__/mockEntityStore'
+import { hasTabRow } from '../../../components/__tests__/tabRow'
 import { Field } from '../../../components/index'
 import { Sheet } from '../Sheet'
 import { fakeMech, fakePilot, mechToPilot } from './sheetFixtures'
@@ -78,6 +79,6 @@ describe('LiveSheet rail replaces the segment switcher', () => {
         softLinkStore={makeSoftLinkStoreMock([mechToPilot])}
       />
     )
-    expect(screen.queryByRole('tablist')).toBeNull()
+    expect(hasTabRow()).toBe(false)
   })
 })

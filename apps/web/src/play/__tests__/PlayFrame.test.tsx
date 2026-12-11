@@ -10,6 +10,7 @@
 import { describe, expect, test } from 'bun:test'
 import { act, fireEvent, render } from '@testing-library/react'
 import type { ReactNode } from 'react'
+import { hasTabRow } from '../../components/__tests__/tabRow'
 import { EntitySurfaceProvider } from '../../components/entity/EntitySurface'
 import { useEntitySurface } from '../../components/entity/entitySurfaceContext'
 import { PlayFrame } from '../PlayFrame'
@@ -72,11 +73,11 @@ describe('PlayFrame — Play sets its texture once, speckled (R10)', () => {
 
 describe('PlayFrame — one layout, its panes regions from `lg` and tabs below it', () => {
   test('wide: start and centre are their columns, the end column one region; no tabs', () => {
-    const { getByRole, queryByRole, queryByTestId } = render(frame())
+    const { getByRole, queryByTestId } = render(frame())
     expect(getByRole('region', { name: 'Units' }).textContent).toContain('no-href')
     expect(getByRole('region', { name: 'Actions' })).toBeTruthy()
     expect(getByRole('region', { name: 'Side' })).toBeTruthy()
-    expect(queryByRole('tablist')).toBeNull()
+    expect(hasTabRow()).toBe(false)
     expect(queryByTestId('pinned')).toBeNull()
     // In the columns' reading order, whatever the tabs' order.
     const order = [...document.querySelectorAll('.su-play-pane')].map((p) => p.id.split('-').at(-1))
@@ -135,10 +136,10 @@ describe('PlayFrame — a sheet on the screen (play.md §18)', () => {
   })
 
   test('narrow: it takes the open pane’s place, the tabs kept', () => {
-    const { getByRole, getByTestId } = render(frame(false, sheet))
+    const { getByTestId } = render(frame(false, sheet))
     expect(getByTestId('sheet')).toBeTruthy()
     expect(getByTestId('centre').closest('section')?.hidden).toBe(true)
-    expect(getByRole('tablist')).toBeTruthy()
+    expect(hasTabRow()).toBe(true)
   })
 })
 

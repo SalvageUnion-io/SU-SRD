@@ -47,7 +47,7 @@ export async function findTabLabels(page: Page): Promise<Finding[]> {
         continue
       }
       const box = el.getBoundingClientRect()
-      const row = el.closest('[role="tablist"], .su-seg, nav')
+      const row = el.closest('[role="tablist"], st-tab-list, .su-seg, nav')
       const rowBox = row?.getBoundingClientRect()
       const outOfRow =
         rowBox !== undefined && (box.left < rowBox.left - 1 || box.right > rowBox.right + 1)

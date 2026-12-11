@@ -216,7 +216,7 @@ function scanTabSize(): string[] {
   const faults: string[] = []
   const seen = new Set<Element>()
   // Tabs, or a Segmented row drawn as tabs (a sheet's Read | Edit).
-  for (const list of document.querySelectorAll('[role="tablist"], .su-seg')) {
+  for (const list of document.querySelectorAll('[role="tablist"], st-tab-list, .su-seg')) {
     const tab = [...list.querySelectorAll('[role="tab"], .su-seg__option')].find(visible)
     if (!tab) continue
     const height = Math.round(tab.getBoundingClientRect().height)

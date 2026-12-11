@@ -15,3 +15,11 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true
 // microtask (or forever, for a dialog's exit) before unmounting a closed part.
 // Base UI's own switch makes it unmount at once, as it does without the API.
 globalThis.BASE_UI_ANIMATIONS_DISABLED = true
+
+// A browser upgrades the elements already in the page when their definition
+// arrives; happy-dom does not. `Segmented` and `Tabs` load the kit's
+// elements after they render, so they are defined here, before any test
+// renders one.
+await import('@srdtown/ui/segmented')
+await import('@srdtown/ui/tab-list')
+await import('@srdtown/ui/tabs')
