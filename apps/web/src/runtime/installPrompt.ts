@@ -19,11 +19,11 @@
 type OfferHost = { addEventListener: (type: string, listener: (event: Event) => void) => void }
 
 /** The kit's install prompt module, or the part of it used here. */
-type InstallKit = { holdInstallOffer: (event: Event) => void }
+type InstallKit = { holdInstallOffer: (event: Event) => unknown }
 
 export function watchInstall(
   host: OfferHost = window,
-  load: () => Promise<InstallKit> = () => import('@srdtown/ui/install-prompt')
+  load: () => Promise<InstallKit> = () => import('./installKit')
 ): void {
   host.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault()

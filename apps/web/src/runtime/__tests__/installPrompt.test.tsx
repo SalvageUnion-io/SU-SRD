@@ -118,6 +118,17 @@ describe("the foot's control", () => {
     expect(prompt().hasAttribute('available')).toBe(true)
   })
 
+  test("the page script's own loader hands the offer to the kit", async () => {
+    render(<Footer links={[]} poweredBySalvageUrl="/mark.webp" />)
+    const fake = fakeHost()
+    watchInstall(fake.host)
+    fake.emit(offer())
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    })
+    expect(prompt().hasAttribute('available')).toBe(true)
+  })
+
   test('installing takes the control away', async () => {
     render(<Footer links={[]} poweredBySalvageUrl="/mark.webp" />)
     await act(async () => holdInstallOffer(offer()))
