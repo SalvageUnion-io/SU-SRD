@@ -107,8 +107,11 @@ export function measureFilterFrame(page: Page): Promise<FilterFrame> {
       const folds =
         el.closest('.su-rail__facets') !== null ||
         (el.closest('.su-rail__search') !== null &&
-          (el.closest('.su-rail')?.querySelector<HTMLElement>(':scope > .su-rail__filters')
-            ?.offsetParent ?? null) !== null)
+          (el
+            .closest('.su-rail')
+            ?.querySelector<HTMLElement>(
+              ':scope > .su-rail__filters, :scope > st-button > .su-rail__filters'
+            )?.offsetParent ?? null) !== null)
       put(`${el.tagName.toLowerCase()} "${name}"`, el, folds)
     }
     const results = document.getElementById('srd-listing-results')

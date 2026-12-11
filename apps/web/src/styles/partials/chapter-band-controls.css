@@ -39,7 +39,11 @@
       .su-cost,
       .su-chapter-band__aside > *,
       .su-rail > *,
-      .su-rail__facets > *
+      .su-rail__facets > *,
+      /* Inside a kit button's wrapper; :where() adds no weight, so the aside's own order wins. */
+        :where(.su-chip-lane, .su-chapter-band__aside, .su-rail, .su-rail__facets)
+        > st-button
+        > *
     ) {
     margin-block: 0 var(--space-12);
     order: 1;
@@ -98,7 +102,13 @@
   .su-chapter-band[data-aside='controls']
     .su-chapter-band__row[data-chip-fill]
     > .su-chapter-band__aside
-    :is(.su-rail, [data-fill-item], .su-rail > *, .su-rail__facets > *) {
+    :is(
+      .su-rail,
+      [data-fill-item],
+      .su-rail > *,
+      .su-rail__facets > *,
+      :where(.su-rail, .su-rail__facets) > st-button > *
+    ) {
     margin-block: 0;
   }
 }

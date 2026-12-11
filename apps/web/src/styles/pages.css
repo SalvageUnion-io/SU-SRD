@@ -676,6 +676,7 @@ html[data-srd-signed-in] .su-mediator-acts {
   /* Open, each line of the panel is filled: its controls share the line, and
      a wrapped Tech Level row's options share theirs, so no line ends short. */
   .su-rail[data-open] .su-rail__facets > *,
+  .su-rail[data-open] .su-rail__facets > st-button > *,
   .su-rail[data-open] .su-seg[data-wrap] > .su-seg__option {
     flex: 1 1 auto;
   }

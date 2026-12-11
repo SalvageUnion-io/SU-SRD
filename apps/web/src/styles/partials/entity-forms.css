@@ -1162,7 +1162,8 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
 }
 
 .su-entity-mini__chips > *,
-.su-entity-mini__chips > .su-chip-lane > * {
+.su-entity-mini__chips > .su-chip-lane > *,
+.su-entity-mini__chips > .su-chip-lane > st-button > * {
   flex: none;
 }
 
@@ -1218,7 +1219,12 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
    item and takes the edge's place. */
 .su-entity-mini[data-contentful] .su-entity-mini__chips > .su-chip-lane > *,
 .su-entity-mini[data-contentful] .su-entity-mini__chips > .su-chip-lane > .su-cost-edge > .su-cost,
-.su-entity-mini[data-contentful] .su-entity-mini__chips > .su-chips > .su-chip-lane > * {
+.su-entity-mini[data-contentful] .su-entity-mini__chips > .su-chips > .su-chip-lane > *,
+.su-entity-mini[data-contentful]
+  .su-entity-mini__chips
+  > :is(.su-chip-lane, .su-chips > .su-chip-lane)
+  > st-button
+  > * {
   order: var(--su-fill);
 }
 
@@ -1550,7 +1556,8 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
    line that has no room wraps it up over the name. Last in the file, after
    the grid's `> *` rules it outranks. */
 .su-entity-index__band > .su-entity-index__chips > :not(.su-chip-lane),
-.su-entity-index__band > .su-entity-index__chips > .su-chip-lane > * {
+.su-entity-index__band > .su-entity-index__chips > .su-chip-lane > *,
+.su-entity-index__band > .su-entity-index__chips > .su-chip-lane > st-button > * {
   display: inline-flex;
   flex: none;
   margin: 0;
