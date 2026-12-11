@@ -140,8 +140,8 @@
 
 /* ══ Overlays ═══════════════════════════════════════════════════════════════
  *
- * Every overlay is a Base UI part (Dialog, Drawer, Popover); these are the
- * classes they share.
+ * Every overlay but PopoverPanel (the kit's st-popover) is a Base UI part
+ * (Dialog, Drawer); these are the classes they share.
  */
 
 /* The one scrim, behind every modal: ModalShell, EntityDetailDialog, NavDrawer

@@ -153,8 +153,8 @@ async function expectNotOverridden(value: number): Promise<void> {
 }
 
 /**
- * Open the HP provenance panel and read it. Read as text from the portal
- * rather than through `screen` queries, which walk the whole Live Sheet.
+ * Open the HP provenance panel and read it. Read as text from the open
+ * popover rather than through `screen` queries, which walk the whole Live Sheet.
  */
 async function ledgerText(): Promise<string> {
   const trigger = within(hpGauge()).getByRole('button', { name: /max hp: how this is derived/i })
@@ -163,7 +163,7 @@ async function ledgerText(): Promise<string> {
   })
   let text = ''
   await waitFor(() => {
-    const popup = [...document.querySelectorAll('[role="dialog"]')].find((el) =>
+    const popup = [...document.querySelectorAll('st-popover[open]')].find((el) =>
       el.textContent?.includes('Max HP · how this is derived')
     )
     if (!popup) throw new Error('HP provenance panel did not open')

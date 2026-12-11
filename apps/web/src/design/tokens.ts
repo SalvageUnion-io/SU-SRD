@@ -73,7 +73,7 @@ export const iconSize = {
 /**
  * The stacking layers, lowest first — the only z-index values above a page's
  * own local stacking (`--z-*` in theme.css). A sticky bar sits under a page
- * popover, which sits under every overlay (the masthead, a dialog and its
+ * popover (play's bar; `PopoverPanel` opens in the top layer instead), which sits under every overlay (the masthead, a dialog and its
  * scrim, a drawer, a tooltip or peek); a menu hanging off the masthead, or a
  * stamp riding a dialog's frame, sits above them; the skip link tops all.
  */
