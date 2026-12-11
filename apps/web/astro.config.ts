@@ -22,12 +22,14 @@ import { appAnswersFrom } from './astro/build/appRoutes'
 import { HASHED_NAMES } from './astro/build/assetNames'
 import { DEV_STATE, devWorker } from './astro/build/devWorker'
 import { FONTS } from './astro/build/fonts'
+import { GAME } from './astro/build/game'
 import { islandDirectives } from './astro/build/islandDirectives'
 import { referenceStamp } from './astro/build/referenceStamp'
 import { site } from './astro/build/site'
 import { SITEMAP } from './astro/build/sitemap'
 import { workerRoutes } from './astro/build/workerRoutes'
 import { ROUTER_PLUGIN_OPTIONS } from './routeTree.config'
+import { API_V1_PATH, API_VERSION } from './src/lib/apiV1Paths'
 import { SITE_URL } from './src/lib/constants'
 import { SITE_NAME } from './src/lib/documentHead'
 import { SITE_WORKER, WORKBOX_OPTIONS } from './src/pwa'
@@ -138,8 +140,9 @@ export default defineConfig({
     // they read the pages as they deploy. No `/api/info.json` or `llms.txt`
     // from the kit yet: the site serves its own.
     srdtown({
-      game: { name: SITE_NAME, site: SITE_URL },
-      info: false,
+      // The game config at this build's origin (a preview's, or salvageunion.io).
+      game: { ...GAME, site: SITE_URL },
+      info: { name: SITE_NAME, api: { version: API_VERSION, path: API_V1_PATH } },
       sitemap: SITEMAP,
       refuse: {
         home: { script: true },
