@@ -98,9 +98,9 @@ describe('page navigations', () => {
 
   test('the offline page is the route Astro emits there, kept out of the sitemap', async () => {
     const { offlinePage } = await import('../reference/pages/offline.page')
-    const { NOT_IN_SITEMAP } = await import('../../astro/build/sitemap')
+    const { inSitemap } = await import('../../astro/build/sitemap')
     expect(`${offlinePage.pattern.slice(1)}/index.html`).toBe(OFFLINE_PAGE)
-    expect(NOT_IN_SITEMAP.has(offlinePage.pattern)).toBe(true)
+    expect(inSitemap(offlinePage.pattern)).toBe(false)
   })
 
   test('fall back to the cache only after a short wait', () => {

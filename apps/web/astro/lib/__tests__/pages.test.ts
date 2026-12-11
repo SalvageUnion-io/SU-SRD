@@ -13,7 +13,7 @@ import { APP_BASE } from '../../../src/lib/appBase'
 import { listingEntries } from '../../../src/lib/listingEntries'
 import { listingPendingScript } from '../../../src/lib/listingPending'
 import { executableInlineScripts } from '../../build/inlineScripts'
-import { NOT_IN_SITEMAP } from '../../build/sitemap'
+import { inSitemap } from '../../build/sitemap'
 import { shells } from './pages'
 
 const PUBLIC_DIR = fileURLToPath(new URL('../../../public', import.meta.url))
@@ -104,7 +104,7 @@ describe('the page shells', () => {
 
   it('keeps every noindexed page out of the sitemap', () => {
     const noindexedInSitemap = resolved
-      .filter((r) => !NOT_IN_SITEMAP.has(r.pages[0]?.route ?? ''))
+      .filter((r) => inSitemap(r.pages[0]?.route ?? ''))
       .filter((r) => r.pages[0]?.render().includes('<meta name="robots" content="noindex'))
       .map((r) => r.pattern)
     expect(noindexedInSitemap).toEqual([])

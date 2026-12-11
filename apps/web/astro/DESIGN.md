@@ -60,5 +60,5 @@ Canonical URLs always carry a trailing slash.
 ## Build (`bun run build`)
 
 1. **The nav catalog, then Astro** (`build/genNavCatalog.ts`, then `astro.config.ts`), both apps into one `assets/`: keep the shared `react` group, keep the app's groups off the reference site's modules (`build/appGraph.ts`), and never chunk `salvageunion-reference`.
-2. **Finish**: `@astrojs/sitemap`, then `build/site.ts`: public pages, service worker.
+2. **Finish**: `build/site.ts` (public pages, service worker), kit refusals, sitemap.
 3. **Refuse silent failures.** No script or stylesheet on the home page, raw markup, a stray inline script or a UUID link fails the build.

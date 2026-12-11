@@ -2,27 +2,27 @@
  * site — the build's own steps around Astro's (ADR-065).
  *
  * After the pages are written (`bun run build` regenerates the nav catalog,
- * `./genNavCatalog`, before Astro starts): the app's public pages, the refusals that keep a broken build from looking like a finished one,
- * and, last, the service worker over the finished site, since its precache
- * needs the home page.
+ * `./genNavCatalog`, before Astro starts): SalvageUnion.io's own refusals,
+ * which keep a broken build from looking like a finished one, the app's
+ * public pages, and the service worker over the site, since its precache
+ * needs the home page. `@srdtown/astro` runs after this: its refusals (dead
+ * links, UUID links, an unstyled home page) and the sitemap, which the
+ * service worker does not precache.
  */
 
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { BuildRefusal } from '@srdtown/astro'
 import type { AstroIntegration } from 'astro'
 import type { VitePluginPWAAPI } from 'vite-plugin-pwa'
 import { writePublicPages } from './appPlugins'
 import { assertUrlSafeAssets } from './assetNames'
 import { assertNoDeadAnchors } from './deadAnchors'
-import { assertNoDeadLinks } from './deadLinks'
 import { executableInlineScripts, scriptHash, withScriptHashes } from './inlineScripts'
-import { assertNoUuidLinks } from './linkAudit'
 import { assertNoRawMarkup, findRawMarkup } from './rawMarkup'
 import { blockRenderOnEntry, entryImports, entryOf } from './renderBlockingEntry'
-
-/** The app's generated route tree, which names every route its links may open. */
-const ROUTE_TREE = fileURLToPath(new URL('../../src/routeTree.gen.ts', import.meta.url))
+import { staticPageLinkProblems } from './staticPages'
 
 /** Astro's island runtime and its directives, with room to spare. */
 const MAX_INLINE_SCRIPTS = 12
@@ -34,8 +34,17 @@ const routeOf = (pathname: string): string => `/${pathname.replace(/^\/+|\/+$/g,
 const fileOf = (route: string): string =>
   route === '/' ? 'index.html' : route === '/404' ? '404.html' : `${route.slice(1)}/index.html`
 
-/** `pwa` is the service worker plugin's API, to generate it over the finished site. */
-export function site({ pwa }: { pwa: () => VitePluginPWAAPI | undefined }): AstroIntegration {
+/**
+ * `pwa` is the service worker plugin's API, to generate it over the finished
+ * site; `appAnswers` says which paths the app answers (`./appRoutes`).
+ */
+export function site({
+  pwa,
+  appAnswers,
+}: {
+  pwa: () => VitePluginPWAAPI | undefined
+  appAnswers: (path: string) => boolean
+}): AstroIntegration {
   return {
     name: 'salvageunion-site',
     hooks: {
@@ -46,13 +55,11 @@ export function site({ pwa }: { pwa: () => VitePluginPWAAPI | undefined }): Astr
           // Endpoints: a file name (`llms.txt`, `_redirects`), not a page.
           .filter((route) => !/^[_.]|\./.test(route.split('/').pop() ?? ''))
 
-        // A page with no script or no stylesheet looks like a success and
-        // deploys an unstyled, inert site; refuse it on the home page.
+        // The kit's home check takes any <style> for a stylesheet, and every page
+        // has the fonts' inline one: refuse a home page that links no bundled CSS.
         const home = await readFile(join(distDir, 'index.html'), 'utf-8')
-        if (!/<script type="module" src="\/assets\//.test(home) || !/rel="stylesheet"/.test(home)) {
-          throw new Error(
-            '[build] refusing to finish: the home page links no script or no stylesheet.'
-          )
+        if (!/rel="stylesheet"/.test(home)) {
+          throw new Error('[build] refusing to finish: the home page links no stylesheet.')
         }
 
         // The page script paints with the page (`./renderBlockingEntry`):
@@ -86,8 +93,9 @@ export function site({ pwa }: { pwa: () => VitePluginPWAAPI | undefined }): Astr
         const headers = await readFile(headersFile, 'utf-8')
         await writeFile(headersFile, withScriptHashes(headers, [...inline].map(scriptHash)))
         await assertUrlSafeAssets(distDir)
-        await assertNoUuidLinks(distDir)
-        await assertNoDeadLinks(distDir, await readFile(ROUTE_TREE, 'utf-8'))
+        // `public/`'s own HTML, which the kit's refusals (after this) leave alone.
+        const links = await staticPageLinkProblems(distDir, routes, appAnswers)
+        if (links.length > 0) throw new BuildRefusal(links)
         await assertNoDeadAnchors(distDir)
 
         writePublicPages(distDir, process.env.VITE_SITE_ORIGIN)

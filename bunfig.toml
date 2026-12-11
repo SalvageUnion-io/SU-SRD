@@ -42,6 +42,7 @@ minimumReleaseAgeExcludes = [
   "@randsum/roller",
   "@randsum/ui",
   "@srdtown/api",
+  "@srdtown/astro",
   "@srdtown/bot",
   "@srdtown/core",
   "@srdtown/gates",

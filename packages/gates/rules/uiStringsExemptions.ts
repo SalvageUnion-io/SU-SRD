@@ -58,14 +58,6 @@ export const EXEMPTIONS: readonly StringExemption[] = [
     reason: 'A CSS media query given to `matchMedia`.',
   },
   {
-    file: 'apps/web/src/lib/sitemapXml.ts',
-    strings: [
-      '<?xml version="1.0" encoding="UTF-8"?>',
-      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
-    ],
-    reason: "The sitemap's XML declaration and root tag: markup for crawlers.",
-  },
-  {
     file: 'apps/web/src/runtime/interaction.ts',
     strings: ['button, [role="button"], [role="tab"], [role="switch"], summary'],
     reason: 'A CSS selector given to `closest`.',
