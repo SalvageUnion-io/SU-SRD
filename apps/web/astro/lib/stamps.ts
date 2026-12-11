@@ -1,6 +1,7 @@
 /**
- * stamps — fills in the footer stamps' shadow roots on a reference page, and
- * those of the /bot page's `st-discord-reply` pictures (`reference/DiscordReply.tsx`).
+ * stamps — fills in the footer stamps' shadow roots on a reference page, those
+ * of the /bot page's `st-discord-reply` pictures (`reference/DiscordReply.tsx`),
+ * and those of every citation line (`st-citation`, `atoms/CiteLine.tsx`).
  *
  * The site `Footer` draws the JRVS.works stamp (`@srdtown/ui`) and Rolls by
  * RANDSUM (`@randsum/ui`) as their React wrappers, which render each element's
@@ -25,6 +26,12 @@ const STAMP = /<(st-jrvs-works-stamp|randsum-rolls-by|st-discord-reply)(?:\s[^>]
  */
 const LIT_MARKERS = /<!--\/?lit-[^>]*-->|<\?lit\$\d+\$>/g
 
+/**
+ * A citation line as React renders it: the element, its attributes, and the
+ * site's own printings and separators inside (never another `st-citation`).
+ */
+const CITATION = /<st-citation(\s[^>]*)?>((?:(?!<\/?st-citation[\s>])[\s\S])*)<\/st-citation>/g
+
 /** One render per distinct tag: every page's footer draws the same two. */
 const rendered = new Map<string, Promise<string>>()
 
@@ -44,11 +51,15 @@ function render(tag: string, markup: string): Promise<string> {
   return html
 }
 
-/** `body` with every stamp's tag server-rendered. */
-export async function renderStamps(body: string): Promise<string> {
-  const matches = [...body.matchAll(STAMP)]
+/** `body` with each match of `pattern` replaced by what `fill` makes of it. */
+async function replaceAll(
+  body: string,
+  pattern: RegExp,
+  fill: (match: RegExpExecArray) => Promise<string>
+): Promise<string> {
+  const matches = [...body.matchAll(pattern)]
   if (matches.length === 0) return body
-  const html = await Promise.all(matches.map(([markup, tag = '']) => render(tag, markup)))
+  const html = await Promise.all(matches.map(fill))
   let out = ''
   let last = 0
   matches.forEach((match, i) => {
@@ -56,4 +67,26 @@ export async function renderStamps(body: string): Promise<string> {
     last = match.index + match[0].length
   })
   return out + body.slice(last)
+}
+
+/**
+ * A citation line with its shadow root: the kit renders the bare element
+ * (its separators and a slot per printing), and the site's own children
+ * follow the shadow root, so the printings fill their slots.
+ */
+async function renderCitation([
+  ,
+  attributes = '',
+  children = '',
+]: RegExpExecArray): Promise<string> {
+  const empty = `<st-citation${attributes}></st-citation>`
+  const html = await render('st-citation', empty)
+  const close = html.lastIndexOf('</st-citation>')
+  return html.slice(0, close) + children + html.slice(close)
+}
+
+/** `body` with every stamp's tag, and every citation line, server-rendered. */
+export async function renderStamps(body: string): Promise<string> {
+  const stamped = await replaceAll(body, STAMP, ([markup, tag = '']) => render(tag, markup))
+  return replaceAll(stamped, CITATION, renderCitation)
 }

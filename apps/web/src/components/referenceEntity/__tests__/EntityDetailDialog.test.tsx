@@ -118,9 +118,11 @@ describe('the detail dialog is the Page', () => {
   test("the source's cut-out wears the Page's ground", () => {
     const dialog = openPage(redLaser())
     const foot = dialog.querySelector('article')?.lastElementChild as HTMLElement | null
+    // Each printing is its own child of the citation line; the first says
+    // where the cut-out is.
     const cutout = within(foot ?? dialog)
-      .getByText(/· p\.\d+/)
-      .closest<HTMLElement>('[style*="background-color"]')
+      .getAllByText(/· p\.\d+/)[0]
+      ?.closest<HTMLElement>('[style*="background-color"]')
     expect(cutout?.style.backgroundColor).toBe('var(--su-foot-ground)')
     const page = dialog.querySelector<HTMLElement>('article')
     expect(page?.style.getPropertyValue('--su-foot-ground')).toBe('var(--color-wk-bg)')

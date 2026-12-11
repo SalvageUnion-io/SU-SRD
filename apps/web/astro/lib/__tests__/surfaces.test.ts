@@ -580,10 +580,11 @@ describe('every page ends on one footer', () => {
     it(`${name} cites itself on one line in the one footer`, () => {
       const html = page(path)
       expect(feet(html)).toHaveLength(1)
-      // One line of text; only a printing's bold `//` (CiteLine) breaks it,
-      // and each printing links its book's page (Source 2).
+      // One line of text, the kit's line of printings (CiteLine): only a
+      // printing's bold `//` breaks it, and each printing links its book's
+      // page (Source 2).
       expect(html).toMatch(
-        /<p class="su-footer__citation">(?:[^<]|<span style="font-weight:[^"]+">\/\/<\/span>|<a [^>]*href="\/sources\/[^"]+"[^>]*>[^<]*<\/a>)+<\/p>/
+        /<p class="su-footer__citation"><st-citation printings="\d+" separator="\/\/">(?:[^<]|<span style="font-weight:[^"]+">\/\/<\/span>|<a [^>]*href="\/sources\/[^"]+"[^>]*slot="printing-\d+"[^>]*>[^<]*<\/a>|<span slot="printing-\d+"[^>]*>[^<]*<\/span>)+<\/st-citation><\/p>/
       )
       expect(html).not.toContain('Also in')
       expect(html).not.toContain('su-footer__kind')
