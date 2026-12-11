@@ -8,37 +8,30 @@ export const endpointsCopy = messages({
   licenceNote: 'Game text and mechanics only; artwork is not covered.',
   stability:
     'Within v1 changes only add: new schemas, new optional fields, new entities and corrected text. A field is never removed, renamed or retyped, and a slug that moves keeps answering at its old URL. A breaking change ships as /api/v2/, beside v1.',
-  // `/llms.txt`, whole: exact, including its trailing newline. Do not reflow it.
-  llmsTxt: `# SalvageUnion.io
+  // `/llms.txt`, in the kit's llmstxt.org shape (`llmsTxt.ts`): a title, a summary, a
+  // paragraph, then each section's heading and text. The file is these, joined by blank lines.
+  llmsTitle: 'SalvageUnion.io',
+  llmsSummary:
+    'An open-source, searchable rules reference and character manager for the Salvage Union TTRPG (tabletop RPG) by Leyline Press.',
+  llmsIntro:
+    'SalvageUnion.io is a community-built site for Salvage Union, a post-apocalyptic mech TTRPG. Its System Reference Document (SRD) provides stats, descriptions, abilities, and rules for game text and mechanics released under the Salvage Union Open Game Licence. Its app builds and keeps Pilot, Mech and Crawler sheets in the {build} and runs them at the table in your {play}.',
+  llmsCategoriesHeading: 'Content Categories',
+  llmsCategories: `All game data is organized into browsable categories:
 
-> An open-source, searchable rules reference and character manager for the Salvage Union TTRPG (tabletop RPG) by Leyline Press.
-
-SalvageUnion.io is a community-built site for Salvage Union, a post-apocalyptic mech TTRPG. Its System Reference Document (SRD) provides stats, descriptions, abilities, and rules for game text and mechanics released under the Salvage Union Open Game Licence. Its app builds and keeps Pilot, Mech and Crawler sheets in the {build} and runs them at the table in your {play}.
-
-## Content Categories
-
-All game data is organized into browsable categories:
-
-{contentCategories}
-
-## Licensing
-
-Game text and mechanics are published under the Salvage Union Open Game Licence (OGL 1.0b): https://leyline.press/pages/salvage-union-open-game-licence-1-0b
+{contentCategories}`,
+  llmsLicensingHeading: 'Licensing',
+  llmsLicensing: `Game text and mechanics are published under the Salvage Union Open Game Licence (OGL 1.0b): https://leyline.press/pages/salvage-union-open-game-licence-1-0b
 Artwork is NOT covered by the licence — used with special permission of Leyline Press; do not redistribute.
 Republication of licensed text must include the legal notices required by OGL 1.0b.
-Salvage Union is created and published by Leyline Press (https://leyline.press).
-
-## Rules Content Map
-
-Rules prose (player-facing guides and processes) lives at: {guidesUrl}
+Salvage Union is created and published by Leyline Press (https://leyline.press).`,
+  llmsRulesMapHeading: 'Rules Content Map',
+  llmsRulesMap: `Rules prose (player-facing guides and processes) lives at: {guidesUrl}
 Individual guide pages are accessible at: {guidesUrl}{slug}/
 Guide data as JSON: {siteUrl}/api/v1/guides.json
 All other schema endpoints contain structured game data (stats, abilities, tables, etc.), not narrative rules prose.
-Guides are the primary resource for LLM consumers seeking rule explanations and procedures.
-
-## JSON API
-
-salvageunion.io exposes a versioned public JSON API (the Dataset API, v1) for machine consumption of all game data. CORS is enabled for all endpoints (\`Access-Control-Allow-Origin: *\`), so requests can be made from any origin. Within v1 changes only add; a breaking change ships as /api/v2/.
+Guides are the primary resource for LLM consumers seeking rule explanations and procedures.`,
+  llmsJsonApiHeading: 'JSON API',
+  llmsJsonApi: `salvageunion.io exposes a versioned public JSON API (the Dataset API, v1) for machine consumption of all game data. CORS is enabled for all endpoints (\`Access-Control-Allow-Origin: *\`), so requests can be made from any origin. Within v1 changes only add; a breaking change ships as /api/v2/.
 
 Base URL: \`{siteUrl}/api/v1\`
 
@@ -59,18 +52,13 @@ The following schema IDs can be used in the endpoint patterns above:
 
 {schemaIds}
 
-Full API documentation: {siteUrl}/api/
-
-## Character Manager
-
-The app builds Pilot, Mech and Crawler sheets from the same game data: {siteUrl}/build/
+Full API documentation: {siteUrl}/api/`,
+  llmsCharacterManagerHeading: 'Character Manager',
+  llmsCharacterManager: `The app builds Pilot, Mech and Crawler sheets from the same game data: {siteUrl}/build/
 The Starter Set’s pre-generated crew, free to read: {siteUrl}/build/starter
-Shared sheets are public pages at {siteUrl}/build/p/{kind}/{id}
-
-## Other Pages
-
-- About: {siteUrl}/about/
+Shared sheets are public pages at {siteUrl}/build/p/{kind}/{id}`,
+  llmsOtherPagesHeading: 'Other Pages',
+  llmsOtherPages: `- About: {siteUrl}/about/
 - Dataset API: {siteUrl}/api/
-- Sitemap: {siteUrl}/sitemap-index.xml
-`,
+- Sitemap: {siteUrl}/sitemap-index.xml`,
 })
