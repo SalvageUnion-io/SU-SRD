@@ -363,6 +363,7 @@
 }
 .su-header-menu-trigger:active,
 .su-header-menu-trigger[data-popup-open],
+.su-header-menu-trigger[aria-expanded='true'],
 .su-header-menu-trigger[aria-current='page'] {
   color: var(--su-bar-fg);
 }
@@ -411,6 +412,33 @@
 }
 .su-header-menu-item[data-highlighted]:not([data-disabled]) .su-header-menu-item__hint {
   color: var(--color-paper-70);
+}
+
+/* The account menu (`compositions/AccountMenu.tsx`): the kit's
+   `st-account-menu` in its native mode, around HeaderMenu's trigger and rows.
+   Its panel is HeaderMenu's popup: the paper popup surface (`popupSurface.ts`),
+   8px below the trigger at its end, above the masthead, scrolling inside
+   when a long list would leave the window. Until the element's script
+   arrives its rows are not drawn: only the trigger shows. */
+.su-account-menu:not(:defined) > :not([slot='trigger']) {
+  display: none;
+}
+
+.su-account-menu::part(panel) {
+  box-sizing: border-box;
+  inset-block-start: calc(100% + var(--space-8));
+  z-index: var(--z-menu);
+  min-inline-size: 200px;
+  max-inline-size: min(320px, 100vw);
+  max-block-size: var(--st-menu-available-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-4) 0;
+  border: var(--bw-pill) solid var(--color-ink);
+  border-radius: var(--radius-card);
+  background-color: var(--color-paper);
+  box-shadow: var(--shadow-lift);
+  color: var(--color-ink);
 }
 
 /* The overflow trigger (a listed unit's "⋯") is an action chip, the

@@ -248,7 +248,12 @@ export const EXEMPTIONS: readonly StringExemption[] = [
   },
   {
     file: 'apps/web/src/components/containers/HeaderMenu.tsx',
-    strings: ['var(--su-union-bar-control, auto)', 'min(320px, var(--available-width))'],
+    strings: ['min(320px, var(--available-width))'],
+    reason: 'CSS values in a style object.',
+  },
+  {
+    file: 'apps/web/src/components/atoms/menuLook.ts',
+    strings: ['var(--su-union-bar-control, auto)'],
     reason: 'CSS values in a style object.',
   },
   {
