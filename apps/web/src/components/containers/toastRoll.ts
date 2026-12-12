@@ -20,8 +20,7 @@ export type AnnouncedRoll = {
  * own page): one toast with the die and the range it lands on, then the
  * outcome's name and text. A reroll on the same table replaces its toast
  * rather than stacking another. It shows in the document's one toaster
- * (`ToasterMount`). The kit's toaster loads with the first roll, so a reference page's
- * islands do not carry it until a reader rolls.
+ * (`toast.ts`), which the island's `ToasterMount` puts in and places.
  */
 export function toastRoll({ table, roll, range, label, text }: AnnouncedRoll): void {
   void import('./toast').then(({ toast }) =>

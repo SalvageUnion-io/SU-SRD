@@ -23,11 +23,22 @@ describe('ToasterMount (chrome K5)', () => {
     const first = render(<ToasterMount />)
     render(<ToasterMount />)
     first.unmount()
-    await waitFor(() => expect(regions()).toHaveLength(1))
     await act(async () => {
       toast('Saved')
     })
     expect(await screen.findByText('Saved')).toBeTruthy()
+    // The one left places them: a hold moves them, as only a placing mount can.
+    let release = () => {}
+    await act(async () => {
+      release = holdToastsOnTop()
+    })
+    try {
+      await waitFor(() => expect(at()).toBe('top-center'))
+    } finally {
+      await act(async () => {
+        release()
+      })
+    }
   })
 
   test('a screen that holds the toasts moves them to the top, and lets go (r2 C4)', async () => {

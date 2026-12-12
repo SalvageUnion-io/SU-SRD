@@ -1,6 +1,6 @@
 /**
  * signInNotice — the app's one notice of a sign-in that did not finish
- * (`lib/auth/signInFailed.ts`), in the toaster its root always draws.
+ * (`lib/auth/signInFailed.ts`), in the document's one toaster (`toast.ts`).
  *
  * The app's entry imports it outright: a chunk of its own would split the
  * catalogue and the toaster out of the chunks every route already loads.

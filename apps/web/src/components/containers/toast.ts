@@ -7,10 +7,10 @@
  * pointer or the focus is on it (the kit's).
  *
  * The call reads as it always has (`toast.success(message, { id, action })`);
- * it posts to the document's one toaster (`ToasterMount` draws it), or, before
- * one is drawn, to one it puts in the body. The kit's toaster is loaded only
- * when that first toaster is made, so an island that merely imports this never
- * ships it (`toastRoll` posts when a roll lands).
+ * it posts to the document's one toaster, which the first toast puts in the
+ * body, unless a `ToasterMount` has already put it in as it mounted. This module
+ * only imports the kit's toaster when it makes one, so an island that merely
+ * imports it ships nothing of the kit.
  */
 import type { StToaster, ToastAction, ToasterPosition, ToastTone } from '@srdtown/ui/toaster'
 import { TOASTER_ICONS } from './toastIcons'
@@ -91,7 +91,7 @@ let place: ToasterPosition = 'bottom-right'
 /** A toaster just made: posts wait for the kit's element to load and the new region to settle. */
 let settling: Promise<void> | undefined
 
-/** The document's toaster: the one `ToasterMount` draws, or one put in the body until it does. */
+/** The document's one toaster: the one in the page, or one put in the body now. */
 export function documentToaster(doc: Document = document): StToaster {
   const drawn = doc.querySelector<StToaster>('st-toaster')
   if (drawn !== null) return drawn

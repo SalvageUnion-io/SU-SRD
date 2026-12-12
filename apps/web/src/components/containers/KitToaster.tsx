@@ -34,12 +34,11 @@ function useDialogOnPhone(): boolean {
 }
 
 /**
- * The toast region, as configured: the document's one `st-toaster`
- * (`toast.ts` makes it), told where to stand. Render it only through
- * `ToasterMount`, which keeps it to one per document (chrome K5). Its own
- * module, loaded when a toaster first mounts, so a reference page's islands
- * never ship the kit's toaster until one draws. It draws nothing itself: the
- * toaster is fixed, so its place in the tree would not show.
+ * The document's one `st-toaster`, put in as it mounts (`toast.ts` makes it
+ * and loads the kit's toaster for it, so the empty region has settled, and is
+ * read out, by the first toast), and told where to stand. Render it only
+ * through `ToasterMount`, which keeps it to one per document (chrome K5). It
+ * draws nothing in the tree: the toaster is fixed in the body.
  */
 export function Toaster(): null {
   // A phone's Play screen holds its toasts at the top, under its bar, off its controls (r2 C4, r3 H2).
@@ -49,7 +48,7 @@ export function Toaster(): null {
   // Play's: bottom left (r6 A3).
   const play = usePlayToasts()
   const position = onTop ? 'top-center' : play ? 'bottom-left' : 'bottom-right'
-  // The region goes in as it mounts, empty, so it has settled by the first toast (read out).
+  // In the mount's own commit, so its load is not a request chained after it.
   useEffect(() => {
     documentToaster()
   }, [])

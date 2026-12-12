@@ -1,7 +1,7 @@
 /**
  * A sign-in that did not finish (`lib/auth/signInFailed.ts`): the Worker's
  * mark becomes one notice in the document's toaster, on an app route (whose
- * root mounts `ToasterMount`) and on a reference page (`../signInNoticeDrawn.ts`),
+ * root places it with `ToasterMount`) and on a reference page (`../signInNoticeDrawn.ts`),
  * and is taken away, so a reload says nothing.
  */
 
@@ -74,7 +74,7 @@ describe('the mark', () => {
 })
 
 describe('the notice', () => {
-  test('an app route says it in the toaster its root drew, and takes the mark away', async () => {
+  test("an app route says it in the document's one toaster, and takes the mark away", async () => {
     mark()
     render(<ToasterMount />)
     // Not under `act`: the notice is said until the page shows it.
