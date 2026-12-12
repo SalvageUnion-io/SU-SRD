@@ -170,4 +170,4 @@ if (activityLaunch === null) installSoftUpdate(router)
 if (activityLaunch === null) watchInstall()
 
 // A sign-in that did not finish and came back here: its one notice.
-void saySignInNotice()
+saySignInNotice()

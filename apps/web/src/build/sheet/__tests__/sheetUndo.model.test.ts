@@ -173,7 +173,7 @@ describe('Undo of a craft (r7 D6)', () => {
 describe("a toast's Undo is a step of the sheet's history (r8 E1)", () => {
   test('the menu then offers Redo, and its Undo goes on to the change before', async () => {
     const { act, renderHook } = await import('@testing-library/react')
-    const { toast } = await import('sonner')
+    const { toast } = await import('../../../components/index')
     const { useSheetUndo } = await import('../sheetUndo.model')
     const { changeUndoToast } = await import('../../../lib/changeUndoToast')
     const { acceptingRooms, roomAnswer, roomOps } = await import('../../../../test/roomsStub')
@@ -254,7 +254,7 @@ describe("a toast's Undo is a step of the sheet's history (r8 E1)", () => {
 
   test('with no sheet holding the history, the toast writes its value back', async () => {
     const { changeUndoToast } = await import('../../../lib/changeUndoToast')
-    const { toast } = await import('sonner')
+    const { toast } = await import('../../../components/index')
     const undone: number[] = []
     changeUndoToast({
       id: 'mech:nobody:currentHeat',

@@ -468,6 +468,15 @@ export const EXEMPTIONS: readonly StringExemption[] = [
     reason:
       "A guide and its step by their names in the reference data (`Guides.getByName`): the dataset's keys.",
   },
+  {
+    file: 'apps/web/src/components/containers/toastIcons.ts',
+    strings: [
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="',
+      '" fill="currentColor" height="20" width="20" aria-hidden="true"><path fill-rule="evenodd" d="',
+      '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+    ],
+    reason: 'SVG markup for the toaster icons, never read as words.',
+  },
 ]
 
 const squash = (s: string) => s.replace(/\s+/g, ' ').trim()

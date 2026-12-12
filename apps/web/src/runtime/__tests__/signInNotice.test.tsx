@@ -1,7 +1,7 @@
 /**
  * A sign-in that did not finish (`lib/auth/signInFailed.ts`): the Worker's
  * mark becomes one notice in the document's toaster, on an app route (whose
- * root mounts `ToasterMount`) and on a reference page (`../signInNoticeDrawn.ts`),
+ * root places it with `ToasterMount`) and on a reference page (`../signInNoticeDrawn.ts`),
  * and is taken away, so a reload says nothing.
  */
 
@@ -9,15 +9,15 @@ import { afterAll, afterEach, describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { act, cleanup, render, screen } from '@testing-library/react'
-import { toast as sonner } from 'sonner'
 import { ToasterMount } from '../../components/containers/Toaster'
+import { toast as toasts } from '../../components/containers/toast'
 import { signInFailed, takeSignInFailed } from '../../lib/auth/signInFailed'
 import { SIGN_IN_FAILED } from '../../lib/auth/signInMark'
 import { saySignInNotice } from '../signInNotice'
 import { drawSignInNotice } from '../signInNoticeDrawn'
 
 const NOTICE = 'Sign-in did not finish. Try again.'
-const regions = () => document.body.querySelectorAll('section[aria-label^="Notifications"]')
+const regions = () => document.body.querySelectorAll('st-toaster')
 /**
  * The page's cookies as a browser keeps them: one per name, and `Max-Age=0`
  * takes one away. happy-dom has no address to match `Path=/` against.
@@ -45,8 +45,8 @@ const settle = () => act(async () => new Promise<void>((done) => setTimeout(done
 
 afterEach(async () => {
   // The notice outlasts its test (8s): the toaster, still drawn, takes it down
-  // before the next file's toasts share sonner's list with it.
-  sonner.dismiss()
+  // before the next file's toasts share the toaster with it.
+  toasts.dismiss()
   await act(async () => new Promise<void>((done) => setTimeout(done, 400)))
   cleanup()
   takeSignInFailed()
@@ -74,7 +74,7 @@ describe('the mark', () => {
 })
 
 describe('the notice', () => {
-  test('an app route says it in the toaster its root drew, and takes the mark away', async () => {
+  test("an app route says it in the document's one toaster, and takes the mark away", async () => {
     mark()
     render(<ToasterMount />)
     // Not under `act`: the notice is said until the page shows it.
@@ -82,14 +82,14 @@ describe('the notice', () => {
     const notice = await screen.findByText(NOTICE)
     await said
     // A failed act is `toast.error` (K8).
-    expect(notice.closest('[data-sonner-toast]')?.getAttribute('data-type')).toBe('error')
+    expect(notice.closest('[part="toast"]')?.getAttribute('data-tone')).toBe('danger')
     expect(regions()).toHaveLength(1)
     expect(signInFailed()).toBe(false)
   })
 
   test('with no mark, it says nothing', async () => {
     render(<ToasterMount />)
-    await saySignInNotice()
+    saySignInNotice()
     await settle()
     expect(screen.queryByText(NOTICE)).toBeNull()
   })
@@ -97,17 +97,16 @@ describe('the notice', () => {
   test('a reference page draws a toaster for it, the one the page has', async () => {
     mark()
     // The toaster is drawn under `act`; the notice is then said until it shows.
-    let said: Promise<() => void> = Promise.resolve(() => undefined)
+    let takeDown: () => void = () => undefined
     await act(async () => {
-      said = drawSignInNotice()
+      takeDown = drawSignInNotice()
       await Promise.resolve()
     })
     expect(await screen.findByText(NOTICE)).toBeTruthy()
-    const takeDown = await said
     expect(regions()).toHaveLength(1)
     expect(signInFailed()).toBe(false)
     // Its mount would otherwise stay the document's first for every later file.
-    sonner.dismiss()
+    toasts.dismiss()
     await settle()
     act(takeDown)
   })

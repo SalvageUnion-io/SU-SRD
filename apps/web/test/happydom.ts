@@ -25,3 +25,8 @@ await import('@srdtown/ui/segmented')
 await import('@srdtown/ui/tab-list')
 await import('@srdtown/ui/tabs')
 await import('@srdtown/ui/popover')
+// `toast.ts` loads the toaster with its first post, and a new toast region
+// settles before it is posted to; here it is loaded, and posts go in at once.
+await import('@srdtown/ui/toaster')
+const { settleToasts } = await import('../src/components/containers/toast')
+settleToasts(0)

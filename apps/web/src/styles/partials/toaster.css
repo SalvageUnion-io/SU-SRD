@@ -1,0 +1,178 @@
+/* ══ Toaster (`components/containers/toast.ts`, `KitToaster.tsx`) ═══════════
+ *
+ * The kit's `st-toaster`, drawn by SU (`native`: its toasts are in the page,
+ * found by their `part`s). One toast stands at a time (`toast.ts`): ink, paper
+ * text, the popup radius and the one lift (chrome K4), 356px wide, 24px in
+ * from the corner; on a phone it spans the screen 16px in, clear of a tab row
+ * at the foot (`--su-toast-bottom`) or under a held top (`--su-toast-top`).
+ * A success or error toast's status icon takes the status colour.
+ */
+st-toaster[native] {
+  position: fixed;
+  z-index: var(--z-skip);
+  display: flex;
+  flex-direction: column;
+  inline-size: 356px;
+  pointer-events: none;
+}
+
+st-toaster[native][position='bottom-right'] {
+  inset-block-end: var(--space-24);
+  inset-inline-end: var(--space-24);
+}
+
+st-toaster[native][position='bottom-left'] {
+  inset-block-end: var(--space-24);
+  inset-inline-start: var(--space-24);
+}
+
+st-toaster[native][position='top-center'] {
+  inset-block-start: var(--space-24);
+  inset-inline-start: 50%;
+  translate: -50% 0;
+}
+
+/* A roll's line can stand beside a pending Undo (`besideActions`): apart, not touching. */
+st-toaster[native] [part='region'] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/* The canonical ring (foundation.css) on the toast's own buttons. */
+st-toaster[native] :is([part='action'], [part='cancel'], [part='close']):focus-visible {
+  outline: 3px solid transparent;
+  box-shadow: var(--focus-ring-shadow);
+}
+
+st-toaster[native] [part='toast'] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  inline-size: 100%;
+  padding: var(--space-16);
+  border: var(--border-hairline, 1px) solid var(--color-ink-2);
+  border-radius: var(--radius-card);
+  background: var(--color-ink);
+  box-shadow: var(--shadow-lift);
+  color: var(--color-paper);
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+  position: relative;
+  transition:
+    opacity var(--dur-base) var(--ease),
+    translate var(--dur-base) var(--ease);
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 100%;
+  }
+}
+
+st-toaster[native][position='top-center'] [part='toast'] {
+  @starting-style {
+    translate: 0 -100%;
+  }
+}
+
+st-toaster[native] [part='icon'] {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: flex-start;
+  inline-size: 16px;
+  block-size: 16px;
+  margin-inline: -3px var(--space-4); /* design-tokens-ignore(raw-spacing): the icon's optical fit at its 16px box */
+}
+
+st-toaster[native] [part='icon'] svg {
+  flex-shrink: 0;
+  margin-inline-start: -1px; /* design-tokens-ignore(raw-spacing): the glyph's optical fit in its box */
+}
+
+st-toaster[native] [data-tone='success'] [part='icon'] {
+  color: var(--color-status-ok);
+}
+
+st-toaster[native] [data-tone='danger'] [part='icon'] {
+  color: var(--color-status-bad);
+}
+
+st-toaster[native] [part='content'] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+st-toaster[native] [part='title'] {
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+st-toaster[native] [part='description'] {
+  font-weight: 400;
+  line-height: 1.4;
+  opacity: 0.85;
+}
+
+st-toaster[native] :is([part='action'], [part='cancel']) {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  block-size: 24px;
+  padding-inline: var(--space-8);
+  border-radius: var(--radius-card);
+  background: var(--color-ink-deep);
+  color: var(--color-paper);
+  font-size: var(--text-chip);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+st-toaster[native] [part='cancel'] {
+  background: var(--color-paper-15);
+}
+
+/* The first button takes the spare room before it, so the buttons sit at the end. */
+st-toaster[native] :is([part='action'], [part='cancel']):first-of-type {
+  margin-inline-start: auto;
+}
+
+st-toaster[native] [part='close'] {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 20px;
+  block-size: 20px;
+  padding: 0;
+  border: var(--border-hairline, 1px) solid var(--color-ink-15);
+  border-radius: 50%;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  translate: -35% -35%;
+  cursor: pointer;
+}
+
+/* A phone, below the ladder's first rung (chrome K2). */
+@media not (width >= 40rem) {
+  st-toaster[native][position] {
+    inset-inline: var(--space-16) auto;
+    inline-size: calc(100% - 2 * var(--space-16));
+    translate: none;
+  }
+
+  st-toaster[native]:is([position='bottom-right'], [position='bottom-left']) {
+    inset-block-end: var(--su-toast-bottom);
+  }
+
+  st-toaster[native][position='top-center'] {
+    inset-block-start: var(--su-toast-top);
+  }
+}

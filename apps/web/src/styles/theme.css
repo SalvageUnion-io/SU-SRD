@@ -324,12 +324,6 @@
   }
 }
 
-/* A toast's description reads in the toast's own paper: Sonner injects an
-   unlayered grey, which only an unlayered rule of more weight passes. */
-[data-sonner-toast] .su-toast__description:not(#\#) {
-  color: inherit;
-}
-
 /* The `hidden` attribute hides, whatever display a class gives the element. */
 [hidden]:not(#\#, [hidden='until-found']) {
   display: none;

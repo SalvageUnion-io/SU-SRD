@@ -140,8 +140,8 @@ describe('RollTableIsland', () => {
     render(<RollTableIsland data={coreMechanic()} dieFor={dice(14)} />)
     await roll()
     const title = await screen.findByText('Core Mechanic: rolled 14 (11–19)')
-    const toast = title.closest('[data-sonner-toast]')
-    expect(toast?.querySelector('[data-description]')).toBeNull()
+    const toast = title.closest('[part="toast"]')
+    expect(toast?.querySelector('[part="description"]')).toBeNull()
     expect(screen.getByText('Rolled 14').closest('li')?.getAttribute('aria-current')).toBe('true')
   })
 
@@ -190,14 +190,6 @@ describe('RollTableIsland', () => {
     spy = undefined
     await roll()
     expect(screen.getByText('Rolled 1').closest('li')?.getAttribute('aria-current')).toBe('true')
-    // Sonner marks a dismissed toast removed at once, then fades it out.
-    await waitFor(() =>
-      expect(
-        screen
-          .queryByText('Core Mechanic: rolled 7 (6–10)')
-          ?.closest('[data-sonner-toast]')
-          ?.getAttribute('data-removed') ?? 'true'
-      ).toBe('true')
-    )
+    await waitFor(() => expect(screen.queryByText('Core Mechanic: rolled 7 (6–10)')).toBeNull())
   })
 })

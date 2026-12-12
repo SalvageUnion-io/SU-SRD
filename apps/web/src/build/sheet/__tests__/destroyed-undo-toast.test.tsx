@@ -5,7 +5,7 @@ import type { UnitsStore } from '../../../replica/units'
  *
  * Cycling an item's status badge onto 'destroyed' persists the change (the
  * player stays in control per ADR-007) AND fires a toast whose Undo action
- * restores the previous condition. The Toaster (sonner) is mounted alongside
+ * restores the previous condition. The Toaster (the kit's) is mounted alongside
  * the sheet, mirroring the app-wide mount in routes/__root.tsx.
  */
 
@@ -93,18 +93,18 @@ describe('MechSheet — destroyed-undo toast', () => {
 
     // Toast with an Undo action fired — scope BOTH lookups to THIS toast.
     //
-    // sonner's toast store is module-global and survives Testing Library's
-    // `cleanup()`, so toasts raised by earlier tests are still mounted when this
-    // one runs. The Undo lookup was already scoped for that reason; the text
+    // The document's toaster lives in the body, outside Testing Library's
+    // `cleanup()`, so toasts raised earlier in a test can still be up when
+    // this one runs. The Undo lookup was already scoped for that reason; the text
     // lookup was not, and matched on the generic `/marked Destroyed/i`.
     //
-    // Under sonner 2.0.8 that started failing for real: an earlier test's
+    // Under Sonner 2.0.8 that started failing for real: an earlier test's
     // ".50 Cal Machine Gun marked Destroyed" toast was still on screen, so
     // `findByText` matched two elements and threw "Found multiple elements"
     // — nothing to do with the assertion this test exists to make. Matching on
     // the item this test actually destroyed cannot collide with another test's.
     const toastText = await screen.findByText(new RegExp(`${SYSTEM_SLUG} marked Destroyed`, 'i'))
-    const toastEl = toastText.closest('[data-sonner-toast]') as HTMLElement
+    const toastEl = toastText.closest('[part="toast"]') as HTMLElement
     const undoBtn = within(toastEl).getByRole('button', { name: /undo/i })
 
     await act(async () => {
@@ -155,7 +155,7 @@ describe('MechSheet — destroyed-undo toast', () => {
     expect(must(captured[0]).patch.systems).toEqual([])
 
     const toastText = await screen.findByText(/^Removed .+\.$/)
-    const toastEl = toastText.closest('[data-sonner-toast]') as HTMLElement
+    const toastEl = toastText.closest('[part="toast"]') as HTMLElement
     await act(async () => {
       fireEvent.click(within(toastEl).getByRole('button', { name: /undo/i }))
     })

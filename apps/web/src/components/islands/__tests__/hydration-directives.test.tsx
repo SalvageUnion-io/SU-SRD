@@ -223,18 +223,18 @@ describe('hydration directives', () => {
     it('Toaster is not imported or rendered in BaseLayout', () => {
       // An absence, so the source is the honest place to check it: a `Toaster`
       // that renders nothing on the server would slip past a markup assertion
-      // while still shipping sonner to every page.
+      // while still shipping the toaster to every page.
       const source = readFileSync(resolve(appRoot, 'src/reference/layouts/BaseLayout.tsx'), 'utf-8')
       expect(source).not.toContain('Toaster')
 
-      // …and the rendered document really has no toast region. sonner's
-      // `<Toaster>` server-renders as a <section aria-label="Notifications …">.
+      // …and the rendered document really has no toast region (the kit's
+      // `st-toaster`).
       const { markup } = renderIslands(
         <BaseLayout meta={{}} pathname="/">
           {null}
         </BaseLayout>
       )
-      expect(markup).not.toContain('Notifications alt+T')
+      expect(markup).not.toContain('st-toaster')
     })
   })
 

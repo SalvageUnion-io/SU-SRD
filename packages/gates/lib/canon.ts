@@ -169,7 +169,7 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
     'chrome/one-toaster',
     'chrome/offline-copy',
     'EntityPageFrame.test.tsx',
-    'toastFocusHold.test.ts',
+    'ToasterMount.test.tsx',
     'copiedToast.test.ts',
   ],
   K6: [

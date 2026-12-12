@@ -10,8 +10,6 @@
  * keyboard back to the control that made the change (r3 J4).
  */
 
-import { ArrowRight } from 'lucide-react'
-import type { CSSProperties } from 'react'
 import { toast, tokens } from '../components/index'
 import { componentsCopy } from '../messages/components'
 import { stepBackOr } from './sheetHistory'
@@ -35,14 +33,47 @@ export function dismissChangeUndo(unitId: string) {
   }
 }
 
-/** A value's change is a glyph at the line's Size (K11), never a text arrow. */
-const GLYPH = {
-  display: 'inline-block',
-  margin: `0 ${tokens.space[4]}`,
-  verticalAlign: '-2px',
-} satisfies CSSProperties
+const SVG = 'http://www.w3.org/2000/svg'
 
-const FIGURES = { fontVariantNumeric: 'tabular-nums' } satisfies CSSProperties
+/** A value's change is a glyph at the line's Size (K11), never a text arrow: lucide's ArrowRight. */
+function arrow(): SVGSVGElement {
+  const size = String(tokens.iconSize.mini)
+  const svg = document.createElementNS(SVG, 'svg')
+  for (const [name, value] of [
+    ['width', size],
+    ['height', size],
+    ['viewBox', '0 0 24 24'],
+    ['fill', 'none'],
+    ['stroke', 'currentColor'],
+    ['stroke-width', '2'],
+    ['stroke-linecap', 'round'],
+    ['stroke-linejoin', 'round'],
+    ['aria-label', componentsCopy('changedTo')],
+  ] as const)
+    svg.setAttribute(name, value)
+  svg.style.display = 'inline-block'
+  svg.style.margin = `0 ${tokens.space[4]}`
+  svg.style.verticalAlign = '-2px'
+  for (const d of ['M5 12h14', 'm12 5 7 7-7 7']) {
+    const path = document.createElementNS(SVG, 'path')
+    path.setAttribute('d', d)
+    svg.append(path)
+  }
+  return svg
+}
+
+/** The line's words and figures: "Used Hover · EP 10 → 8 · Heat 0 → 2", figures in tabular numerals. */
+function figuresLine(did: string | undefined, moved: UndoChange[]): HTMLSpanElement {
+  const line = document.createElement('span')
+  line.style.fontVariantNumeric = 'tabular-nums'
+  if (did) line.append(`${did} · `)
+  moved.forEach((c, i) => {
+    const change = document.createElement('span')
+    change.append(`${i > 0 ? ' · ' : ''}${c.label} ${c.from}`, arrow(), String(c.to))
+    line.append(change)
+  })
+  return line
+}
 
 /**
  * The control last focused outside the toasts: what Undo hands the keyboard
@@ -55,8 +86,7 @@ let watching = false
 function watchFocus(): void {
   if (typeof document === 'undefined') return
   const note = (el: Element | null) => {
-    if (el !== null && el !== document.body && el.closest('[data-sonner-toaster]') === null)
-      lastUsed = el
+    if (el !== null && el !== document.body && el.closest('st-toaster') === null) lastUsed = el
   }
   note(document.activeElement)
   if (watching) return
@@ -124,41 +154,24 @@ export function changesUndoToast({
   const start = Object.fromEntries(changes.map((c) => [c.key, c.from]))
   watchFocus()
   open.add(id)
-  toast(
-    <span style={FIGURES}>
-      {did ? `${did} · ` : ''}
-      {moved.map((c, i) => (
-        <span key={c.key}>
-          {i > 0 ? ' · ' : ''}
-          {c.label} {c.from}
-          <ArrowRight
-            size={tokens.iconSize.mini}
-            aria-label={componentsCopy('changedTo')}
-            style={GLYPH}
-          />
-          {c.to}
-        </span>
-      ))}
-    </span>,
-    {
-      id,
-      action: {
-        label: componentsCopy('undo'),
-        onClick: () => {
-          open.delete(id)
-          const marks = sheet
-            ? moved.flatMap((c) => {
-                const field = sheet.fields[c.key]
-                return field === undefined ? [] : [{ field, to: c.to }]
-              })
-            : []
-          if (sheet) stepBackOr(sheet.id, marks, () => undo(start))
-          else undo(start)
-          if (lastUsed instanceof HTMLElement && lastUsed.isConnected) lastUsed.focus()
-        },
+  toast(figuresLine(did, moved), {
+    id,
+    action: {
+      label: componentsCopy('undo'),
+      onClick: () => {
+        open.delete(id)
+        const marks = sheet
+          ? moved.flatMap((c) => {
+              const field = sheet.fields[c.key]
+              return field === undefined ? [] : [{ field, to: c.to }]
+            })
+          : []
+        if (sheet) stepBackOr(sheet.id, marks, () => undo(start))
+        else undo(start)
+        if (lastUsed instanceof HTMLElement && lastUsed.isConnected) lastUsed.focus()
       },
-      onDismiss: () => open.delete(id),
-      onAutoClose: () => open.delete(id),
-    }
-  )
+    },
+    onDismiss: () => open.delete(id),
+    onAutoClose: () => open.delete(id),
+  })
 }

@@ -6,7 +6,7 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test'
 import type { Mech } from 'game-domain/schemas/mech'
 import type { Pilot } from 'game-domain/schemas/pilot'
-import { toast } from 'sonner'
+import { toast } from '../../components/containers/toast'
 import type { PlayAction } from '../../lib/rules/actionList'
 import { actionUsesLeft, payActivation } from '../deckActivation.model'
 import { clearPlayRolls, onPlayRoll } from '../playRolls.model'

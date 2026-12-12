@@ -115,8 +115,10 @@ describe('CardRollTable', () => {
     const title = await screen.findByText(
       new RegExp(`^Core Mechanic: rolled ${roll} \\(\\d+(–\\d+)?\\)$`)
     )
-    const toast = title.closest('[data-sonner-toast]')
-    expect(toast?.querySelector('[data-description]')?.textContent?.length ?? 0).toBeGreaterThan(0)
+    const toast = title.closest('[part="toast"]')
+    expect(toast?.querySelector('[part="description"]')?.textContent?.length ?? 0).toBeGreaterThan(
+      0
+    )
   })
 
   test('the rows are banded d20: paper, then the band (cream with no tone), in turn', () => {

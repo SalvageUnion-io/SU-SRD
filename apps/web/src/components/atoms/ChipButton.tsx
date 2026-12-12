@@ -18,7 +18,7 @@ export function ChipButton({
   // The kit's button (st-button, native) around SU's own chip; see Button.
   return createElement(
     'st-button',
-    { native: '', variant: 'quiet', size: 'sm' },
+    { native: true, variant: 'quiet', size: 'sm' },
     <button type="button" className={cn('su-chip-link', FOCUS_RING, className)} {...button}>
       {children}
     </button>
